@@ -9,6 +9,7 @@ import { MODES, PREVIEW_CONTACTS } from "@/data/outbound-content";
 import { PredictiveDiagram, ProgressiveDiagram, PreviewDiagram, AgentlessDiagram } from "./OutboundDiagrams";
 import { AgentBoard, Counters, ExecLog, Lifecycle, PlayBar, Slider, Tag, WhatJustHappened, usePlayback, useMotionPaused, FullscreenButton } from "./OutboundShared";
 import { OutboundPresenterNotes } from "./OutboundPresenterNotes";
+import { useSimulationVoice } from "@/hooks/use-simulation-voice";
 
 const LIFE: Record<Exclude<DialMode, "preview">, string[]> = {
   predictive: ["Ready", "Running", "Dialing", "Classifying", "Queued", "Connected", "Abandoned", "Completed"],
@@ -55,7 +56,7 @@ function AutoLab({ mode }: { mode: Exclude<DialMode, "preview"> }) {
   const set = (p: Partial<DialerConfig>) => setCfg((c) => ({ ...c, ...p }));
   const act = (a: "play" | "pause" | "next" | "prev" | "reset" | "end" | "tick") => setPb((p) => {
     const last = res.events.length - 1;
-    if (a === "play") return { index: p.index >= last ? 0 : p.index, running: true };
+    if (a === "play") return { index: p.index >= last && (!voice.enabled || voice.complete) ? 0 : p.index, running: true };
     if (a === "pause") return { ...p, running: false };
     if (a === "next") return { index: Math.min(last, p.index + 1), running: false };
     if (a === "prev") return { index: Math.max(0, p.index - 1), running: false };
@@ -75,7 +76,7 @@ function AutoLab({ mode }: { mode: Exclude<DialMode, "preview"> }) {
           {mode === "progressive" && <p className="mt-2 text-xs opacity-70">Unlike predictive, dials wait for a free agent, reducing over-dial risk at the cost of idle time. Allocation-to-lines math here is illustrative.</p>}
         </div>
       </div>
-      <PlayBar voice={voice} idx={idx} len={res.events.length} running={pb.running} speed={speed} onAction={act} onSpeed={setSpeed} label={info.name} testid={mode} />
+      <PlayBar voice={voice} idx={idx} len={res.events.length} running={pb.running} speed={speed} onAction={a => { if (a === "reset") voice.reset(); act(a); }} onSpeed={setSpeed} label={info.name} testid={mode} />
       <DiagramFrame testId={`outbound-${mode}`} text={(a) => <ol>{res.events.map((e, i) => <li key={i} aria-current={i === idx ? "step" : undefined} className={i === idx ? "font-semibold" : i > idx ? "opacity-60" : ""}>{e.label}{a === "technical" && <span className="block text-xs font-normal opacity-70">{e.detail}{e.custom ? " (custom pattern)" : ""}</span>}</li>)}</ol>}>
       <div className={`ob-stage ${paused ? "ob-still" : ""}`} tabIndex={0} aria-label={`${mode} diagram; use horizontal arrow keys to pan on narrow screens`} data-testid={`diagram-${mode}`}><D ev={ev} visited={visited} /></div>
       </DiagramFrame>
@@ -147,12 +148,6 @@ function PreviewLab() {
   const supNow = suppressionFor(sup, c.phone, "voice");
   const holdForSup = !!supNow && s.countdown <= 1;
   const atLive = tp.pos === tp.hist.length - 1;
-  useEffect(() => {
-    if (!tp.running) return;
-    if (atLive && ((s.phase !== "reviewing" && s.phase !== "queued") || holdForSup)) { setTp((t) => ({ ...t, running: false })); return; }
-    const id = setTimeout(() => { if (!atLive) setTp((t) => ({ ...t, pos: Math.min(t.hist.length - 1, t.pos + 1) })); else dispatch({ type: "tick" }); }, 1000 / speed);
-    return () => clearTimeout(id);
-  }, [tp, s, holdForSup, atLive, speed]);
   const transport = (a: "play" | "pause" | "next" | "prev" | "reset" | "end" | "tick") => setTp((t) => {
     const last = t.hist.length - 1;
     if (a === "play") return { ...t, running: true };
@@ -175,6 +170,18 @@ function PreviewLab() {
     removed: ["Contact removed", "Optional contact removal, where enabled, takes the profile out of this campaign run."],
     noanswer: ["No answer", "A dial outcome before media. Retry follows the campaign retry configuration."],
   };
+  const voice = useSimulationVoice({
+    text: `${wjh[s.phase]?.[0] ?? s.phase}. ${wjh[s.phase]?.[1] ?? "Observe the current preview dialer state."}`,
+    segmentKey: `${s.idx}:${s.phase}`, playing: tp.running, speed,
+    onEnded: () => { if (atLive && (!canReview || holdForSup)) setTp(t => ({ ...t, running: false })); },
+    onPause: () => setTp(t => ({ ...t, running: false })),
+  });
+  useEffect(() => {
+    if (!tp.running || (voice.enabled && !voice.complete)) return;
+    if (atLive && (!canReview || holdForSup)) { setTp(t => ({ ...t, running: false })); return; }
+    const id = setTimeout(() => { if (!atLive) setTp(t => ({ ...t, pos: Math.min(t.hist.length - 1, t.pos + 1) })); else dispatch({ type: "tick" }); }, 1000 / speed);
+    return () => clearTimeout(id);
+  }, [tp, s, holdForSup, atLive, canReview, speed, voice.enabled, voice.complete]);
   return (
     <div className="grid gap-4">
       <div className="grid gap-3 lg:grid-cols-[1fr_20rem]">
@@ -185,7 +192,7 @@ function PreviewLab() {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex-1"><PlayBar idx={tp.pos} len={tp.hist.length + (atLive && canReview && !holdForSup ? 1 : 0)} running={tp.running} speed={speed} onAction={transport} onSpeed={setSpeed} label="Preview" testid="preview" /></div>
+        <div className="flex-1"><PlayBar voice={voice} idx={tp.pos} len={tp.hist.length + (atLive && canReview && !holdForSup ? 1 : 0)} running={tp.running} speed={speed} onAction={a => { if (a === "reset") voice.reset(); transport(a); }} onSpeed={setSpeed} label="Preview" testid="preview" /></div>
         <button type="button" className="ob-btn" disabled={tp.hist.length < 2} onClick={replay} data-testid="button-preview-replay">Replay history</button>
       </div>
       <p className="text-xs opacity-70">Start runs the review countdown; Prev and Next step through recorded snapshots (Next at the live edge advances one second). Agent actions below branch from the current snapshot.</p>

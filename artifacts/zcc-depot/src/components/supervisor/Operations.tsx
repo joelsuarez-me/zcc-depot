@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { SimulationCaption } from "@/components/simulation-caption";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 import { Link } from "wouter";
 import { AlertTriangle, Bell, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play, RefreshCcw, RotateCcw, ShieldCheck } from "lucide-react";
 import { intervene, setAlertRules, acknowledgeAlert, resolveAlert } from "@/lib/supervisor-engine";
@@ -32,6 +33,7 @@ export function SimulationControls({ compact }: { compact?: boolean }) {
         <label className="sc-toggle"><input type="checkbox" checked={s.animate} onChange={(e) => s.setAnimate(e.target.checked)} data-testid="toggle-animations" />Animations</label>
       </div>
       <p className="sc-fine" data-testid="text-sim-status">{s.playing ? "Running" : s.started ? "Paused" : "Ready"} · step {s.index + 1} of {s.depth} in history · tick {s.snap.tick} · {clockLabel(s.snap.clock)} · each step = 10 simulated seconds · {s.label}</p>
+      <SimulationVoiceControls voice={s.voice} />
       <SimulationCaption title={s.label} status={s.playing ? "Running" : s.started ? "Paused" : "Ready"} step={`${clockLabel(s.snap.clock)} · Tick ${s.snap.tick}`}>{s.snap.log.at(-1)?.text ?? "Start the fictional contact center simulation to follow operational changes."}</SimulationCaption>
     </div>
   );

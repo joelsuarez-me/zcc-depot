@@ -30,6 +30,7 @@ function useNarrationSettings(auth: ReturnType<typeof useAuth>, onStop: () => vo
   const stopRef = useRef(onStop); stopRef.current = onStop;
   const stops = useRef(new Map<NuggetId, () => void>());
   const previewStop = useRef<(() => void) | null>(null);
+  const audioToken = useRef(Symbol("nugget-audio"));
   const blobs = useRef(new Map<string, Blob>());
   const clearPlayback = useCallback(() => {
     previewStop.current?.();
@@ -42,6 +43,7 @@ function useNarrationSettings(auth: ReturnType<typeof useAuth>, onStop: () => vo
   useEffect(() => () => { previewStop.current?.(); stops.current.forEach(stop => stop()); blobs.current.clear(); }, []);
   useEffect(() => {
     const hide = () => { if (document.hidden) clearPlayback(); };
+    const claimed = (event: Event) => { if ((event as CustomEvent).detail !== audioToken.current) clearPlayback(); };
     const navigate = () => {
       clearPlayback();
       if (new URLSearchParams(window.location.search).has("playlist")) setConsented(false);
@@ -49,10 +51,12 @@ function useNarrationSettings(auth: ReturnType<typeof useAuth>, onStop: () => vo
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", clearPlayback);
     window.addEventListener("popstate", navigate);
+    window.addEventListener("simulation-audio-claim", claimed);
     return () => {
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", clearPlayback);
       window.removeEventListener("popstate", navigate);
+      window.removeEventListener("simulation-audio-claim", claimed);
     };
   }, [clearPlayback]);
   const voices = catalog.data?.voices ?? [];
@@ -94,6 +98,7 @@ function useNarrationSettings(auth: ReturnType<typeof useAuth>, onStop: () => vo
     return () => { if (stops.current.get(id) === stop) stops.current.delete(id); };
   }, []);
   const claim = useCallback((id: NuggetId) => {
+    window.dispatchEvent(new CustomEvent("simulation-audio-claim", { detail: audioToken.current }));
     previewStop.current?.();
     for (const [key, stop] of stops.current) if (key !== id) stop();
   }, []);
@@ -102,6 +107,7 @@ function useNarrationSettings(auth: ReturnType<typeof useAuth>, onStop: () => vo
     return () => { if (previewStop.current === stop) previewStop.current = null; };
   }, []);
   const getPreviewClip = useCallback(async (role: DemoVoiceRole, voiceId: string, signal: AbortSignal) => {
+    window.dispatchEvent(new CustomEvent("simulation-audio-claim", { detail: audioToken.current }));
     const line = lines?.find(item => item.role === role);
     if (!line) throw new Error("The voice samples are still loading. Reload the voice list and try again.");
     try { return await getClip(line.nuggetId, line.id, signal, voiceId); }

@@ -47,7 +47,7 @@ function SimRun({ feature, def, sc, scIdx, setScIdx }: { feature: EnterpriseFeat
           <button type="button" className="fx-btn fx-btn-ghost" onClick={pb.prev} disabled={pb.index === 0} aria-label="Previous step" data-testid="button-sim-prev"><ChevronLeft className="h-4 w-4" aria-hidden /></button>
           {pb.playing
             ? <button type="button" className="fx-btn fx-btn-ink" onClick={pb.pause} data-testid="button-sim-pause"><Pause className="h-4 w-4" aria-hidden />Pause</button>
-            : <button type="button" className="fx-btn fx-btn-ink" onClick={pb.play} data-testid="button-sim-play"><Play className="h-4 w-4" aria-hidden />{pb.index === 0 ? "Play" : pb.index >= sc.steps.length - 1 ? "Replay" : "Resume"}</button>}
+            : <button type="button" className="fx-btn fx-btn-ink" onClick={pb.play} data-testid="button-sim-play"><Play className="h-4 w-4" aria-hidden />{pb.index === 0 ? "Play" : pb.index >= sc.steps.length - 1 && (!pb.voice.enabled || pb.voice.complete) ? "Replay" : "Resume"}</button>}
           <button type="button" className="fx-btn fx-btn-ghost" onClick={pb.next} disabled={pb.index >= sc.steps.length - 1} aria-label="Next step" data-testid="button-sim-next"><ChevronRight className="h-4 w-4" aria-hidden /></button>
           <button type="button" className="fx-btn fx-btn-ghost" onClick={() => { pb.reset(); setScIdx(0); }} data-testid="button-sim-reset"><RotateCcw className="h-4 w-4" aria-hidden />Reset</button>
         </div>

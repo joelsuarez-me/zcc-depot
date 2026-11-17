@@ -25,12 +25,12 @@ export function OutboundReporting() {
 }
 
 export function OutboundZendesk() {
-  const st = useStepper(ZD_STEPS.length);
+  const st = useStepper(ZD_STEPS.length, ZD_STEPS.map(s => `${s.t}. Call controls, recorded outcomes and ticket association are conceptual, local-only illustrations.`));
   const s = ZD_STEPS[st.idx];
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
       <div className="grid gap-3">
-        <PlayBar idx={st.idx} len={ZD_STEPS.length} running={st.running} speed={st.speed} onAction={st.onAction} onSpeed={st.setSpeed} label="Zendesk workspace" testid="zendesk" />
+        <PlayBar voice={st.voice} idx={st.idx} len={ZD_STEPS.length} running={st.running} speed={st.speed} onAction={st.onAction} onSpeed={st.setSpeed} label="Zendesk workspace" testid="zendesk" />
         <OutboundWorkspace step={st.idx} onStep={st.jump} />
       </div>
       <div className="grid content-start gap-3">
@@ -48,7 +48,7 @@ export function OutboundIndustries({ onOpen }: { onOpen: (m: DialMode) => void }
   const ind = INDUSTRIES.find((x) => x.id === sel)!;
   const cases = INDUSTRY_CASES[sel];
   const useCase = cases[caseIndex];
-  const st = useStepper(useCase.journey.length);
+  const st = useStepper(useCase.journey.length, useCase.journey.map(j => `${useCase.name}. ${j}. Illustrative outreach; all outcomes are fictional.`));
   const paused = useMotionPaused();
   return (
     <div className="grid gap-4">
@@ -66,7 +66,7 @@ export function OutboundIndustries({ onOpen }: { onOpen: (m: DialMode) => void }
           <p className="text-sm"><b>Potential outcome:</b> {useCase.outcome}</p>
         </div>
         <div className="grid content-start gap-3">
-          <PlayBar idx={st.idx} len={useCase.journey.length} running={st.running} speed={st.speed} onAction={st.onAction} onSpeed={st.setSpeed} label={`${useCase.name} journey`} testid="industry" />
+          <PlayBar voice={st.voice} idx={st.idx} len={useCase.journey.length} running={st.running} speed={st.speed} onAction={st.onAction} onSpeed={st.setSpeed} label={`${useCase.name} journey`} testid="industry" />
           <div className={`ob-stage ${paused ? "ob-still" : ""}`}><div className="relative ob-mini-j" data-testid="industry-journey">{useCase.journey.map((j, i) => <span key={j} className={i === st.idx ? "is-on" : i < st.idx ? "!bg-white/20" : "!bg-white/5 text-white/60"}>{j}</span>)}</div></div>
           <WhatJustHappened title={useCase.journey[st.idx]}>Illustrative {useCase.name.toLowerCase()} pattern. All outreach and outcomes are fictional; configuration and legal suitability must be validated for the deployment.</WhatJustHappened>
         </div>

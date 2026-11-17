@@ -41,7 +41,7 @@ export function PlayBar({ idx, len, running, speed, onAction, onSpeed, label, te
       <span className="mono mr-1 text-[0.7rem] text-[#F5F5F2]/60" data-testid={`text-${testid}-step`}>Step {idx + 1} / {len}</span>
       <button type="button" onClick={() => onAction("reset")} aria-label="Restart" data-testid={`button-${testid}-reset`}><RotateCcw className="h-3.5 w-3.5" aria-hidden /></button>
       <button type="button" onClick={() => onAction("prev")} disabled={idx === 0} aria-label="Previous step" data-testid={`button-${testid}-prev`}><SkipBack className="h-3.5 w-3.5" aria-hidden /></button>
-      <button type="button" className="is-on" onClick={() => onAction(running ? "pause" : "play")} data-testid={`button-${testid}-play`}>{running ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}{running ? "Pause" : idx >= len - 1 ? "Replay" : "Play"}</button>
+      <button type="button" className="is-on" onClick={() => onAction(running ? "pause" : "play")} data-testid={`button-${testid}-play`}>{running ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}{running ? "Pause" : idx >= len - 1 && (!voice?.enabled || voice.complete) ? "Replay" : "Play"}</button>
       <button type="button" onClick={() => onAction("next")} disabled={idx >= len - 1} aria-label="Next step" data-testid={`button-${testid}-next`}><SkipForward className="h-3.5 w-3.5" aria-hidden /></button>
       <button type="button" onClick={() => onAction("end")} disabled={idx >= len - 1} data-testid={`button-${testid}-end`}>End</button>
       <span className="ml-auto flex gap-0.5">{[0.5, 1, 2].map((s) => <button key={s} type="button" className={speed === s ? "is-on" : ""} aria-pressed={speed === s} onClick={() => onSpeed(s)} data-testid={`button-${testid}-speed-${s}`}>{s}x</button>)}</span>
@@ -100,7 +100,7 @@ export function Sources({ keys, note }: { keys: DocKey[]; note?: string }) {
 export function usePlayback(len: number, speed: number, captions: string[] = []) {
   const [pb, setPb] = useState({ index: 0, running: false });
   const advance = () => setPb(p => p.index >= len - 1 ? { ...p, running: false } : { index: p.index + 1, running: true });
-  const voice = useSimulationVoice({ text: captions[pb.index] ?? "Illustrative demonstration step.", playing: pb.running, speed, onEnded: advance, onPause: () => setPb(p => ({ ...p, running: false })) });
+  const voice = useSimulationVoice({ text: captions[pb.index] ?? "Illustrative demonstration step.", segmentKey: pb.index, playing: pb.running, speed, onEnded: advance, onPause: () => setPb(p => ({ ...p, running: false })) });
   useEffect(() => { if (!pb.running || voice.enabled) return; const t = setTimeout(advance, 1200 / speed); return () => clearTimeout(t); }, [pb, speed, len, voice.enabled]);
   return [pb, setPb, voice] as const;
 }
@@ -110,15 +110,15 @@ export function useStepper(len: number, captions: string[] = []) {
   const [speed, setSpeed] = useState(1);
   const [pb, setPb, voice] = usePlayback(len, speed, captions);
   const idx = Math.min(pb.index, Math.max(0, len - 1));
-  const onAction = (a: PlaybackAction) => setPb((p) => {
+  const onAction = (a: PlaybackAction) => { if (a === "reset") voice.reset(); setPb((p) => {
     const last = Math.max(0, len - 1);
-    if (a === "play") return { index: p.index >= last ? 0 : p.index, running: true };
+    if (a === "play") return { index: p.index >= last && (!voice.enabled || voice.complete) ? 0 : p.index, running: true };
     if (a === "pause") return { ...p, running: false };
     if (a === "next") return { index: Math.min(last, p.index + 1), running: false };
     if (a === "prev") return { index: Math.max(0, p.index - 1), running: false };
     if (a === "end") return { index: last, running: false };
     return { index: 0, running: false };
-  });
+  }); };
   const jump = (i: number) => setPb({ index: i, running: false });
   return { idx, running: pb.running, speed, setSpeed, onAction, jump, voice };
 }

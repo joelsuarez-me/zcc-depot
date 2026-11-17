@@ -6,6 +6,8 @@ import { ArrowRight, BookOpen, Mic, Pause, Phone, PhoneOff, Play, RotateCcw, Tic
 import { RoomFrame, RoomSection, SourceNote, StatusTag } from "@/components/room-kit";
 import { DemoButton, Ext } from "@/components/kit";
 import { LINKS, RESOURCES } from "@/data/content";
+import { useSimulationVoice } from "@/hooks/use-simulation-voice";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 
 const doc = (id: string) => RESOURCES.find((r) => r.id === id)?.url ?? LINKS.usingSection;
 
@@ -37,22 +39,26 @@ export default function AgentExperience() {
   ];
   const reduce = useReducedMotion();
   const ph = PHASES[p];
+  const [speed, setSpeed] = useState(1);
+  const advance = () => { if (p >= PHASES.length - 1) setAuto(false); else setP(v => v + 1); };
+  const voice = useSimulationVoice({ text: `${ph.t}. ${ph.d}`, segmentKey: p, playing: auto, speed, onEnded: advance, onPause: () => setAuto(false) });
   useEffect(() => {
-    if (!auto || reduce) return;
-    const t = setTimeout(() => setP((v) => (v + 1) % PHASES.length), 4200);
+    if (!auto || voice.enabled) return;
+    const t = setTimeout(advance, 4200 / speed);
     return () => clearTimeout(t);
-  }, [auto, p, reduce]);
+  }, [auto, p, speed, voice.enabled]);
 
   return (
     <RoomFrame id="agent-experience" lede="A guided Agent Workspace simulation. Illustrative screens, real workflow; features depend on configuration." actions={<DemoButton label="Real click-through" testId="button-agent-demo" />}>
       <RoomSection id="workspace-sim" eyebrow="Workspace simulation" title="One workspace, across channels">
         <div className="ax-sim">
+          <SimulationVoiceControls voice={voice} speed={speed} onSpeed={setSpeed} />
           <SimulationCaption title={PHASES[p].t} status={auto ? "Playing" : "Ready / paused"} step={`Step ${p + 1} of ${PHASES.length}`}>{PHASES[p].d}</SimulationCaption>
           <div className="ax-steps" role="tablist" aria-label="Simulation phases">
             {PHASES.map((x, k) => <button key={x.t} type="button" role="tab" aria-selected={k === p} onClick={() => { setAuto(false); setP(k); }} className={`ax-step ${k === p ? "is-on" : ""} ${k < p ? "is-past" : ""}`} data-testid={`tab-phase-${k}`}><span className="mono text-[10px]">0{k + 1}</span>{x.t}</button>)}
             <div className="ml-auto flex gap-1">
-              <button type="button" className="depot-icon-btn is-light" onClick={() => setAuto((a) => !a)} disabled={!!reduce} aria-label={auto ? "Pause autoplay" : "Autoplay"} data-testid="button-sim-autoplay">{auto ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</button>
-              <button type="button" className="depot-icon-btn is-light" onClick={() => { setAuto(false); setP(0); }} aria-label="Restart" data-testid="button-sim-restart"><RotateCcw className="h-4 w-4" /></button>
+              <button type="button" className="depot-icon-btn is-light" onClick={() => { if (!auto && p === PHASES.length - 1 && (!voice.enabled || voice.complete)) setP(0); setAuto(a => !a); }} aria-label={auto ? "Pause autoplay" : "Autoplay"} data-testid="button-sim-autoplay">{auto ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</button>
+              <button type="button" className="depot-icon-btn is-light" onClick={() => { voice.reset(); setAuto(false); setP(0); }} aria-label="Restart" data-testid="button-sim-restart"><RotateCcw className="h-4 w-4" /></button>
             </div>
           </div>
           <div className="ax-window" aria-live="polite">

@@ -7,7 +7,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const temp = await mkdtemp(resolve(root, "node_modules/.narration-tests-"));
 try {
   const outputs = [];
-  for (const name of ["narration-preferences", "scene-localization"]) {
+  for (const name of ["narration-preferences", "scene-localization", "simulation-voice"]) {
   const output = resolve(temp, `${name}.test.cjs`);
   outputs.push(output);
   await build({
@@ -23,6 +23,7 @@ try {
           : `export const getDemoNarrationPreferences=(...a)=>globalThis.__narrationApi.get(...a);
 export const saveDemoNarrationPreferences=(...a)=>globalThis.__narrationApi.save(...a);
 export const createDemoSpeech=(...a)=>globalThis.__narrationApi.speech(...a);
+export const createSimulationSpeech=(...a)=>globalThis.__narrationApi.simulationSpeech(...a);
 export const getGetDemoVoicesQueryKey=()=>["voices"];
 export const useGetDemoVoices=()=>globalThis.__narrationAuth.isAuthenticated ? globalThis.__narrationCatalog : {};`,
         loader: "js",

@@ -7,7 +7,7 @@ export function usePlayback(count: number, intervalMs = 2600, captions: string[]
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const advance = () => { if (index >= count - 1) setPlaying(false); else setIndex(i => i + 1); };
-  const voice = useSimulationVoice({ text: captions[index] ?? "Illustrative demonstration step.", playing, speed, onEnded: advance, onPause: () => setPlaying(false) });
+  const voice = useSimulationVoice({ text: captions[index] ?? "Illustrative demonstration step.", segmentKey: index, playing, speed, onEnded: advance, onPause: () => setPlaying(false) });
   useEffect(() => {
     if (!playing || voice.enabled) return;
     if (index >= count - 1) { setPlaying(false); return; }
@@ -16,10 +16,10 @@ export function usePlayback(count: number, intervalMs = 2600, captions: string[]
   }, [playing, index, count, intervalMs, speed, voice.enabled]);
   return {
     index, playing, voice, speed, setSpeed,
-    play: () => { if (index >= count - 1) setIndex(0); setPlaying(true); },
+    play: () => { if (index >= count - 1 && (!voice.enabled || voice.complete)) setIndex(0); setPlaying(true); },
     pause: () => setPlaying(false),
     next: () => { setPlaying(false); setIndex((i) => Math.min(i + 1, count - 1)); },
     prev: () => { setPlaying(false); setIndex((i) => Math.max(i - 1, 0)); },
-    reset: () => { setPlaying(false); setIndex(0); },
+    reset: () => { voice.reset(); setPlaying(false); setIndex(0); },
   };
 }

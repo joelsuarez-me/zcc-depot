@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 import { SIGN_IN_STEPS, nextSignInStep } from "@/data/contact-center-components";
+import { useSimulationVoice } from "@/hooks/use-simulation-voice";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 import "./components-guide.css";
 
 export function SignInSequence() {
@@ -8,6 +10,13 @@ export function SignInSequence() {
   const [playing, setPlaying] = useState(false);
   const [reduce, setReduce] = useState(false);
   const last = SIGN_IN_STEPS.length - 1;
+  const [speed, setSpeed] = useState(1);
+  const cur = SIGN_IN_STEPS[step];
+  const advance = () => { if (step >= last) setPlaying(false); else setStep(s => nextSignInStep(s)); };
+  const voice = useSimulationVoice({
+    text: `${cur.title}. ${cur.description}`, segmentKey: step, playing, speed,
+    onEnded: advance, onPause: () => setPlaying(false),
+  });
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,25 +31,25 @@ export function SignInSequence() {
   }, []);
   useEffect(() => { if (reduce) setPlaying(false); }, [reduce]);
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || voice.enabled) return;
     if (step >= last) { setPlaying(false); return; }
-    const t = setTimeout(() => setStep((s) => nextSignInStep(s)), 2400);
+    const t = setTimeout(() => setStep((s) => nextSignInStep(s)), 2400 / speed);
     return () => clearTimeout(t);
-  }, [playing, step, last]);
+  }, [playing, step, last, speed, voice.enabled]);
 
-  const cur = SIGN_IN_STEPS[step];
   return (
     <div className="ccg" data-testid="sign-in-sequence">
+      <SimulationVoiceControls voice={voice} speed={speed} onSpeed={setSpeed} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <button type="button" className="ccg-btn" onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} data-testid="button-signin-prev"><ChevronLeft className="h-4 w-4" aria-hidden />Previous</button>
         <button type="button" className="ccg-btn" onClick={() => { setPlaying(false); setStep((s) => nextSignInStep(s)); }} disabled={step === last} data-testid="button-signin-next">Next<ChevronRight className="h-4 w-4" aria-hidden /></button>
-        {!reduce && (
+        {(
           <button type="button" className="ccg-btn primary" aria-pressed={playing} data-testid="button-signin-play"
-            onClick={() => { if (step >= last && !playing) setStep(0); setPlaying((p) => !p); }}>
+             onClick={() => { if (step >= last && !playing && (!voice.enabled || voice.complete)) setStep(0); setPlaying((p) => !p); }}>
             {playing ? <><Pause className="h-4 w-4" aria-hidden />Pause</> : <><Play className="h-4 w-4" aria-hidden />Play</>}
           </button>
         )}
-        <button type="button" className="ccg-btn" onClick={() => { setPlaying(false); setStep(0); }} data-testid="button-signin-replay"><RotateCcw className="h-4 w-4" aria-hidden />Replay</button>
+        <button type="button" className="ccg-btn" onClick={() => { voice.reset(); setStep(0); setPlaying(true); }} data-testid="button-signin-replay"><RotateCcw className="h-4 w-4" aria-hidden />Replay</button>
         <span className="mono ml-auto text-xs text-[#11110D]/55">Illustrative only · no real sign-in</span>
       </div>
       <div className="ccg-bar mb-4" aria-hidden><span style={{ transform: `scaleX(${(step + 1) / SIGN_IN_STEPS.length})` }} /></div>

@@ -6,6 +6,13 @@ export type NarrationSnapshot = {
 export const initialNarration = (): NarrationSnapshot => ({
   stepIndex: 0, fraction: 0, interacted: false, playing: false, pending: false, complete: false, error: null,
 });
+/** Called after a spoken step ends. Keep the final step active until its audio also ends. */
+export function advanceNarratedStep<T extends { index: number; running: boolean }>(state: T, count: number): T {
+  if (!state.running) return state;
+  return state.index >= Math.max(0, count - 1)
+    ? { ...state, running: false }
+    : { ...state, index: state.index + 1, running: true };
+}
 export type DemoAudio = {
   src: string; currentTime: number; duration: number; volume: number;
   playbackRate?: number;

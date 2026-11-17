@@ -4,6 +4,8 @@ import { DEFAULT_DRAFT, DEMO_LIFE, STEPS, editableWhile, lifeNext, modeSettings,
 import { generateProfiles, runSegment, DEFAULT_FILTERS, type Filter } from "@/lib/outbound-segment";
 import { useSuppression } from "@/lib/outbound-suppression";
 import { Field, Tag, WhatJustHappened } from "./OutboundShared";
+import { useSimulationVoice } from "@/hooks/use-simulation-voice";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 
 export const SEGMENTS: { id: string; label: string; filters: Filter[] }[] = [
   { id: "renewal-120", label: "Renewal eligible · 120 days", filters: DEFAULT_FILTERS.map((f) => ({ ...f })) },
@@ -18,6 +20,13 @@ export function OutboundCampaignBuilder() {
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [life, setLife] = useState<DemoLife>("Draft");
   const [progress, setProgress] = useState(0);
+  const [speed, setSpeed] = useState(1);
+  const voice = useSimulationVoice({
+    text: progress >= 100 ? "The simulated campaign is complete. No real calls or messages were sent." : `Simulated campaign, ${progress} percent complete. The configured outreach progresses through eligible fictional contacts.`,
+    segmentKey: progress, playing: life === "Running", speed,
+    onEnded: () => { if (progress >= 100) setLife("Completed"); else setProgress(p => Math.min(100, p + 25)); },
+    onPause: () => setLife(s => s === "Running" ? "Paused" : s),
+  });
   const sup = useSuppression();
   const profiles = useMemo(() => generateProfiles(), []);
   const seg = SEGMENTS.find((s) => s.id === d.segment);
@@ -26,7 +35,7 @@ export function OutboundCampaignBuilder() {
   const go = (n: number) => { if (n > step) { const e = validateStep(step, d); setErrs(e); if (Object.keys(e).length) return; } setErrs({}); setStep(n); };
   const all = validateAll(d); const valid = Object.keys(all).length === 0;
   const act = (a: LifeAction) => { setLife((s) => lifeNext(s, a, valid)); if (a === "reset") setProgress(0); if (a === "validate" && !valid) setErrs(all); };
-  useEffect(() => { if (life !== "Running") return; if (progress >= 100) { setLife("Completed"); return; } const t = setTimeout(() => setProgress((p) => Math.min(100, p + 4)), 260); return () => clearTimeout(t); }, [life, progress]);
+  useEffect(() => { if (life !== "Running" || voice.enabled) return; if (progress >= 100) { setLife("Completed"); return; } const t = setTimeout(() => setProgress((p) => Math.min(100, p + 4)), 260 / speed); return () => clearTimeout(t); }, [life, progress, speed, voice.enabled]);
   const ms = modeSettings(d.mode, d.channel);
   const eligible = audience.length ? audience[audience.length - 1].count : 0;
   const E = (k: string) => errs[k];
@@ -107,6 +116,7 @@ export function OutboundCampaignBuilder() {
             <button type="button" className="ob-btn" disabled={life !== "Running" && life !== "Paused"} onClick={() => act("complete")} data-testid="button-life-complete">Complete</button>
             <button type="button" className="ob-btn" onClick={() => act("reset")} data-testid="button-life-reset"><RotateCcw className="h-3.5 w-3.5" aria-hidden />Reset</button>
           </div>
+          <SimulationVoiceControls voice={voice} speed={speed} onSpeed={setSpeed} />
           <WhatJustHappened title={`Demo state: ${life}`}>{life === "Draft" && !valid ? "Validation found issues; fix them in earlier steps." : editableWhile(life)}</WhatJustHappened>
         </div>}
         <div className="flex justify-between border-t border-[#11110D]/10 pt-3">

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { MotionConfig } from "framer-motion";
 import { createSupervisor, stepSupervisor } from "@/lib/supervisor-engine";
 import type { Scenario, Snapshot } from "@/lib/supervisor-types";
+import { useSimulationVoice, type SimulationVoice } from "@/hooks/use-simulation-voice";
 
 export type Speed = 0.5 | 1 | 2;
 type Entry = { snap: Snapshot; label: string };
@@ -13,6 +14,7 @@ type Ctx = {
   setSpeed: (s: Speed) => void; setAnimate: (v: boolean) => void; selectScenario: (s: Scenario) => void;
   apply: (fn: (s: Snapshot) => Snapshot, label: string) => boolean;
   error: string | null; clearError: () => void;
+  voice: SimulationVoice;
 };
 const C = createContext<Ctx | null>(null);
 const MAX = 600;
@@ -24,6 +26,7 @@ export function SupervisorProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [speed, setSpeed] = useState<Speed>(1);
+  const [revision, setRevision] = useState(0);
   const [animate, setAnimate] = useState(() => typeof window === "undefined" || !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const [error, setError] = useState<string | null>(null);
   const histRef = useRef(hist); histRef.current = hist;
@@ -48,7 +51,7 @@ export function SupervisorProvider({ children }: { children: ReactNode }) {
     const nh = { list, i: list.length - 1 }; histRef.current = nh; setHist(nh);
   }, []);
   const prev = useCallback(() => { setPlaying(false); const h = histRef.current; const nh = { ...h, i: Math.max(0, h.i - 1) }; histRef.current = nh; setHist(nh); }, []);
-  const load = useCallback((sc: Scenario, label: string) => { const nh = { list: [{ snap: createSupervisor(sc), label }], i: 0 }; histRef.current = nh; setHist(nh); setError(null); }, []);
+  const load = useCallback((sc: Scenario, label: string) => { setRevision(r => r + 1); const nh = { list: [{ snap: createSupervisor(sc), label }], i: 0 }; histRef.current = nh; setHist(nh); setError(null); }, []);
 
   const start = useCallback((sc?: Scenario) => { const s = sc ?? scenario; setScenario(s); load(s, `Scenario started: ${s}`); setStarted(true); setPlaying(true); }, [scenario, load]);
   const reset = useCallback(() => { setPlaying(false); setStarted(false); load(scenario, `Reset: ${scenario}`); }, [scenario, load]);
@@ -56,19 +59,24 @@ export function SupervisorProvider({ children }: { children: ReactNode }) {
   const selectScenario = useCallback((s: Scenario) => { setScenario(s); setPlaying(false); setStarted(false); load(s, `Scenario selected: ${s}`); }, [load]);
 
   const nextRef = useRef(next); nextRef.current = next;
+  const cur = hist.list[hist.i];
+  const voice = useSimulationVoice({
+    text: `${cur.label}. Simulation tick ${cur.snap.tick}. ${cur.snap.log.at(-1)?.text ?? "Observe queue and agent activity."}`,
+    segmentKey: `${scenario}:${hist.i}:${cur.snap.tick}:${revision}`, playing, speed,
+    onEnded: next, onPause: () => setPlaying(false),
+  });
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || voice.enabled) return;
     const id = window.setInterval(() => nextRef.current(), 1000 / speed);
     return () => window.clearInterval(id);
-  }, [playing, speed]);
+  }, [playing, speed, voice.enabled]);
 
-  const cur = hist.list[hist.i];
   const value = useMemo<Ctx>(() => ({
     snap: cur.snap, label: cur.label, index: hist.i, depth: hist.list.length,
     playing, started, speed, animate, scenario,
     start, pause: () => setPlaying(false), resume: () => { setStarted(true); setPlaying(true); }, next: () => { setPlaying(false); next(); }, prev, reset, replay,
-    setSpeed, setAnimate, selectScenario, apply: push, error, clearError: () => setError(null),
-  }), [cur, hist.i, hist.list.length, playing, started, speed, animate, scenario, start, next, prev, reset, replay, selectScenario, push, error]);
+    setSpeed, setAnimate, selectScenario, apply: push, error, clearError: () => setError(null), voice,
+  }), [cur, hist.i, hist.list.length, playing, started, speed, animate, scenario, start, next, prev, reset, replay, selectScenario, push, error, voice]);
   return <C.Provider value={value}><MotionConfig reducedMotion={animate ? "user" : "always"}><div className={animate ? "sc-anim" : "sc-noanim"} data-testid="wrapper-supervisor-animation">{children}</div></MotionConfig></C.Provider>;
 }
 

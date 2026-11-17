@@ -11,6 +11,7 @@ import { RoutingMethodGallery, RoutingControls, RoutingConfigurationPanel, Agent
 import "@/components/routing/routing.css";
 import { useSimulationVoice } from "@/hooks/use-simulation-voice";
 import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
+import { advanceNarratedStep } from "@/lib/narrated-playback";
 
 const cfgFor = (id: MethodId): RoutingConfig => ({ ...DEFAULT_CONFIG, ...methodById(id)!.defaults });
 const fromHash = (): MethodId | null => { const h = window.location.hash.replace("#method-", ""); return methodById(h) ? (h as MethodId) : null; };
@@ -20,6 +21,7 @@ export default function ResourceRouting() {
   const [config, setConfig] = useState<RoutingConfig>(() => cfgFor(fromHash() ?? "queue"));
   const [pb, setPb] = useState<Playback>({ index: 0, running: false });
   const [speed, setSpeed] = useState(1);
+  const [revision, setRevision] = useState(0);
   const [presenter, setPresenter] = useState(false);
   const [still, setStill] = useState(false);
   const [dv, setDv] = useState<Omit<DiagramView, "motion">>({ audience: "technical", text: false });
@@ -28,8 +30,8 @@ export default function ResourceRouting() {
   const len = result.events.length;
   const voice = useSimulationVoice({
     text: `${result.events[pb.index]?.label ?? method.title}. ${result.events[pb.index]?.detail ?? ""}`,
-    playing: pb.running, speed,
-    onEnded: () => setPb(p => advancePlayback(p, "tick", len)),
+    playing: pb.running, speed, segmentKey: `${methodId}:${pb.index}:${revision}`,
+    onEnded: () => setPb(p => advanceNarratedStep(p, len)),
     onPause: () => setPb(p => ({ ...p, running: false })),
   });
 
@@ -60,7 +62,10 @@ export default function ResourceRouting() {
     return () => clearTimeout(t);
   }, [pb, speed, len, voice.enabled]);
 
-  const act = (a: PlaybackAction) => setPb((p) => advancePlayback(p, a, len));
+  const act = (a: PlaybackAction) => {
+    if (a === "reset" || a === "replay" || a === "start") { voice.reset(); setRevision(r => r + 1); }
+    setPb((p) => a === "resume" && voice.enabled && !voice.complete ? { ...p, running: true } : advancePlayback(p, a, len));
+  };
   const change = (k: keyof RoutingConfig, v: string | number | boolean) => { setConfig((c) => ({ ...c, [k]: v })); setPb({ index: 0, running: false }); };
   const idx = Math.min(pb.index, len - 1);
   const done = idx === len - 1;
@@ -79,7 +84,7 @@ export default function ResourceRouting() {
         <span id={`method-${methodId}`} className="rt-method-anchor" aria-hidden="true" />
         <RoomSection id="simulator" eyebrow={`Simulator · method ${method.n} of 12`} title={method.title} lede={method.tagline} tone="panel">
           <PresentStage testId="routing" label={method.title} step={`Step ${idx + 1}/${len}`} onPrev={idx > 0 ? () => act("previous") : undefined} onNext={idx < len - 1 ? () => act("next") : undefined} onReset={() => act("reset")}>
-          <RoutingControls idx={idx} len={len} running={pb.running} speed={speed} presenter={presenter} still={still} onAction={act} onSpeed={setSpeed} onPresenter={() => setPresenter((p) => !p)} onStill={() => setStill((s) => !s)} />
+          <RoutingControls idx={idx} len={len} running={pb.running} speed={speed} presenter={presenter} still={still} canResumeFinal={voice.enabled && !voice.complete} onAction={act} onSpeed={setSpeed} onPresenter={() => setPresenter((p) => !p)} onStill={() => setStill((s) => !s)} />
           <SimulationVoiceControls voice={voice} />
           <div className="mt-3"><DiagramViewControls testId="routing" view={{ ...dv, motion: !still }} set={(p) => { if (p.motion !== undefined) setStill(!p.motion); setDv((v) => ({ audience: p.audience ?? v.audience, text: p.text ?? v.text })); }} /></div>
           {dv.text && <div className="mt-3"><EventPathText events={result.events} idx={idx} audience={dv.audience} testId="routing" /></div>}

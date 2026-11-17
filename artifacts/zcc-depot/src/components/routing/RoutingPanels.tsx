@@ -27,13 +27,13 @@ export function RoutingMethodCard({ m, on, onPick }: { m: Method; on: boolean; o
   );
 }
 
-export function RoutingControls({ idx, len, running, speed, presenter, still, onAction, onSpeed, onPresenter, onStill }: { idx: number; len: number; running: boolean; speed: number; presenter: boolean; still: boolean; onAction: (a: "start" | "pause" | "resume" | "next" | "previous" | "reset" | "replay") => void; onSpeed: (s: number) => void; onPresenter: () => void; onStill: () => void }) {
+export function RoutingControls({ idx, len, running, speed, presenter, still, onAction, onSpeed, onPresenter, onStill, canResumeFinal = false }: { idx: number; len: number; running: boolean; speed: number; presenter: boolean; still: boolean; onAction: (a: "start" | "pause" | "resume" | "next" | "previous" | "reset" | "replay") => void; onSpeed: (s: number) => void; onPresenter: () => void; onStill: () => void; canResumeFinal?: boolean }) {
   const done = idx >= len - 1;
   return (
     <div className="rt-bar" role="toolbar" aria-label="Simulation controls">
       <button type="button" className="rt-btn is-primary" onClick={() => onAction("start")} data-testid="button-start-call"><PhoneIncoming className="h-4 w-4" aria-hidden />Start call</button>
       {running ? <button type="button" className="rt-btn" onClick={() => onAction("pause")} data-testid="button-pause"><Pause className="h-4 w-4" aria-hidden />Pause</button>
-        : <button type="button" className="rt-btn" disabled={done} onClick={() => onAction("resume")} data-testid="button-resume"><Play className="h-4 w-4" aria-hidden />Resume</button>}
+        : <button type="button" className="rt-btn" disabled={done && !canResumeFinal} onClick={() => onAction("resume")} data-testid="button-resume"><Play className="h-4 w-4" aria-hidden />Resume</button>}
       <button type="button" className="rt-btn" disabled={idx === 0} onClick={() => onAction("previous")} data-testid="button-previous"><ChevronLeft className="h-4 w-4" aria-hidden />Previous</button>
       <button type="button" className="rt-btn" disabled={done} onClick={() => onAction("next")} data-testid="button-next"><ChevronRight className="h-4 w-4" aria-hidden />Next step</button>
       <button type="button" className="rt-btn" onClick={() => onAction("reset")} data-testid="button-reset"><RotateCcw className="h-4 w-4" aria-hidden />Reset</button>
