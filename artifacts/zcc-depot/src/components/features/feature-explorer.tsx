@@ -14,6 +14,10 @@ import "./features.css";
 function readParam(): string | null {
   try { return new URLSearchParams(window.location.search).get("feature"); } catch { return null; }
 }
+function readCategory(): FeatureCategoryId | "all" {
+  const value = new URLSearchParams(window.location.search).get("category");
+  return FEATURE_CATEGORIES.find(category => category.id === value)?.id ?? "all";
+}
 function urlFor(id: string | null) {
   const p = new URLSearchParams(window.location.search);
   if (id) p.set("feature", id); else p.delete("feature");
@@ -25,7 +29,7 @@ const known = (id: string | null) => !!id && FEATURE_REGISTRY.some((f) => f.id =
 export function FeatureExplorer() {
   const reduce = useReducedMotion();
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<FeatureCategoryId | "all">("all");
+  const [category, setCategory] = useState<FeatureCategoryId | "all">(readCategory);
   const [classification, setClassification] = useState<FeatureClassification | "all">("all");
   const [outcome, setOutcome] = useState("all");
   const [demoOnly, setDemoOnly] = useState(false);
@@ -39,13 +43,38 @@ export function FeatureExplorer() {
   const outcomes = useMemo(() => Array.from(new Set(FEATURE_REGISTRY.map((f) => f.outcome))).sort(), []);
   const list = useMemo(() => filterFeatures(FEATURE_REGISTRY, { query, category, classification, outcome, demoOnly }), [query, category, classification, outcome, demoOnly]);
   const filtered = query !== "" || category !== "all" || classification !== "all" || outcome !== "all" || demoOnly;
-  const reset = () => { setQuery(""); setCategory("all"); setClassification("all"); setOutcome("all"); setDemoOnly(false); };
+  const selectCategory = (value: FeatureCategoryId | "all") => {
+    setCategory(value);
+    const params = new URLSearchParams(window.location.search);
+    params.set("category", value);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${params}#features`);
+  };
+  const reset = () => { setQuery(""); selectCategory("all"); setClassification("all"); setOutcome("all"); setDemoOnly(false); };
 
   // Browser back/forward keeps the open feature in sync with ?feature=
   useEffect(() => {
     const onPop = () => { const p = readParam(); pushed.current = false; setOpenId(known(p) ? p : null); };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  // Sidebar links also work when the Home page is already mounted.
+  useEffect(() => {
+    let previousSearch = window.location.search;
+    const syncCategory = () => {
+      const search = window.location.search;
+      const previous = new URLSearchParams(previousSearch).get("category");
+      const next = new URLSearchParams(search).get("category");
+      previousSearch = search;
+      if (previous === next) return;
+      setCategory(readCategory());
+      setQuery(""); setClassification("all"); setOutcome("all"); setDemoOnly(false);
+      const feature = readParam();
+      setOpenId(known(feature) ? feature : null);
+      document.getElementById("features")?.scrollIntoView({ block: "start" });
+    };
+    const events = ["popstate", "pushState", "replaceState"];
+    events.forEach(event => window.addEventListener(event, syncCategory));
+    return () => events.forEach(event => window.removeEventListener(event, syncCategory));
   }, []);
   // Direct link: bring the section into view once.
   useEffect(() => { if (openId) document.getElementById("features")?.scrollIntoView({ block: "start" }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -71,9 +100,9 @@ export function FeatureExplorer() {
     <div className="fx" data-testid="feature-explorer">
       <div className="mb-4 space-y-3">
         <div className="fx-cats" role="group" aria-label="Filter by category">
-          <button type="button" className="fx-cat" aria-pressed={category === "all"} onClick={() => setCategory("all")} data-testid="filter-category-all">All Features<span className="fx-count">{FEATURE_REGISTRY.length}</span></button>
+          <button type="button" className="fx-cat" aria-pressed={category === "all"} onClick={() => selectCategory("all")} data-testid="filter-category-all">All Features<span className="fx-count">{FEATURE_REGISTRY.length}</span></button>
           {FEATURE_CATEGORIES.map((c) => (
-            <button key={c.id} type="button" className="fx-cat" aria-pressed={category === c.id} title={c.description} onClick={() => setCategory(c.id)} data-testid={`filter-category-${c.id}`}>
+            <button key={c.id} type="button" className="fx-cat" aria-pressed={category === c.id} title={c.description} onClick={() => selectCategory(c.id)} data-testid={`filter-category-${c.id}`}>
               <FeatureIcon name={c.icon} className="h-3.5 w-3.5" />{c.label}<span className="fx-count">{counts[c.id] ?? 0}</span>
             </button>
           ))}

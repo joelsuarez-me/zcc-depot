@@ -1,5 +1,7 @@
 import { LINKS } from "./content";
 import { COMPETITORS } from "./competitors";
+import { FEATURE_REGISTRY, getCategoryCounts } from "./feature-registry";
+import { FEATURE_CATEGORIES } from "./feature-types";
 
 export type SubNavItem = { label: string; href: string; external?: boolean; logo?: string; children?: readonly SubNavItem[] };
 export type NavItem = { href: string; label: string; children?: SubNavItem[] };
@@ -33,7 +35,13 @@ export const NAV: NavItem[] = [
     ],
   },
   {
-    href: "/#features", label: "Features",
+    href: "/#features", label: "Features", children: [
+      { label: `All Features ${FEATURE_REGISTRY.length}`, href: "/?category=all#features" },
+      ...FEATURE_CATEGORIES.map(category => ({
+        label: `${category.label} ${getCategoryCounts()[category.id]}`,
+        href: `/?category=${category.id}#features`,
+      })),
+    ],
   },
   {
     href: "/sales", label: "Sales Enablement", children: [
