@@ -1,0 +1,61 @@
+.zcc-visual{
+  width:100%;
+  max-width:39rem;
+  margin:0 auto;
+  font-family:var(--app-font-sans);
+  container-type:inline-size;
+}
+.zcc-visual-frame{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  aspect-ratio:3/2;
+  border:1px solid rgba(223,243,178,.6);
+  border-radius:clamp(1rem,4cqw,1.7rem);
+  background:#f6ece0;
+  box-shadow:0 24px 58px -26px rgba(0,0,0,.65),0 0 35px -13px rgba(209,244,112,.4);
+  animation:zcc-visual-float 7s ease-in-out infinite;
+}
+.zcc-visual-image{display:block;width:100%;height:100%;object-fit:contain}
+.zcc-visual-title{
+  position:absolute;
+  top:7.5%;
+  left:6%;
+  max-width:61%;
+  margin:0;
+  color:#183c2d;
+  font-size:clamp(1.05rem,5.6cqw,2.15rem);
+  font-weight:650;
+  line-height:1.12;
+  letter-spacing:-.045em;
+  text-shadow:0 1px 12px rgba(255,255,255,.65);
+}
+.zcc-visual-word{
+  display:inline-block;
+  animation:zcc-word-reveal 7s cubic-bezier(.2,.7,.2,1) infinite;
+}
+.zcc-visual-brand{display:block;font-size:.67em;font-weight:600;letter-spacing:-.02em;margin-bottom:.2em}
+.zcc-visual-contact{animation-delay:.16s}
+.zcc-visual-center{animation-delay:.32s}
+.zcc-visual-glint{
+  position:absolute;inset:0;
+  pointer-events:none;
+  background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 66%);
+  transform:translateX(-110%);
+  animation:zcc-visual-glint 9s ease-in-out infinite;
+}
+@keyframes zcc-word-reveal{
+  0%,5%{opacity:.72;transform:translateY(.12em)}
+  16%,88%{opacity:1;transform:translateY(0)}
+  95%,100%{opacity:.72;transform:translateY(.12em)}
+}
+@keyframes zcc-visual-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes zcc-visual-glint{0%,65%{transform:translateX(-110%)}95%,100%{transform:translateX(110%)}}
+html[data-hero-motion="paused"] .zcc-visual *,
+.zcc-visual.is-static *{animation-play-state:paused!important}
+html[data-hero-motion="paused"] .zcc-visual-word{opacity:1;transform:none;clip-path:none}
+@media(prefers-reduced-motion:reduce){
+  .zcc-visual *{animation:none!important}
+  .zcc-visual-word{opacity:1;transform:none;clip-path:none}
+  .zcc-visual-glint{display:none}
+}
