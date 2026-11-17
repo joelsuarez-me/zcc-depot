@@ -79,6 +79,7 @@ export const NAV: NavItem[] = [
         { label: "STIR/SHAKEN", href: "/resources/stir-shaken" },
       ] },
       { label: "AI Agent Voices", href: "/resources/ai-agent-voices" },
+      { label: "Real-time Dashboards (Coming Soon)", href: "/resources/real-time-dashboards" },
       { label: "Objection Handling", href: "/resources/objection-handling" },
       { label: "Zendesk Contact Center Hub", href: LINKS.contactCenterHub, external: true },
       { label: "Frequently Asked Questions", href: "/resources#faq" },
