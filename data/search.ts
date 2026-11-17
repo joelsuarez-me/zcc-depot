@@ -1,0 +1,97 @@
+import { DEMO_URL, FAQ, RESOURCES, USE_CASES } from "@/data/content";
+import { FEATURE_REGISTRY, featureDemoHref } from "@/data/feature-registry";
+import { VIDEO_HIGHLIGHTS, WALKTHROUGH_URL } from "@/data/video-highlights";
+import { BLUEPRINT_DESCRIPTION } from "@/data/demo-blueprint";
+import { ROOMS } from "@/data/depot-rooms";
+import { COMPARISON_PATH, COMPARISON_TITLE } from "@/data/voice-comparison";
+import { navigationLabel } from "./navigation";
+import { destinationAccess, maySearchDestination } from "./access-policy";
+
+export type SearchGroup = "Pages" | "Sections" | "Features" | "Use cases" | "FAQ" | "Video highlights" | "Resources";
+export type SearchEntry = { id: string; group: SearchGroup; title: string; description: string; keywords?: string; href: string; external?: boolean; access?: "public" | "presenter" };
+
+const page = (id: string, title: string, href: string, description: string, keywords = ""): SearchEntry => ({ id: `page-${id}`, group: "Pages", title, href, description, keywords });
+const sec = (id: string, title: string, href: string, description: string, keywords = ""): SearchEntry => ({ id: `section-${id}`, group: "Sections", title, href, description, keywords });
+
+const PAGES: SearchEntry[] = [
+  page("site-map", "Site Map", "/site-map", "Search a visual directory of every page, demo room and detailed guide section.", "navigation sitemap map find browse directory all pages content"),
+  page("contact-center-vs-voice", COMPARISON_TITLE, COMPARISON_PATH, "Compare solution fit, routing, AI, operations, costs and migration considerations. Includes an interactive discovery guide and a printable executive PDF brief.", "Zendesk Talk Voice versus vs CCaaS comparison qualification migration print brief PDF download summary"),
+  page("home", "Overview", "/", "Zendesk Contact Center platform story, how it works, and features. Print or download individual content sections as executive-style PDF briefs.", "home start platform print brief PDF download section summary"),
+  page("demos", "Demos", "/demos", "Demo Blueprint and guided click-through.", "demo approach storyline stages"),
+  page("instance", "Demo Instance Details", "/demos/instance-details", "Details for the shared demo instance.", "environment sandbox login setup"),
+  page("demo-brief", "Demo Research", "/demos/brief", "Research a company using current public sources and download a cited demo-preparation report as a PDF. Sign-in required.", "company research logo website region audience role demo brief PDF report"),
+  page("pitch-deck", "Pitch Deck", "/resources#pitch-deck", "View and download the uploaded product deep-dive slides. Sign-in required.", "pitch deck presentation product deep dive slides resources"),
+  page("architecture", "Architecture", "/architecture", "Amazon Connect, Lambda, system data flow, and core components.", "aws technical"),
+  page("contact-center-components", "Understanding Contact Center components", "/architecture/components", "Interactive component map, customer AWS data boundary and corporate-to-Zendesk SAML sign-in sequence.", "Amazon Connect Cognito AWS SSO SAML identity IdP MFA Okta Entra Google Workspace privacy"),
+  page("sales", "Sales", "/sales", "Use cases, customer examples and go-to-market guidance.", "gtm business value"),
+  page("use-cases-by-vertical", "Use Cases", "/sales/use-cases-by-vertical", "Explore five cross-industry starting scenarios plus 45 curated use cases across nine industries, with workflows, architecture, demo steps and discovery questions.", "top use cases cross industry industry vertical financial healthcare government travel telecommunications utilities nonprofit pharma electronics scenario demo discovery"),
+  page("sell-sheet", "Sell Sheet", "/sell-sheet", "Signed-in access to the internal Zendesk Contact Center sales guide.", "sales guide enablement internal"),
+  page("pricing", "Pricing", "/pricing", "Signed-in pricing and packaging guidance for the three Contact Center buying paths.", "commercial contract Amazon AWS sign in"),
+  page("resources", "Resources", "/resources", "Official documentation, agent knowledge, news, pitch deck, FAQ and the confidential roadmap.", "docs documentation help center"),
+  page("ai-agent-voices", "AI Agent Voices", "/resources/ai-agent-voices", "Compare and preview AI voice catalogs from Amazon Nova Sonic, ElevenLabs, Deepgram, and OpenAI, including documented languages and accents.", "AI agent voices AI voice voice talent preview sample accent language Amazon Nova Sonic ElevenLabs Deepgram OpenAI"),
+  page("real-time-dashboards", "Real-time Dashboards (Coming Soon)", "/resources/real-time-dashboards", "Explore a concept preview for agent activity, live calls, and queue health dashboards. Sample data only; availability has not been announced.", "real time realtime dashboards agents live calls queues operational monitoring coming soon concept preview"),
+  page("amazon-connect-coverage", "Amazon Connect Telecom Country Coverage", "/resources/amazon-connect-coverage", "View the live AWS Amazon Connect telecoms country coverage guide for DID, toll-free, porting, outbound and multi-carrier availability.", "AWS Amazon Connect telephony country coverage DID direct inward dial toll free carrier multi-carrier porting phone numbers PDF"),
+  page("compete", "Compete", "/resources/compete", "Signed-in competitor enablement library for presenters.", "competition competitors battle cards sales"),
+  page("compete-five9", "Five9 battle card", "/resources/compete/five9", "Signed-in Five9 competitive guidance and source notes.", "compete competitor battlecard Five9"),
+  page("objection-handling", "Objection Handling", "/resources/objection-handling", "Internal conversation guidance for signed-in presenters.", "objection handling"),
+  page("agenda", "Demo Agenda", "/agenda", "Signed-in area for preparing and presenting customer agendas.", "today’s agenda sign in presentation meeting"),
+];
+
+const SECTIONS: SearchEntry[] = [
+  sec("pricing-bundle", "Contact Center bundle", "/pricing#bundle", "Protected pricing guidance. Presenter Mode and sign-in required.", "pricing bundle"),
+  sec("pricing-byoa", "Bring your own Amazon", "/pricing#byoa", "Protected pricing guidance. Presenter Mode and sign-in required.", "pricing BYOA"),
+  sec("pricing-team", "Contact Center Team", "/pricing#team", "Protected pricing guidance. Presenter Mode and sign-in required.", "pricing team"),
+  sec("platform", "Platform", "/#platform", "Pillars of the unified contact center platform.", "overview solution pillars"),
+  sec("how-it-works", "How it works", "/#how-it-works", "Call journey from customer to Agent Workspace.", "journey voice"),
+  sec("features", "Explore the power of Zendesk Contact Center", "/#features", "Search voice, AI, agent experience, operations, architecture and security capabilities.", "features capabilities explorer"),
+  sec("demo-agenda", "Demo Blueprint", "/demos#agenda", BLUEPRINT_DESCRIPTION, "demo approach stages storyline methodology blueprint 30 45 60 minutes copilot QA"),
+  sec("demo-click-through", "Demo Click-Through", "/demos#guided-demo", "Play the embedded Zendesk Contact Center walkthrough.", "storylane interactive guided demo"),
+  sec("nugget-copilot", "Voice Copilot feature demo", featureDemoHref("agent-assist"), "Open the Voice Copilot feature and its interactive demonstration.", "demo refund transcript returns neutral sentiment quick answer"),
+  sec("nugget-voice-qa", "Voice QA feature demo", featureDemoHref("quality-management"), "Open the Voice QA feature and its interactive demonstration.", "quality assurance spotlight call recording review"),
+  sec("nugget-voice-ai", "Voice AI Agents feature demo", featureDemoHref("voice-ai-agents"), "Open the Voice AI Agents feature and its interactive demonstration.", "customer confirmation automation voice agent"),
+  sec("nugget-video", "Video calling & screen sharing feature demo", featureDemoHref("omnichannel-journey"), "Open the customer journey feature and its interactive demonstration.", "video call window sharing customer agent"),
+  sec("journey", "Call journey", "/#how-it-works", "From Amazon Connect to the Zendesk agent experience.", "flow"),
+  sec("data-flow", "Architecture & data flow", "/architecture#data-flow", "Agent controls, customer context, and call records flows.", "lambda api gateway cognito ctr"),
+  sec("components", "Core components", "/architecture#components", "Amazon Connect, app, identity, CloudFormation.", "cognito saml lambdas"),
+  sec("component-connect", "Amazon Connect · Architecture panel", "/architecture#component-connect", "Core component panel: telephony, contact routing, and the customer's AWS Connect instance.", "voice chat queues contact flows routing"),
+  sec("component-app", "Contact Center app · Architecture panel", "/architecture#component-app", "Core component panel: the Zendesk-built agent interface for calls, messages, and dashboards.", "agent interface omnichannel AI tools supervisor dashboard call controls"),
+  sec("component-identity", "Identity and sign-in · Architecture panel", "/architecture#component-identity", "Core component panel: Cognito user accounts, Zendesk SAML sign-in, and the corporate identity provider.", "Cognito user pool SAML 2.0 SSO corporate MFA policies IdP Okta Entra Google Workspace"),
+  sec("component-cloudformation", "CloudFormation · Architecture panel", "/architecture#component-cloudformation", "Core component panel: automated AWS resource deployment, permissions, and stack lifecycle.", "automated setup AWS permissions stack lifecycle IAM roles Lambda functions streaming connections infrastructure template"),
+  sec("use-cases", "Use cases", "/sales#use-cases", "Customer scenarios and outcomes.", "scenarios value"),
+  sec("outcomes", "Customer outcomes", "/sales#outcomes", "Proof points from customers.", "stats TELUS SupportZebra Good Meal"),
+  sec("faq", "FAQ", "/resources#faq", "Common customer questions.", "questions"),
+  sec("library", "Resource library", "/resources#library", "Browse and filter the official documentation collection.", "documentation articles"),
+  sec("quick-connects", "Quick Connects · Amazon Connect", "/#quick-connects", "Configure reusable destinations for phone number, user, queue and chat flow transfers, then associate them with queues so agents can use them.", "Amazon Connect routing transfer quick connect phone number user agent queue flow CCP Contact Control Panel transfer flow chat destination"),
+  sec("screen-recording", "Agent screen recording · Amazon Connect", "/#screen-recording", "Enable agent desktop recordings for contact flows, review completed contacts alongside voice and transcripts, and configure rule-based redaction for sensitive windows.", "Amazon Connect screen recording desktop agent quality management coaching compliance S3 KMS contact flow redaction URL window title security profile transcript voice recording completed contact"),
+];
+
+const SEARCH_ENTRIES: SearchEntry[] = [
+  ...ROOMS.map((r) => page(`room-${r.id}`, `Room ${r.n} · ${r.title}`, r.href, r.summary, `room ${r.audience}`)),
+  ...ROOMS.flatMap((r) => r.sections.map((x) => sec(`room-${r.id}-${x.id}`, `${x.label} · ${r.title}`, `${r.href}#${x.id}`, r.summary, "room"))),
+  ...PAGES,
+  ...SECTIONS,
+  ...FEATURE_REGISTRY.map((f) => ({ id: `feature-${f.id}`, group: "Features" as const, title: f.title, description: f.description, keywords: [...f.aliases, ...f.keywords, f.outcome, f.customerProblem, ...f.industries].join(" "), href: `/?feature=${encodeURIComponent(f.id)}#features` })),
+  ...USE_CASES.map((u, i) => ({ id: `usecase-${i}`, group: "Use cases" as const, title: u.t, description: u.scenario, keywords: [...u.outcome, ...u.enables].join(" "), href: "/sales#use-cases" })),
+  ...FAQ.map(([q, a], i) => ({ id: `faq-${i}`, group: "FAQ" as const, title: q, description: a, href: "/resources#faq" })),
+  ...VIDEO_HIGHLIGHTS.map((v, i) => ({ id: `video-${i}`, group: "Video highlights" as const, title: v.title, description: `${v.time} · ${v.highlight}`, keywords: v.transcript, href: `${WALKTHROUGH_URL}&t=${v.start}s`, external: true })),
+  { id: "guided-demo", group: "Resources", title: "Launch guided demo", description: "Interactive Storylane click-through of Zendesk Contact Center.", keywords: "storylane", href: DEMO_URL, external: true },
+  ...RESOURCES.filter((r) => r.url !== DEMO_URL).map((r) => ({ id: `res-${r.id}`, group: "Resources" as const, title: r.title, description: `${r.category} · ${r.kind}`, href: r.url, external: true, access: r.kind === "Internal" ? "presenter" as const : "public" as const })),
+];
+
+// Keep former names searchable while showing the approved navigation labels.
+export const SEARCH_INDEX: SearchEntry[] = SEARCH_ENTRIES.map(entry => {
+  const label = navigationLabel(entry.href);
+  const labeled = label ? { ...entry, title: label, keywords: `${entry.keywords ?? ""} ${entry.title}` } : entry;
+  return entry.access === "presenter" || destinationAccess(entry.href) === "presenter"
+    ? { ...labeled, description: "Presenter Mode and sign-in required.", keywords: `${labeled.title} ${entry.title} internal presenter` }
+    : labeled;
+});
+
+export type SearchScope = "accessible" | "public" | "presenter";
+export function accessibleSearchEntries(authenticated: boolean, presenter: boolean, scope: SearchScope = "accessible") {
+  return SEARCH_INDEX.filter(entry => maySearchDestination(entry.href, authenticated, presenter)
+    && (entry.access !== "presenter" || (authenticated && presenter))
+    && (scope === "accessible" || (entry.access ?? destinationAccess(entry.href)) === scope));
+}
+
+export const SEARCH_GROUPS: SearchGroup[] = ["Pages", "Sections", "Features", "Use cases", "FAQ", "Video highlights", "Resources"];

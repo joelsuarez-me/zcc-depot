@@ -32,12 +32,12 @@ const ResourceCoverage = lazy(() => import('@/pages/resource-amazon-connect-cove
 const ResourcePorting = lazy(() => import('@/pages/resource-resporg-number-porting'));
 const ResourceStirShaken = lazy(() => import('@/pages/resource-stir-shaken'));
 const ResourceAIAgentVoices = lazy(() => import('@/pages/resource-ai-agent-voices'));
+const ResourceRealtimeDashboards = lazy(() => import('@/pages/resource-realtime-dashboards'));
 const Agenda = lazy(() => import('@/pages/agenda'));
 const DemoInstanceDetails = lazy(() => import('@/pages/demo-instance-details'));
 const Pricing = lazy(() => import('@/pages/pricing'));
 const SellSheet = lazy(() => import('@/pages/sell-sheet'));
 const DemoBrief = lazy(() => import('@/pages/demo-brief'));
-const DemoNuggets = lazy(() => import('@/pages/demo-nuggets'));
 const RoomExecutive = lazy(() => import('@/pages/rooms/executive-overview'));
 const RoomArchitecture = lazy(() => import('@/pages/rooms/architecture-integrations'));
 const RoomAi = lazy(() => import('@/pages/rooms/ai-automation'));
@@ -83,7 +83,7 @@ function Router() {
             <Route path="/demos" component={Demos} />
             <Route path="/demos/instance-details" component={DemoInstanceDetails} />
             <Route path="/demos/brief" component={GatedBrief} />
-            <Route path="/demos/nuggets" component={DemoNuggets} />
+            <Route path="/demos/nuggets"><Redirect to="/#features" /></Route>
             <Route path="/architecture" component={Architecture} />
             <Route path="/architecture/components" component={ArchitectureComponents} />
             <Route path="/architecture/workload-layers" component={ArchitectureWorkloadLayers} />
@@ -105,6 +105,7 @@ function Router() {
             <Route path="/resources/resporg-number-porting" component={ResourcePorting} />
             <Route path="/resources/stir-shaken" component={ResourceStirShaken} />
             <Route path="/resources/ai-agent-voices" component={ResourceAIAgentVoices} />
+            <Route path="/resources/real-time-dashboards" component={ResourceRealtimeDashboards} />
             <Route path="/resources" component={Resources} />
             <Route path="/agenda" component={GatedAgenda} />
             <Route component={NotFound} />
