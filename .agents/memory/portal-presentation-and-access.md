@@ -3,9 +3,9 @@ name: Portal presentation and access
 description: User requirements for hero density and internal sales-guide access.
 ---
 
-Keep interior-page heroes compact. The landing-page Overview is an exception: expand the main hero to fill the first browser viewport, with section arrows visible and One Solution below the first screen.
+Keep interior-page heroes compact. Reserve the landing-page Overview's first browser viewport, with section arrows visible and One Solution below the first screen, but size the dark hero panel to its content rather than stretching its fill.
 
-**Why:** The user previously requested compact heroes, but explicitly changed the landing-page requirement to show only the expanded main hero in the initial view.
+**Why:** The user requested only the main hero in the initial view, then clarified that its black fill above and below the middle content should be reduced proportionately.
 
 **How to apply:** Keep the landing title and description close together and the illustration proportionate. Its decorative animation should run continuously by default, not only on hover, with a pause control and reduced-motion support. Keep the always-visible section arrows on the left by default on desktop, including before the first content section. On phones, keep arrows in the header across all routes, including signed-in pages, so they never obscure reading content. Preserve the wider collapsed-menu header treatment for Architecture and Demos.
 
@@ -13,7 +13,7 @@ Keep the gap between each main hero and its first content section compact too; d
 
 **Why:** The user found the large headers excessive, requested another roughly 50% reduction after the first compacting pass, and identified the blank gap below the landing-page hero as wasted space.
 
-**How to apply:** Preserve compact headers when adding interior pages. The landing hero alone fills the viewport below the toolbar and mobile arrow strip; keep subsequent sections accessible by scrolling and the down arrow.
+**How to apply:** Preserve compact headers when adding interior pages. The landing stage reserves the viewport below the toolbar and mobile arrow strip, but the dark card uses compact content-sized padding; keep subsequent sections accessible by scrolling and the down arrow.
 
 On iPhone, use smaller, denser heroes, illustrations, cards and spacing so useful content appears sooner. Landscape should use the wider screen rather than retaining the portrait stack.
 

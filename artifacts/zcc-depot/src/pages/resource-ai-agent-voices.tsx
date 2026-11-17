@@ -7,7 +7,7 @@ const providers = [
     id: "amazon",
     name: "Amazon Nova Sonic",
     model: "Amazon Nova 2 Sonic",
-    logo: "https://cdn.simpleicons.org/amazonaws",
+    logo: `${import.meta.env.BASE_URL}brand/voice-provider-nova-sonic.png`,
     color: "#F59E0B",
     summary: "Real-time speech-to-speech model for conversational voice agents. Nova 2 Sonic documents voices across seven languages and ten locales.",
     languages: "English (US, UK, Australia, India), French, Italian, German, Spanish (US), Portuguese (Brazil), and Hindi.",
@@ -27,7 +27,7 @@ const providers = [
     summary: "A broad voice catalog with selectable samples and filters for language, accent, style, age, and use case.",
     languages: "Eleven v4 supports 90+ languages. Other models have different coverage: multilingual v2 supports 29, Flash v2.5 supports 32, and v3 supports 70+.",
     accents: "Accents are tied to the selected voice and available through the Voice Library’s accent filters. Examples include American, British, Australian, Indian, Mexican Spanish, and Castilian Spanish; the catalog changes over time.",
-    preview: "https://elevenlabs.io/voice-library",
+    preview: "https://elevenlabs.io/app/voice-library",
     previewLabel: "Preview the voice library",
     source: "https://elevenlabs.io/docs/overview/capabilities/voices",
     sourceLabel: "ElevenLabs languages and voices",
@@ -37,7 +37,7 @@ const providers = [
     id: "deepgram",
     name: "Deepgram",
     model: "Aura and Flux TTS",
-    logo: "https://cdn.simpleicons.org/deepgram",
+    logo: `${import.meta.env.BASE_URL}brand/voice-provider-deepgram.png`,
     color: "#13A9E5",
     summary: "Text-to-speech voices designed for conversational applications. Aura-2 and Flux catalogs have distinct language and voice coverage.",
     languages: "Aura-2 includes English and Spanish, with additional documented support for Dutch, German, French, Italian, and Japanese. Check the current model catalog because coverage can differ by deployment and model.",
@@ -52,7 +52,7 @@ const providers = [
     id: "openai",
     name: "OpenAI",
     model: "Text-to-speech and Realtime voices",
-    logo: "https://cdn.simpleicons.org/openai",
+    logo: `${import.meta.env.BASE_URL}brand/voice-provider-openai.svg`,
     color: "#10A37F",
     summary: "Built-in speech voices for generated audio and real-time applications, with an interactive demo for listening.",
     languages: "OpenAI documents speech generation across dozens of languages. The built-in voices are currently optimized for English.",
@@ -71,8 +71,8 @@ function ProviderCard({ provider }: { provider: typeof providers[number] }) {
       <div className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: provider.color }} />
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
-          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-            <img src={provider.logo} alt="" className="h-9 w-9 object-contain" loading="lazy" />
+          <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5" style={{ backgroundColor: provider.id === "deepgram" ? "#000" : undefined }}>
+            <img src={provider.logo} alt="" width={56} height={56} className={`${provider.id === "amazon" || provider.id === "deepgram" ? "h-full w-full" : "h-9 w-9"} object-contain`} loading="lazy" />
           </div>
           <div><p className="eyebrow text-[#203524]/60">{provider.model}</p><h3 className="mt-1 text-xl font-semibold tracking-tight">{provider.name}</h3></div>
         </div>

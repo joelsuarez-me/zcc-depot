@@ -28,8 +28,8 @@
 }
 @media(prefers-reduced-motion:reduce){.hh-about summary svg{transition:none}}
 
-/* Overview is a full first screen. Interior-page banners stay compact.
-   Account for the sticky 60px toolbar and the reserved mobile arrow strip. */
+/* Reserve the first screen for Overview without stretching the dark panel.
+   Its fill follows the content; One Solution remains below the first screen. */
 .depot-shell .depot-main .hh-wrap.hh-viewport{
   box-sizing:border-box;
   min-height:calc(100svh - 60px);
@@ -37,10 +37,11 @@
   padding-bottom:1rem;
 }
 .depot-shell .depot-main .hh-viewport .hh{
-  flex:1;
+  flex:0 0 auto;
+  align-self:flex-start;
   width:100%;
-  display:grid;
-  align-items:center;
+  display:block;
+  padding-block:clamp(.9rem,2svh,1.5rem);
 }
 .depot-shell .depot-main .hh-viewport .hh-grid{
   align-content:center;
