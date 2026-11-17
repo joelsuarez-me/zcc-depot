@@ -9,7 +9,8 @@ export function useNarratedDemo({ nugget, activeId, onActiveChange }: {
   nugget: DemoNugget; activeId: NuggetId | null; onActiveChange: (id: NuggetId | null) => void;
 }) {
   const n = useNarration();
-  const visual = useDemoPlayback({ id: nugget.id, stages: nugget.stages, activeId: n.enabled ? null : activeId, onActiveChange });
+  const [speed, setSpeed] = useState(1);
+  const visual = useDemoPlayback({ id: nugget.id, stages: nugget.stages, activeId: n.enabled ? null : activeId, onActiveChange, speed });
   const [snapshot, setSnapshot] = useState(initialNarration);
   const controller = useRef<NarratedPlayback | null>(null);
   const latest = useRef({ n, onActiveChange }); latest.current = { n, onActiveChange };
@@ -31,6 +32,7 @@ export function useNarratedDemo({ nugget, activeId, onActiveChange }: {
   }, [nugget, n.settingsKey]);
 
   useEffect(() => { controller.current?.setVolume(n.volume); }, [n.volume]);
+  useEffect(() => { controller.current?.setSpeed(speed); }, [speed, nugget, n.settingsKey]);
   useEffect(() => {
     if (activeId !== nugget.id || !n.enabled) controller.current?.pause();
   }, [activeId, nugget.id, n.enabled]);
@@ -65,5 +67,6 @@ export function useNarratedDemo({ nugget, activeId, onActiveChange }: {
     pb, pending: n.enabled && snapshot.pending, error: n.enabled ? snapshot.error : null,
     caption: n.enabled && n.captions && line && pb.status !== "idle" ? line : null,
     voiced: n.enabled,
+    speed, setSpeed,
   };
 }

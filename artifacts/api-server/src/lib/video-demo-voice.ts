@@ -119,9 +119,17 @@ export async function generateVideoClip(nuggetId: DemoNuggetId, lineId: string, 
   const key = demoClipCacheKey(owner, nuggetId, lineId, voiceId, locale);
   const line = LOCALIZED_DEMO_LINES.find(item => item.locale === locale && item.nuggetId === nuggetId && item.id === lineId);
   if (!line) throw new Error("Unknown prepared line.");
+  return generateSimulationClip(line.text, voiceId, signal, owner, key);
+}
+
+/** Authenticated simulation captions only; callers must disclose third-party processing. */
+export async function generateSimulationClip(text: string, voiceId: string, signal: AbortSignal, owner: string, cacheKey?: string): Promise<Buffer> {
+  const key = cacheKey ?? createHash("sha256").update(JSON.stringify([owner, voiceId, text])).digest("hex");
+  const cached = clips.get(key);
+  if (cached && cached.until > Date.now()) return cached.bytes;
   const response = await connectors.proxy("elevenlabs", `/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
     method: "POST", signal, headers: { "Content-Type": "application/json", Accept: "audio/mpeg" },
-    body: JSON.stringify({ text: line.text, model_id: DEMO_SPEECH_MODEL, voice_settings: { stability: 0.55, similarity_boost: 0.75 } }),
+    body: JSON.stringify({ text, model_id: DEMO_SPEECH_MODEL, voice_settings: { stability: 0.55, similarity_boost: 0.75 } }),
   });
   if (!response.ok) await providerError(response);
   if (!response.headers.get("content-type")?.startsWith("audio/") || !response.body) {

@@ -9,6 +9,8 @@ import { METHODS, methodById, DOCS } from "@/data/routing-scenarios";
 import { RoutingDiagram } from "@/components/routing/RoutingDiagram";
 import { RoutingMethodGallery, RoutingControls, RoutingConfigurationPanel, AgentEligibilityPanel, RoutingExecutionTimeline, RoutingOutcomePanel, RoutingPresenterNotes, RoutingConfigGuide } from "@/components/routing/RoutingPanels";
 import "@/components/routing/routing.css";
+import { useSimulationVoice } from "@/hooks/use-simulation-voice";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 
 const cfgFor = (id: MethodId): RoutingConfig => ({ ...DEFAULT_CONFIG, ...methodById(id)!.defaults });
 const fromHash = (): MethodId | null => { const h = window.location.hash.replace("#method-", ""); return methodById(h) ? (h as MethodId) : null; };
@@ -24,6 +26,12 @@ export default function ResourceRouting() {
   const method = methodById(methodId)!;
   const result = useMemo(() => simulateRouting(methodId, config), [methodId, config]);
   const len = result.events.length;
+  const voice = useSimulationVoice({
+    text: `${result.events[pb.index]?.label ?? method.title}. ${result.events[pb.index]?.detail ?? ""}`,
+    playing: pb.running, speed,
+    onEnded: () => setPb(p => advancePlayback(p, "tick", len)),
+    onPause: () => setPb(p => ({ ...p, running: false })),
+  });
 
   useEffect(() => {
     const prevT = document.title; const meta = document.querySelector('meta[name="description"]'); const prevD = meta?.getAttribute("content") ?? null;
@@ -47,10 +55,10 @@ export default function ResourceRouting() {
   }, [pick]);
 
   useEffect(() => {
-    if (!pb.running) return;
+    if (!pb.running || voice.enabled) return;
     const t = setTimeout(() => setPb((p) => advancePlayback(p, "tick", len)), 1200 / speed);
     return () => clearTimeout(t);
-  }, [pb, speed, len]);
+  }, [pb, speed, len, voice.enabled]);
 
   const act = (a: PlaybackAction) => setPb((p) => advancePlayback(p, a, len));
   const change = (k: keyof RoutingConfig, v: string | number | boolean) => { setConfig((c) => ({ ...c, [k]: v })); setPb({ index: 0, running: false }); };
@@ -72,6 +80,7 @@ export default function ResourceRouting() {
         <RoomSection id="simulator" eyebrow={`Simulator · method ${method.n} of 12`} title={method.title} lede={method.tagline} tone="panel">
           <PresentStage testId="routing" label={method.title} step={`Step ${idx + 1}/${len}`} onPrev={idx > 0 ? () => act("previous") : undefined} onNext={idx < len - 1 ? () => act("next") : undefined} onReset={() => act("reset")}>
           <RoutingControls idx={idx} len={len} running={pb.running} speed={speed} presenter={presenter} still={still} onAction={act} onSpeed={setSpeed} onPresenter={() => setPresenter((p) => !p)} onStill={() => setStill((s) => !s)} />
+          <SimulationVoiceControls voice={voice} />
           <div className="mt-3"><DiagramViewControls testId="routing" view={{ ...dv, motion: !still }} set={(p) => { if (p.motion !== undefined) setStill(!p.motion); setDv((v) => ({ audience: p.audience ?? v.audience, text: p.text ?? v.text })); }} /></div>
           {dv.text && <div className="mt-3"><EventPathText events={result.events} idx={idx} audience={dv.audience} testId="routing" /></div>}
           <div className={`mt-4 ${dv.audience === "executive" ? "dv-executive" : ""} ${still ? "rt-still" : ""} ${dv.text ? "hidden" : ""}`}>

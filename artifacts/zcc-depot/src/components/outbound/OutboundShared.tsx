@@ -3,6 +3,8 @@ import { SimulationCaption } from "@/components/simulation-caption";
 import { Maximize2, Minimize2, Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import type { AgentSnap, DialCounters, PlaybackAction, Tone } from "@/lib/outbound-dialer";
 import { DOCS, type DocKey } from "@/data/outbound-content";
+import { useSimulationVoice, type SimulationVoice } from "@/hooks/use-simulation-voice";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 
 export type TagKind = "native" | "custom" | "org" | "legal" | "concept" | "demo";
 const TAG_TEXT: Record<TagKind, string> = { native: "Native AWS", custom: "Custom integration", org: "Org policy", legal: "Counsel review", concept: "Conceptual", demo: "Demo only" };
@@ -32,8 +34,9 @@ export function useMotionPaused(): boolean {
   return p;
 }
 
-export function PlayBar({ idx, len, running, speed, onAction, onSpeed, label, testid }: { idx: number; len: number; running: boolean; speed: number; onAction: (a: PlaybackAction) => void; onSpeed: (s: number) => void; label: string; testid: string }) {
+export function PlayBar({ idx, len, running, speed, onAction, onSpeed, label, testid, voice }: { idx: number; len: number; running: boolean; speed: number; onAction: (a: PlaybackAction) => void; onSpeed: (s: number) => void; label: string; testid: string; voice?: SimulationVoice }) {
   return (
+    <>
     <div className="ob-bar on-dark" role="toolbar" aria-label={`${label} playback`}>
       <span className="mono mr-1 text-[0.7rem] text-[#F5F5F2]/60" data-testid={`text-${testid}-step`}>Step {idx + 1} / {len}</span>
       <button type="button" onClick={() => onAction("reset")} aria-label="Restart" data-testid={`button-${testid}-reset`}><RotateCcw className="h-3.5 w-3.5" aria-hidden /></button>
@@ -43,6 +46,8 @@ export function PlayBar({ idx, len, running, speed, onAction, onSpeed, label, te
       <button type="button" onClick={() => onAction("end")} disabled={idx >= len - 1} data-testid={`button-${testid}-end`}>End</button>
       <span className="ml-auto flex gap-0.5">{[0.5, 1, 2].map((s) => <button key={s} type="button" className={speed === s ? "is-on" : ""} aria-pressed={speed === s} onClick={() => onSpeed(s)} data-testid={`button-${testid}-speed-${s}`}>{s}x</button>)}</span>
     </div>
+    {voice && <SimulationVoiceControls voice={voice} />}
+    </>
   );
 }
 
@@ -92,16 +97,18 @@ export function FullscreenButton({ target, testid }: { target: string; testid: s
 export function Sources({ keys, note }: { keys: DocKey[]; note?: string }) {
   return <p className="mt-4 border-l-2 border-[#11110D]/20 pl-3 text-xs leading-relaxed text-[#11110D]/60">{note ? `${note} ` : ""}Sources reviewed 2026-11-13: {keys.map((k, i) => <span key={k}>{i ? " · " : ""}<a className="underline" href={DOCS[k].url} target="_blank" rel="noreferrer">{DOCS[k].label}</a></span>)}.</p>;
 }
-export function usePlayback(len: number, speed: number) {
+export function usePlayback(len: number, speed: number, captions: string[] = []) {
   const [pb, setPb] = useState({ index: 0, running: false });
-  useEffect(() => { if (!pb.running) return; const t = setTimeout(() => setPb((p) => (p.index >= len - 1 ? { index: len - 1, running: false } : { index: p.index + 1, running: true })), 1200 / speed); return () => clearTimeout(t); }, [pb, speed, len]);
-  return [pb, setPb] as const;
+  const advance = () => setPb(p => p.index >= len - 1 ? { ...p, running: false } : { index: p.index + 1, running: true });
+  const voice = useSimulationVoice({ text: captions[pb.index] ?? "Illustrative demonstration step.", playing: pb.running, speed, onEnded: advance, onPause: () => setPb(p => ({ ...p, running: false })) });
+  useEffect(() => { if (!pb.running || voice.enabled) return; const t = setTimeout(advance, 1200 / speed); return () => clearTimeout(t); }, [pb, speed, len, voice.enabled]);
+  return [pb, setPb, voice] as const;
 }
 
 /** Functional step transport shared by every step-based experience (AMD, journey, Zendesk, industries). */
-export function useStepper(len: number) {
+export function useStepper(len: number, captions: string[] = []) {
   const [speed, setSpeed] = useState(1);
-  const [pb, setPb] = usePlayback(len, speed);
+  const [pb, setPb, voice] = usePlayback(len, speed, captions);
   const idx = Math.min(pb.index, Math.max(0, len - 1));
   const onAction = (a: PlaybackAction) => setPb((p) => {
     const last = Math.max(0, len - 1);
@@ -113,5 +120,5 @@ export function useStepper(len: number) {
     return { index: 0, running: false };
   });
   const jump = (i: number) => setPb({ index: i, running: false });
-  return { idx, running: pb.running, speed, setSpeed, onAction, jump };
+  return { idx, running: pb.running, speed, setSpeed, onAction, jump, voice };
 }

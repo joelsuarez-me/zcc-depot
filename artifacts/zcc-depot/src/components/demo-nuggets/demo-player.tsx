@@ -20,7 +20,7 @@ type Props = {
 };
 
 export function DemoPlayer({ nugget, activeId, onActiveChange, children, dark = false, controlsRef, onPendingChange, playlistNavigation }: Props) {
-  const { pb, pending, error, caption, voiced } = useNarratedDemo({ nugget, activeId, onActiveChange });
+  const { pb, pending, error, caption, voiced, speed, setSpeed } = useNarratedDemo({ nugget, activeId, onActiveChange });
   useImperativeHandle(controlsRef, () => ({ play: pb.play }), [pb.play]);
   useEffect(() => {
     onPendingChange?.(nugget.id, pending);
@@ -79,6 +79,11 @@ export function DemoPlayer({ nugget, activeId, onActiveChange, children, dark = 
           </button>
         </div>
         <DemoAudioStatus id={id} dark={dark} />
+        <label className="flex items-center gap-2 text-sm">Playback speed
+          <select aria-label={`${nugget.title} playback speed`} value={speed} onChange={e => setSpeed(Number(e.target.value))} className="min-h-10 rounded-full border bg-white px-3 text-[#172c20]">
+            {[.5,.75,1,1.25,1.5,2].map(value => <option key={value} value={value}>{value}×</option>)}
+          </select>
+        </label>
         {error && <div role="alert" className={`rounded-xl border p-3 text-sm ${dark ? "border-[#D1F470]/30 bg-white/10" : "border-[#9A4C2C]/25 bg-[#FFF7EF]"}`} data-testid={`error-narration-${id}`}>
           <p>{error}</p>
           <button type="button" onClick={pb.play} className="mr-4 mt-2 min-h-11 font-semibold underline">Retry narration</button>

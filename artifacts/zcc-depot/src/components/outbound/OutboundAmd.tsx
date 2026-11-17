@@ -10,14 +10,14 @@ export function OutboundAmd() {
   const [o, setO] = useState<AmdOutcome>("human");
   const [opt, setOpt] = useState<AmdOptions>({ mode: "predictive", classification: true, agentWhisper: false, customerWhisper: false, queueFlowSec: 0, uncertainAs: "not-detected" });
   const r = useMemo(() => evaluateCallProgress(o, opt), [o, opt]);
-  const st = useStepper(r.path.length);
+  const st = useStepper(r.path.length, r.path.map(p => LBL[p] ?? p));
   const paused = useMotionPaused();
   const shown = r.path.slice(0, st.idx + 1);
   const set = (p: Partial<AmdOptions>) => { setOpt((x) => ({ ...x, ...p })); st.jump(0); };
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Call outcome">{AMD_OUTCOMES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={o === x.id} className={`room-pill ${o === x.id ? "is-on" : ""}`} onClick={() => { setO(x.id); st.jump(0); }} data-testid={`button-amd-${x.id}`}>{x.label}</button>)}</div>
-      <PlayBar idx={st.idx} len={r.path.length} running={st.running} speed={st.speed} onAction={st.onAction} onSpeed={st.setSpeed} label="Answer detection" testid="amd" />
+      <PlayBar voice={st.voice} idx={st.idx} len={r.path.length} running={st.running} speed={st.speed} onAction={st.onAction} onSpeed={st.setSpeed} label="Answer detection" testid="amd" />
       <div className={`ob-stage ${paused ? "ob-still" : ""}`} data-testid="diagram-amd">
         <svg viewBox="0 0 960 360" role="img" aria-label={`Answer detection path: ${shown.map((p) => LBL[p]).join(" then ")}`}>
           <rect x={200} y={14} width={190} height={96} rx={14} fill="none" stroke="rgba(232,163,61,.5)" strokeDasharray="5 5" />

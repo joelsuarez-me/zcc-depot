@@ -68,6 +68,7 @@ export * from './savedResearchSummary';
 export * from './sellSheet';
 export * from './sellSheetPlay';
 export * from './sellSheetPreparation';
+export * from './simulationSpeechInput';
 export * from './uploadUrlRequest';
 export * from './uploadUrlRequestContentType';
 export * from './uploadUrlResponse';

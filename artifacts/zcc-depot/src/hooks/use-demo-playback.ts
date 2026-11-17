@@ -7,10 +7,11 @@ type Options = {
   stages: readonly DemoStage[];
   activeId: NuggetId | null;
   onActiveChange: (id: NuggetId | null) => void;
+  speed?: number;
 };
 
 /** One active demo per page; time is retained when paused or another demo starts. */
-export function useDemoPlayback({ id, stages, activeId, onActiveChange }: Options) {
+export function useDemoPlayback({ id, stages, activeId, onActiveChange, speed = 1 }: Options) {
   const [elapsed, setElapsed] = useState(0);
   const [hasInteracted, setHasInteracted] = useState(false);
   const frame = playbackFrame(stages, elapsed);
@@ -25,7 +26,7 @@ export function useDemoPlayback({ id, stages, activeId, onActiveChange }: Option
       if (now - previous >= 80) {
         const delta = now - previous;
         previous = now;
-        setElapsed(value => Math.min(totalMs, value + delta));
+        setElapsed(value => Math.min(totalMs, value + delta * speed));
       }
       request = requestAnimationFrame(tick);
     };
@@ -36,7 +37,7 @@ export function useDemoPlayback({ id, stages, activeId, onActiveChange }: Option
       cancelAnimationFrame(request);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [playing, totalMs, onActiveChange]);
+  }, [playing, totalMs, onActiveChange, speed]);
 
   useEffect(() => {
     if (frame.complete && activeId === id) onActiveChange(null);

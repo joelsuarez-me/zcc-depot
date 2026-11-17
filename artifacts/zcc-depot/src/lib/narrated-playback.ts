@@ -8,6 +8,7 @@ export const initialNarration = (): NarrationSnapshot => ({
 });
 export type DemoAudio = {
   src: string; currentTime: number; duration: number; volume: number;
+  playbackRate?: number;
   play(): Promise<void>; pause(): void; load(): void;
   removeAttribute?(name: string): void;
   addEventListener(type: string, listener: () => void): void;
@@ -130,6 +131,7 @@ export class NarratedPlayback {
   restart() { this.seek(0, true); }
   reset() { this.seek(0, false); this.update({ interacted: false }); }
   setVolume(volume: number) { this.options.audio.volume = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 1)); }
+  setSpeed(speed: number) { this.options.audio.playbackRate = Math.max(.5, Math.min(2, Number.isFinite(speed) ? speed : 1)); }
   dispose() {
     this.disposed = true; this.desired = false; this.epoch++;
     this.abort?.abort(); this.release();

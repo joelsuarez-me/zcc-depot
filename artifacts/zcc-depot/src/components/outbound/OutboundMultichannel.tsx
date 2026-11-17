@@ -15,7 +15,7 @@ export function OutboundJourney() {
   const nextNode = useRef(9);
   const errs = validateJourney(ns);
   const steps = useMemo(() => (errs.length ? [] : runJourney(ns, sc)), [ns, sc, errs.length]);
-  const st = useStepper(steps.length);
+  const st = useStepper(steps.length, steps.map(s => `${s.label}. ${s.outcome}`));
   const cur = steps[st.idx];
   const mutate = (f: (n: JNode[]) => JNode[]) => { setNs(f); st.jump(0); };
   const move = (from: number, to: number) => mutate((n) => moveNode(n, from, to));
@@ -45,7 +45,7 @@ export function OutboundJourney() {
       </div>
       <div className="grid content-start gap-3">
         <div className="ob-card grid gap-1.5"><span className="ob-h">Customer scenario</span>{(Object.keys(SC_LABEL) as (keyof JScenario)[]).map((k) => <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={sc[k]} onChange={(e) => { setSc((s) => ({ ...s, [k]: e.target.checked })); st.jump(0); }} data-testid={`toggle-js-${k}`} />{SC_LABEL[k]}</label>)}</div>
-        {steps.length > 0 && <PlayBar idx={st.idx} len={steps.length} running={st.running} speed={st.speed} onAction={st.onAction} onSpeed={st.setSpeed} label="Journey" testid="journey" />}
+        {steps.length > 0 && <PlayBar voice={st.voice} idx={st.idx} len={steps.length} running={st.running} speed={st.speed} onAction={st.onAction} onSpeed={st.setSpeed} label="Journey" testid="journey" />}
         <ol className="ob-card grid gap-1 text-xs" aria-live="polite">{steps.slice(0, st.idx + 1).map((s, i) => <li key={i} className="flex gap-2"><span className={`ob-dot ${s.tone}`} aria-hidden /><b>{s.label}</b><span className="opacity-75">{s.outcome}</span></li>)}{!steps.length && <li className="opacity-60">Fix validation issues to run.</li>}</ol>
         {cur && <WhatJustHappened title={cur.label}>{cur.outcome}{cur.native ? "" : " (custom orchestration)"}</WhatJustHappened>}
       </div>

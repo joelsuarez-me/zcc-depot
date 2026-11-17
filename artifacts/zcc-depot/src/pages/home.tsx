@@ -11,7 +11,7 @@ import { HOW_IT_WORKS_GUIDE } from "@/data/navigation";
 export default function Home() {
   return (
     <>
-      <div className="hh-wrap"><HomeHero /></div>
+      <div className="hh-wrap hh-viewport"><HomeHero /></div>
 
       <Section>
         <SectionHead id="platform" num="01" eyebrow="One solution" title={<>One contact center solution. <span className="hl">Zero silos.</span></>}

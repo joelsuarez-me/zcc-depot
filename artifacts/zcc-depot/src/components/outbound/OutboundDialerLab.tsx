@@ -47,7 +47,7 @@ function AutoLab({ mode }: { mode: Exclude<DialMode, "preview"> }) {
   const suppressed = useMemo(() => suppressedInList(profiles, cfg.volume, sup), [profiles, cfg.volume, sup]);
   const res = useMemo(() => simulateDialer(mode, cfg, suppressed), [mode, cfg, suppressed]);
   const [speed, setSpeed] = useState(1);
-  const [pb, setPb] = usePlayback(res.events.length, speed);
+  const [pb, setPb, voice] = usePlayback(res.events.length, speed, res.events.map(e => `${e.label}. ${e.detail}`));
   const paused = useMotionPaused();
   useEffect(() => { setPb({ index: 0, running: false }); }, [res, setPb]);
   const idx = Math.min(pb.index, res.events.length - 1); const ev = res.events[idx];
@@ -75,7 +75,7 @@ function AutoLab({ mode }: { mode: Exclude<DialMode, "preview"> }) {
           {mode === "progressive" && <p className="mt-2 text-xs opacity-70">Unlike predictive, dials wait for a free agent, reducing over-dial risk at the cost of idle time. Allocation-to-lines math here is illustrative.</p>}
         </div>
       </div>
-      <PlayBar idx={idx} len={res.events.length} running={pb.running} speed={speed} onAction={act} onSpeed={setSpeed} label={info.name} testid={mode} />
+      <PlayBar voice={voice} idx={idx} len={res.events.length} running={pb.running} speed={speed} onAction={act} onSpeed={setSpeed} label={info.name} testid={mode} />
       <DiagramFrame testId={`outbound-${mode}`} text={(a) => <ol>{res.events.map((e, i) => <li key={i} aria-current={i === idx ? "step" : undefined} className={i === idx ? "font-semibold" : i > idx ? "opacity-60" : ""}>{e.label}{a === "technical" && <span className="block text-xs font-normal opacity-70">{e.detail}{e.custom ? " (custom pattern)" : ""}</span>}</li>)}</ol>}>
       <div className={`ob-stage ${paused ? "ob-still" : ""}`} tabIndex={0} aria-label={`${mode} diagram; use horizontal arrow keys to pan on narrow screens`} data-testid={`diagram-${mode}`}><D ev={ev} visited={visited} /></div>
       </DiagramFrame>

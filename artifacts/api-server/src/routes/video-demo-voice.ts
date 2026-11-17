@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { CreateDemoSpeechBody, GetDemoVoicesResponse, GetDemoNarrationPreferencesResponse, SaveDemoNarrationPreferencesBody } from "@workspace/api-zod";
-import { LOCALIZED_DEMO_LINES, VoiceUnavailable, listDemoVoices, cachedVideoClip, generateVideoClip } from "../lib/video-demo-voice";
+import { CreateSimulationSpeechBody, CreateDemoSpeechBody, GetDemoVoicesResponse, GetDemoNarrationPreferencesResponse, SaveDemoNarrationPreferencesBody } from "@workspace/api-zod";
+import { LOCALIZED_DEMO_LINES, VoiceUnavailable, listDemoVoices, cachedVideoClip, generateVideoClip, generateSimulationClip } from "../lib/video-demo-voice";
 import { narrationPreferencesStore } from "../lib/narration-preferences";
 
 type Services = {
@@ -67,6 +67,34 @@ export function createVideoVoiceRouter(
       req.log?.warn("Video demo voice lookup unavailable");
       res.status(503).json({ error: error instanceof VoiceUnavailable ? error.message : "ElevenLabs is unavailable. Check Integrations and retry." });
     }
+  });
+  router.post("/demo-nuggets/simulation-speech", async (req, res): Promise<void> => {
+    const parsed = CreateSimulationSpeechBody.strict().safeParse(req.body);
+    if (!parsed.success || !parsed.data.text.trim()) {
+      res.status(400).json({ error: "Choose a simulation caption of at most 1,200 characters and a valid voice." }); return;
+    }
+    const owner = req.user!.id;
+    if (!consume(`requests:${owner}`, 120) || !consume("requests:global", 1000) || !consume(`chars:${owner}`, 60)) {
+      res.setHeader("Retry-After", "3600"); res.status(429).json({ error: "Narration limit reached. Try again later." }); return;
+    }
+    if (owners.has(owner) || owners.size >= 2) {
+      res.setHeader("Retry-After", "10"); res.status(429).json({ error: "Narration is already being prepared. Wait and retry." }); return;
+    }
+    owners.add(owner);
+    const controller = new AbortController();
+    res.on("close", () => { if (!res.writableEnded) controller.abort(); });
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(60_000)]);
+    try {
+      const voices = await services.voices(signal);
+      if (!voices.some(v => v.id === parsed.data.voiceId)) {
+        res.status(400).json({ error: "Select an available voice." }); return;
+      }
+      const bytes = await generateSimulationClip(parsed.data.text, parsed.data.voiceId, signal, owner);
+      if (!res.destroyed) res.type("audio/mpeg").send(bytes);
+    } catch (error) {
+      req.log?.warn("Simulation narration unavailable");
+      if (!res.destroyed) res.status(503).json({ error: error instanceof VoiceUnavailable ? error.message : "ElevenLabs narration is unavailable. Retry or choose visual-only playback." });
+    } finally { owners.delete(owner); }
   });
   router.post("/demo-nuggets/speech", async (req, res): Promise<void> => {
     const parsed = CreateDemoSpeechBody.strict().safeParse(req.body);

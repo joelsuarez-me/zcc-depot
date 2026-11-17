@@ -47,6 +47,7 @@ import type {
   SavedResearchReport,
   SavedResearchSummary,
   SellSheet,
+  SimulationSpeechInput,
   UploadUrlRequest,
   UploadUrlResponse,
   UseCaseShortlist,
@@ -1431,6 +1432,94 @@ export const useCreateDemoSpeech = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getCreateDemoSpeechMutationOptions(options));
+    }
+
+export const getCreateSimulationSpeechUrl = () => {
+
+
+
+
+  return `/api/demo-nuggets/simulation-speech`
+}
+
+/**
+ * @summary Narrate the current illustrative simulation caption
+ */
+export const createSimulationSpeech = async (simulationSpeechInput: SimulationSpeechInput, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Blob>(getCreateSimulationSpeechUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(simulationSpeechInput)
+  }
+);}
+
+
+
+
+
+export const getCreateSimulationSpeechMutationKey = () => ['createSimulationSpeech'] as const;
+
+export const getCreateSimulationSpeechMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSimulationSpeech>>, TError,CreateSimulationSpeechMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSimulationSpeech>>, TError,CreateSimulationSpeechMutationVariables, TContext> => {
+
+const mutationKey = getCreateSimulationSpeechMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSimulationSpeech>>, CreateSimulationSpeechMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createSimulationSpeech(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSimulationSpeechMutationResult = NonNullable<Awaited<ReturnType<typeof createSimulationSpeech>>>
+    export type CreateSimulationSpeechMutationBody = BodyType<SimulationSpeechInput>
+    export type CreateSimulationSpeechMutationError = ErrorType<void>
+    export type CreateSimulationSpeechMutationVariables = {data: BodyType<SimulationSpeechInput>}
+
+    /**
+ * @summary Narrate the current illustrative simulation caption
+ */
+export const useCreateSimulationSpeech = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSimulationSpeech>>, TError,CreateSimulationSpeechMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createSimulationSpeech>>,
+        TError,
+        CreateSimulationSpeechMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateSimulationSpeechMutationOptions(options));
     }
 
 export const getGetPitchDeckUrl = () => {

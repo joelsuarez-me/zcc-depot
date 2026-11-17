@@ -324,6 +324,32 @@ paths:
           description: Generation or concurrency limit.
         "503":
           description: ElevenLabs speech unavailable.
+  /demo-nuggets/simulation-speech:
+    post:
+      operationId: createSimulationSpeech
+      summary: Narrate the current illustrative simulation caption
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationSpeechInput"
+      responses:
+        "200":
+          description: ElevenLabs audio for a simulation step.
+          content:
+            audio/mpeg:
+              schema: { type: string, format: binary }
+        "400":
+          description: Invalid caption or voice.
+        "401":
+          description: Sign-in required.
+        "403":
+          description: Cross-site request rejected.
+        "429":
+          description: Generation or concurrency limit.
+        "503":
+          description: ElevenLabs unavailable.
   /pitch-deck:
     get:
       operationId: getPitchDeck
@@ -883,6 +909,12 @@ components:
       schema:
         type: string
   schemas:
+    SimulationSpeechInput:
+      type: object
+      required: [text, voiceId]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 1200 }
+        voiceId: { type: string, minLength: 1, maxLength: 128, pattern: "^[a-zA-Z0-9_-]+$" }
     VoiceComparisonGuide:
       type: object
       required: [title, notice, sections, sources]

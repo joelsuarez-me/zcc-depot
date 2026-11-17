@@ -5,6 +5,7 @@ import type { EnterpriseFeature } from "@/data/feature-types";
 import { simFor } from "./sims";
 import { usePlayback } from "./use-playback";
 import { PresentStage } from "@/components/presentation-stage";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 
 export function FeatureSimulation({ feature }: { feature: EnterpriseFeature }) {
   const def = useMemo(() => simFor(feature), [feature]);
@@ -14,7 +15,7 @@ export function FeatureSimulation({ feature }: { feature: EnterpriseFeature }) {
 }
 
 function SimRun({ feature, def, sc, scIdx, setScIdx }: { feature: EnterpriseFeature; def: ReturnType<typeof simFor>; sc: ReturnType<typeof simFor>["scenarios"][number]; scIdx: number; setScIdx: (n: number) => void }) {
-  const pb = usePlayback(sc.steps.length);
+  const pb = usePlayback(sc.steps.length, 2600, sc.steps.map(s => `${s.caption}${s.say ? ` ${s.say.who}: ${s.say.text}` : ""}`));
   const step = sc.steps[pb.index];
   const past = sc.steps.slice(0, pb.index + 1);
   const log = past.filter((s) => s.log).map((s) => s.log!);
@@ -52,6 +53,7 @@ function SimRun({ feature, def, sc, scIdx, setScIdx }: { feature: EnterpriseFeat
         </div>
       </div>
       <p className="text-xs text-[#11110D]/60">{sc.summary}</p>
+      <SimulationVoiceControls voice={pb.voice} speed={pb.speed} onSpeed={pb.setSpeed} />
       <ol className="fx-sim-stages" aria-label="Stages">
         {def.stages.map((s, i) => <li key={s + i} className={`fx-stage ${i === step.stage ? "is-on" : i < step.stage ? "is-past" : ""}`} aria-current={i === step.stage ? "step" : undefined}><span className="mono">{i + 1}</span>{s}</li>)}
       </ol>

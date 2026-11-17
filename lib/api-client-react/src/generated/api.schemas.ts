@@ -5,6 +5,20 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface SimulationSpeechInput {
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  text: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     * @pattern ^[a-zA-Z0-9_-]+$
+     */
+  voiceId: string;
+}
+
 export interface VoiceComparisonCard {
   title: string;
   body: string;

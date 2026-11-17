@@ -17,6 +17,8 @@ import { CallbackConfigGuide } from "@/components/callback/CallbackConfigGuide";
 import { CallbackPresenterNotes } from "@/components/callback/CallbackPresenterNotes";
 import "@/components/routing/routing.css";
 import "@/components/callback/callback.css";
+import { useSimulationVoice } from "@/hooks/use-simulation-voice";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 
 const cfgFor = (id: ScenarioId): CbConfig => ({ ...DEFAULT_CONFIG, ...scenarioById(id)!.defaults });
 const fromHash = (): ScenarioId | null => { const h = window.location.hash.replace("#experience-", ""); return scenarioById(h) ? (h as ScenarioId) : null; };
@@ -31,6 +33,12 @@ export default function ResourceCallback() {
   const sc = scenarioById(id)!;
   const result = useMemo(() => simulateCallback(id, config), [id, config]);
   const len = result.events.length;
+  const voice = useSimulationVoice({
+    text: `${result.events[pb.index]?.label ?? sc.title}. ${result.events[pb.index]?.detail ?? ""}`,
+    playing: pb.running, speed,
+    onEnded: () => setPb(p => advancePlayback(p, "tick", len)),
+    onPause: () => setPb(p => ({ ...p, running: false })),
+  });
 
   useEffect(() => {
     const prevT = document.title; const meta = document.querySelector('meta[name="description"]'); const prevD = meta?.getAttribute("content") ?? null;
@@ -54,10 +62,10 @@ export default function ResourceCallback() {
   }, [pick]);
 
   useEffect(() => {
-    if (!pb.running) return;
+    if (!pb.running || voice.enabled) return;
     const t = setTimeout(() => setPb((p) => advancePlayback(p, "tick", len)), 1300 / speed);
     return () => clearTimeout(t);
-  }, [pb, speed, len]);
+  }, [pb, speed, len, voice.enabled]);
 
   const act = (a: PlaybackAction) => setPb((p) => advancePlayback(p, a, len));
   const change = (patch: Partial<CbConfig>) => { setConfig((c) => ({ ...c, ...patch })); setPb({ index: 0, running: false }); };
@@ -79,6 +87,7 @@ export default function ResourceCallback() {
         <RoomSection id="simulator" eyebrow={`Simulator · experience ${sc.n} of 12 · ${sc.nature}`} title={sc.title} lede={sc.tagline} tone="panel">
           <PresentStage testId="callback" label={sc.title} step={`Step ${idx + 1}/${len}`} onPrev={idx > 0 ? () => act("previous") : undefined} onNext={idx < len - 1 ? () => act("next") : undefined} onReset={() => act("reset")}>
           <CallbackControls idx={idx} len={len} running={pb.running} speed={speed} still={still} scenario={id} onAction={act} onSpeed={setSpeed} onStill={() => setStill((s) => !s)} onScenario={(x) => pick(x, false)} />
+          <SimulationVoiceControls voice={voice} />
           <div className="mt-3"><DiagramViewControls testId="callback" view={{ ...dv, motion: !still }} set={(p) => { if (p.motion !== undefined) setStill(!p.motion); setDv((v) => ({ audience: p.audience ?? v.audience, text: p.text ?? v.text })); }} /></div>
           {dv.text && <div className="mt-3"><EventPathText events={result.events} idx={idx} audience={dv.audience} testId="callback" /></div>}
           <div className={`mt-4 ${dv.audience === "executive" ? "dv-executive" : ""} ${still ? "rt-still" : ""} ${dv.text ? "hidden" : ""}`}>

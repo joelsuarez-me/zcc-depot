@@ -672,6 +672,25 @@ export const CreateDemoSpeechResponse = zod.unknown()
 
 
 /**
+ * @summary Narrate the current illustrative simulation caption
+ */
+export const createSimulationSpeechBodyTextMax = 1200;
+
+export const createSimulationSpeechBodyVoiceIdMax = 128;
+
+
+export const createSimulationSpeechBodyVoiceIdRegExp = new RegExp('^[a-zA-Z0-9_-]+$');
+
+
+export const CreateSimulationSpeechBody = zod.object({
+  "text": zod.string().min(1).max(createSimulationSpeechBodyTextMax),
+  "voiceId": zod.string().min(1).max(createSimulationSpeechBodyVoiceIdMax).regex(createSimulationSpeechBodyVoiceIdRegExp)
+})
+
+export const CreateSimulationSpeechResponse = zod.unknown()
+
+
+/**
  * @summary Read the signed-in product deep-dive slide collection
  */
 export const GetPitchDeckResponse = zod.object({

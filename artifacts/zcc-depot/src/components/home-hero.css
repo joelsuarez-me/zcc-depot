@@ -27,3 +27,35 @@
   .depot-shell .depot-main .hh-grid{grid-template-areas:"copy art" "about art";grid-template-rows:auto 1fr;align-items:start;row-gap:.5rem}
 }
 @media(prefers-reduced-motion:reduce){.hh-about summary svg{transition:none}}
+
+/* Overview is a full first screen. Interior-page banners stay compact.
+   Account for the sticky 60px toolbar and the reserved mobile arrow strip. */
+.depot-shell .depot-main .hh-wrap.hh-viewport{
+  box-sizing:border-box;
+  min-height:calc(100svh - 60px);
+  display:flex;
+  padding-bottom:1rem;
+}
+.depot-shell .depot-main .hh-viewport .hh{
+  flex:1;
+  width:100%;
+  display:grid;
+  align-items:center;
+}
+.depot-shell .depot-main .hh-viewport .hh-grid{
+  align-content:center;
+  align-items:center;
+}
+.depot-shell .depot-main .hh-viewport .hh-art{align-self:center}
+@media(min-width:1024px){
+  .depot-shell .depot-main .hh-viewport .hh-grid{
+    grid-template-rows:auto auto;
+    row-gap:1rem;
+  }
+}
+@media(max-width:1023px){
+  .depot-shell .depot-main .hh-wrap.hh-viewport{
+    min-height:calc(100svh - 124px);
+    padding-bottom:.75rem;
+  }
+}
