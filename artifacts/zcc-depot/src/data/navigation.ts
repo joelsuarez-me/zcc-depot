@@ -33,17 +33,7 @@ export const NAV: NavItem[] = [
     ],
   },
   {
-    href: "/#features", label: "Features", children: [
-      { label: "Quick Connects", href: "/#quick-connects" },
-      { label: "Screen Recording", href: "/#screen-recording" },
-      { label: "Call Routing", href: "/resources/routing" },
-      { label: "Queue Callbacks", href: "/resources/callback" },
-      { label: "Outbound Dialers", href: "/resources/outbound-dialers" },
-      { label: "Supervisor Command Center", href: "/resources/supervisor-command-center" },
-      { label: "AI & Automation", href: "/rooms/ai-automation" },
-      { label: "Agent Experience", href: "/rooms/agent-experience" },
-      { label: "Feature Demos", href: "/demos/nuggets" },
-    ],
+    href: "/#features", label: "Features",
   },
   {
     href: "/sales", label: "Sales Enablement", children: [
