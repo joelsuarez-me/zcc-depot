@@ -44,6 +44,7 @@ import { ResearchAgendaPicker } from "@/components/research-agenda-picker";
 import { AgendaPdfAction } from "@/components/agenda-pdf-action";
 import { AgendaStoryboard } from "@/components/agenda-storyboard";
 import { useUnsavedShortlist } from "@/lib/unsaved-shortlist";
+import { readBlueprintDraft } from "@/lib/blueprint-editor";
 
 const TEXT_KEY = "zcc-depot:agenda:v1";
 const LOGO_KEY = "zcc-depot:agenda-logo:v1";
@@ -51,13 +52,19 @@ const MAX_LOGO_BYTES = 8 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 function readInitialView() {
   const params = new URLSearchParams(window.location.search);
+  const blueprintId = params.get("blueprint");
+  if (blueprintId) {
+    try { return { id: null, library: false, blueprint: readBlueprintDraft(blueprintId), error: "" }; }
+    catch (error) { return { id: null, library: false, blueprint: null, error: error instanceof Error ? error.message : "Could not open the blueprint draft." }; }
+  }
   const requestedId = params.get("agenda");
   const id = requestedId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedId) ? requestedId : null;
-  return { id, library: params.get("view") === "library" };
+  return { id, library: params.get("view") === "library", blueprint: null, error: "" };
 }
 
 function updateLocation(id: string | null, library = false) {
   const url = new URL(window.location.href);
+  url.searchParams.delete("blueprint");
   if (id) url.searchParams.set("agenda", id);
   else url.searchParams.delete("agenda");
   if (library) url.searchParams.set("view", "library");
@@ -127,12 +134,12 @@ export default function Agenda() {
   const [initialView] = useState(readInitialView);
   const [selectedId, setSelectedId] = useState<string | null>(initialView.id);
   const [creating, setCreating] = useState(!initialView.id);
-  const [mode, setMode] = useState<"library" | "editor" | "presentation">(initialView.library ? "library" : "presentation");
-  const [fields, setFields] = useState<AgendaFields>({ ...(initialView.id ? EMPTY : MORNINGSTAR_AGENDA) });
+  const [mode, setMode] = useState<"library" | "editor" | "presentation">(initialView.blueprint || initialView.error ? "editor" : initialView.library ? "library" : "presentation");
+  const [fields, setFields] = useState<AgendaFields>({ ...(initialView.blueprint ?? (initialView.id || initialView.error ? EMPTY : MORNINGSTAR_AGENDA)) });
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [logoScope, setLogoScope] = useState(0);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState(initialView.error);
   const [logoMessage, setLogoMessage] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [legacy, setLegacy] = useState(loadLegacy);
@@ -140,7 +147,8 @@ export default function Agenda() {
   const initGuard = useRef<string | null>(null);
   const [researchPickerOpen, setResearchPickerOpen] = useState(false);
   const [researchDraft, setResearchDraft] = useState("");
-  const baseline = useRef<string | null>(JSON.stringify(fields));
+  const [blueprintDraft, setBlueprintDraft] = useState(Boolean(initialView.blueprint));
+  const baseline = useRef<string | null>(initialView.blueprint ? null : JSON.stringify(fields));
   const currentFields = useRef(fields);
   currentFields.current = fields;
   const [storyDirty, setStoryDirty] = useState(false);
@@ -200,6 +208,7 @@ export default function Agenda() {
 
   function openNew(template = false) {
     if (!mayDiscard()) return;
+    setBlueprintDraft(false);
     companyLogo.cancel();
     setLogoScope(value => value + 1);
     setSelectedId(null);
@@ -217,6 +226,7 @@ export default function Agenda() {
 
   function openAgenda(id: string) {
     if (!mayDiscard()) return;
+    setBlueprintDraft(false);
     companyLogo.cancel();
     setLogoScope(value => value + 1);
     updateLocation(id);
@@ -231,6 +241,7 @@ export default function Agenda() {
 
   function applyResearchDraft(input: AgendaInput, report: SavedResearchSummary) {
     if (!isAuthenticated || busy || uploading || !mayDiscard()) return false;
+    setBlueprintDraft(false);
     companyLogo.cancel();
     setLogoScope(value => value + 1);
     setSelectedId(null); setCreating(true); setLoadedId(null); initGuard.current = null;
@@ -518,6 +529,10 @@ export default function Agenda() {
         </div>
         <ResearchAgendaPicker open={researchPickerOpen} onOpenChange={setResearchPickerOpen}
           userId={user?.id ?? null} onLogin={login} onDraft={applyResearchDraft} />
+        {blueprintDraft && !selectedId && <p role="status" className="mb-4 rounded-xl border border-[#cbd5bd] bg-white p-4 text-sm text-[#294735]" data-testid="notice-blueprint-agenda-draft">
+          <strong>Unsaved Demo Blueprint draft</strong><br />
+          Your seven topics and durations are in Today’s conversation below. Add the customer name, review and edit the agenda, then select Save agenda.
+        </p>}
         {researchDraft && <p role="status" className="mb-4 rounded-xl border border-[#cbd5bd] bg-white p-4 text-sm text-[#294735]" data-testid="notice-research-agenda-draft">
           <strong>Unsaved research draft · {researchDraft}</strong><br />
           Review and edit the agenda below, then select Save agenda. Cancel discards this draft; your saved research is unchanged.

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Ext, Note, Section, SectionHead } from "@/components/kit";
 import {
@@ -7,17 +7,62 @@ import {
   SESSION_LENGTHS, buildBlueprintTimeline, formatBlueprintTime, type SessionLength,
 } from "@/data/demo-blueprint";
 import "./demo-blueprint.css";
+import { BLUEPRINT_STORAGE_KEY, blueprintDefaults, storeBlueprintDraft, validateBlueprint } from "@/lib/blueprint-editor";
+import { useUnsavedShortlist } from "@/lib/unsaved-shortlist";
 
 const range = (a: number, b: number) => `${formatBlueprintTime(a)}–${formatBlueprintTime(b)}`;
 const mins = (s: number) => { const m = s / 60; return `${Number.isInteger(m) ? m : m.toFixed(1)} min`; };
 
 export function DemoBlueprint() {
-  const [length, setLength] = useState<SessionLength>(DEFAULT_SESSION_LENGTH);
+  const [, navigate] = useLocation();
+  const [initial] = useState(() => {
+    try {
+      const saved = localStorage.getItem(BLUEPRINT_STORAGE_KEY);
+      return { settings: saved ? validateBlueprint(JSON.parse(saved)) : blueprintDefaults(DEFAULT_SESSION_LENGTH), error: "" };
+    } catch {
+      return { settings: blueprintDefaults(DEFAULT_SESSION_LENGTH), error: "Saved blueprint could not be loaded. Defaults are shown; saving may be unavailable in this browser." };
+    }
+  });
+  const [length, setLength] = useState<SessionLength>(initial.settings.length);
+  const [edits, setEdits] = useState(initial.settings.edits);
+  const [saved, setSaved] = useState(JSON.stringify(initial.settings));
+  const [editing, setEditing] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState(initial.error);
   const [index, setIndex] = useState(0);
   const [cues, setCues] = useState(true);
-  const stages = useMemo(() => buildBlueprintTimeline(length), [length]);
+  const settings = { length, edits };
+  const dirty = JSON.stringify(settings) !== saved;
+  useUnsavedShortlist(dirty, false, "This blueprint has unsaved edits. Leave without saving the blueprint in this browser?");
+  const stages = useMemo(() => buildBlueprintTimeline(length, edits.map(edit => ({
+    ...edit,
+    minutes: Number.isInteger(edit.minutes) && edit.minutes >= 1 && edit.minutes <= 180 ? edit.minutes : 1,
+  }))), [length, edits]);
   const s = stages[index];
-  const total = length * 60;
+  const total = stages.reduce((sum, stage) => sum + stage.durationSeconds, 0);
+  const activePreset = SESSION_LENGTHS.find(preset => preset === length && edits.every(edit =>
+    edit.minutes === blueprintDefaults(preset).edits.find(item => item.id === edit.id)?.minutes));
+
+  function choosePreset(next: SessionLength) {
+    if (dirty && !window.confirm("Replace your edited topics and durations with this preset?")) return;
+    setLength(next); setEdits(blueprintDefaults(next).edits); setMessage(""); setError("");
+  }
+  function save() {
+    try {
+      const valid = validateBlueprint(settings);
+      localStorage.setItem(BLUEPRINT_STORAGE_KEY, JSON.stringify(valid));
+      setEdits(valid.edits); setSaved(JSON.stringify(valid)); setMessage("Blueprint saved in this browser."); setError("");
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not save this blueprint."); }
+  }
+  function convert() {
+    try {
+      validateBlueprint(settings);
+      const id = storeBlueprintDraft(settings);
+      // Navigation retains the tab-scoped draft through the existing Presenter/sign-in gate.
+      // The normal unsaved-change guard still protects the source blueprint.
+      navigate(`/agenda?blueprint=${id}`);
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not prepare the agenda draft."); }
+  }
 
   return (
     <Section className="demo-blueprint-section">
@@ -26,8 +71,8 @@ export function DemoBlueprint() {
       <div className="bp-options flex flex-wrap items-center justify-between gap-2">
         <div role="group" aria-label="Session length" className="inline-flex rounded-full border border-[#11110D]/15 bg-[#FBFBF8] p-1">
           {SESSION_LENGTHS.map((l) => (
-            <button key={l} type="button" onClick={() => setLength(l)} aria-pressed={l === length} data-testid={`session-${l}`}
-              className={`min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${l === length ? "bg-[#203524] text-[#D1F470]" : "text-[#11110D]/70 hover:bg-[#203524]/8"}`}>
+            <button key={l} type="button" onClick={() => choosePreset(l)} aria-pressed={l === activePreset} data-testid={`session-${l}`}
+              className={`min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${l === activePreset ? "bg-[#203524] text-[#D1F470]" : "text-[#11110D]/70 hover:bg-[#203524]/8"}`}>
               {l} min
             </button>
           ))}
@@ -38,6 +83,26 @@ export function DemoBlueprint() {
           Show presenter cues
         </label>
       </div>
+      <div className="my-3 flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => setEditing(value => !value)} aria-expanded={editing} aria-controls="blueprint-topic-editor" className="min-h-11 rounded-full border border-[#203524]/25 px-4 py-2 text-sm font-semibold" data-testid="blueprint-edit">{editing ? "Close editor" : "Edit topics & durations"}</button>
+        <button type="button" onClick={save} className="min-h-11 rounded-full bg-[#203524] px-4 py-2 text-sm font-semibold text-[#D1F470]" data-testid="blueprint-save">Save Blueprint</button>
+        <button type="button" onClick={convert} className="min-h-11 rounded-full bg-[#D1F470] px-4 py-2 text-sm font-semibold text-[#203524]" data-testid="blueprint-convert">Convert to Agenda</button>
+        <span className="text-xs text-[#11110D]/65">{dirty ? "Unsaved changes · " : ""}{total / 60} min total · Blueprint saves in this browser only</span>
+      </div>
+      {error && <p role="alert" className="mb-3 text-sm text-red-800">{error}</p>}
+      {message && <p role="status" className="mb-3 text-sm text-[#203524]">{message}</p>}
+      {editing && <fieldset id="blueprint-topic-editor" className="mb-4 grid gap-3 rounded-2xl border border-[#203524]/20 bg-[#FBFBF8] p-4">
+        <legend className="px-2 text-sm font-semibold">Customize all seven stages</legend>
+        {edits.map((edit, i) => <div key={edit.id} className="grid grid-cols-[minmax(0,1fr)_6rem] items-end gap-3">
+          <label className="min-w-0 text-xs font-medium">{i + 1}. Demo topic
+            <input aria-label={`Stage ${i + 1} demo topic`} value={edit.title} maxLength={160} onChange={event => { setEdits(items => items.map(item => item.id === edit.id ? { ...item, title: event.target.value } : item)); setMessage(""); }} className="mt-1 min-h-11 w-full rounded-lg border border-[#203524]/25 bg-white px-3 text-sm" />
+          </label>
+          <label className="text-xs font-medium">Minutes
+            <input aria-label={`Stage ${i + 1} duration in minutes`} type="number" min={1} max={180} step={1} value={Number.isNaN(edit.minutes) ? "" : edit.minutes} onChange={event => { setEdits(items => items.map(item => item.id === edit.id ? { ...item, minutes: event.target.valueAsNumber } : item)); setMessage(""); }} className="mt-1 min-h-11 w-full rounded-lg border border-[#203524]/25 bg-white px-3 text-sm" />
+          </label>
+        </div>)}
+        <p className="text-xs text-[#11110D]/65">Whole minutes, 1–180 per topic. Conversion opens a new editable agenda; it does not save an agenda automatically.</p>
+      </fieldset>}
       <p className="mt-2 text-xs text-[#11110D]/60">{BLUEPRINT_TIMING_NOTE}</p>
       <p className="mt-1 text-xs text-[#11110D]/65">Manual stage selection—not a session timer. Presenter cues control visibility, not access.</p>
 
