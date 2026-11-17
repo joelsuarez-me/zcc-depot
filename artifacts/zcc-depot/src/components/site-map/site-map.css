@@ -20,7 +20,7 @@
 .sm-group{position:relative;padding-top:1.25rem;animation:sm-in .45s cubic-bezier(.2,.7,.2,1) both}
 .sm-group::before{content:"";position:absolute;left:-1.25rem;top:2.35rem;width:1.1rem;height:2px;background:rgba(32,53,36,.25)}
 .sm-ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .75rem;margin-bottom:.7rem}
-.sm-gtag{display:inline-flex;align-items:center;gap:.45rem;border-radius:999px;padding:.3rem .8rem;font-size:.82rem;font-weight:700;background:var(--sm-c);color:var(--sm-fg)}
+.sm-gtag{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.4rem .95rem;font-size:1.125rem;line-height:1.3;font-weight:700;background:var(--sm-c);color:var(--sm-fg)}
 .sm-gtag i{width:.45rem;height:.45rem;border-radius:999px;background:currentColor;opacity:.7}
 .sm-gdesc{font-size:.85rem;color:rgba(17,17,13,.62)}
 .sm-gmeta{font-family:var(--app-font-mono);font-size:.68rem;color:rgba(17,17,13,.5)}
