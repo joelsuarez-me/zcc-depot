@@ -44,7 +44,7 @@ export const NAV: NavItem[] = [
     ],
   },
   {
-    href: "/sales", label: "Sales Enablement", children: [
+    href: "/sales", label: "Sales", children: [
       { label: "Solution Brief", href: "/sell-sheet" },
       { label: "Pitch Deck", href: "/resources#pitch-deck" },
       { label: "Pricing & Packaging", href: "/pricing" },
