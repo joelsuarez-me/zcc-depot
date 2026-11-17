@@ -13,7 +13,7 @@ export const HOW_IT_WORKS_GUIDE: SubNavItem = {
 };
 
 // Pages linked from within a menu's content rather than listed as submenu items.
-export const NAV_RELATED_PAGES: Record<string, SubNavItem[]> = { "Demo Center": [...COMPETITORS] };
+export const NAV_RELATED_PAGES: Record<string, SubNavItem[]> = { "Demo": [...COMPETITORS] };
 
 export const NAV: NavItem[] = [
   {
@@ -61,7 +61,7 @@ export const NAV: NavItem[] = [
     ],
   },
   {
-    href: "/demos", label: "Demo Center", children: [
+    href: "/demos", label: "Demo", children: [
       { label: "Demo Blueprint", href: "/demos#agenda" },
       { label: "Guided Walkthrough", href: "/demos#guided-demo" },
       { label: "Demo Environment", href: "/demos/instance-details" },

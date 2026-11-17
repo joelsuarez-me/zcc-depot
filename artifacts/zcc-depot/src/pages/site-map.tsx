@@ -6,7 +6,7 @@ import { SITE_MAP, filterSiteMap, normalizeSiteQuery, siteMapCounts } from "@/da
 import "@/components/site-map/site-map.css";
 
 const title = "Site map | ZCC Depot";
-const description = "A searchable map of the ZCC Depot platform overview, architecture, capabilities, use cases, demo center, and guides.";
+const description = "A searchable map of the ZCC Depot platform overview, architecture, capabilities, use cases, demos, and guides.";
 
 function useMeta() {
   useEffect(() => {

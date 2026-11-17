@@ -71,7 +71,7 @@ const GROUP_DESCRIPTIONS: Record<string, string> = {
   Architecture: "Explore system flow, components, integrations, deployment, identity, and data boundaries.",
   Capabilities: "Browse product capabilities and interactive feature demonstrations.",
   "Use Cases": "Explore one combined cross-industry and industry-specific use-case library.",
-  "Demo Center": "Prepare customer research, environments, demo journeys, and presenter materials.",
+  "Demo": "Prepare customer research, environments, demo journeys, and presenter materials.",
   "Guides & Resources": "Find operational design guides, telephony references, official docs, and FAQs.",
 };
 export function siteAccess(href: string): SiteAccess {
