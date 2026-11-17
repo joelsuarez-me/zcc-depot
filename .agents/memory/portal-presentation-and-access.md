@@ -7,7 +7,7 @@ Keep interior-page heroes compact. Reserve the landing-page Overview's first bro
 
 **Why:** The user requested only the main hero in the initial view, then clarified that its black fill above and below the middle content should be reduced proportionately.
 
-**How to apply:** Keep the landing title and description close together and the illustration proportionate. Its decorative animation should run continuously by default, not only on hover, with a pause control and reduced-motion support. Keep the always-visible section arrows on the left by default on desktop, including before the first content section. On phones, keep arrows in the header across all routes, including signed-in pages, so they never obscure reading content. Preserve the wider collapsed-menu header treatment for Architecture and Demos.
+**How to apply:** Center the content-sized landing hero horizontally and vertically within the first viewport's available space; the user explicitly requested this alignment while retaining compact dark fill. Keep the landing title and description close together and the illustration proportionate. Its decorative animation should run continuously by default, not only on hover, with a pause control and reduced-motion support. Keep the always-visible section arrows on the left by default on desktop, including before the first content section. On phones, keep arrows in the header across all routes, including signed-in pages, so they never obscure reading content. Preserve the wider collapsed-menu header treatment for Architecture and Demos.
 
 Keep the gap between each main hero and its first content section compact too; do not recreate a large blank area through first-section padding.
 
