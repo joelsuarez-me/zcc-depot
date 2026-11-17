@@ -42,7 +42,7 @@ const providers = [
     summary: "Text-to-speech voices designed for conversational applications. Aura-2 and Flux catalogs have distinct language and voice coverage.",
     languages: "Aura-2 includes English and Spanish, with additional documented support for Dutch, German, French, Italian, and Japanese. Check the current model catalog because coverage can differ by deployment and model.",
     accents: "Voice-specific accents include American and British English; Spanish voice options are also listed. Deepgram’s live catalog shows the current voice names and sample controls.",
-    preview: "https://developers.deepgram.com/docs/flux-tts/voices",
+    preview: "https://talk.deepgram.com",
     previewLabel: "Preview Deepgram voices",
     source: "https://developers.deepgram.com/docs/flux-tts/voices",
     sourceLabel: "Deepgram voices and accents",
