@@ -81,6 +81,7 @@ export const ROUTE_LABELS: Record<string, { label: string; parent?: string }> = 
   "/sell-sheet": { label: "Sell Sheet", parent: "/sales" },
   "/sales/use-cases-by-vertical": { label: "Use Cases", parent: "/sales" },
   "/resources": { label: "Resources" },
+  "/resources/tools/amazon-connect-endpoint-test": { label: "Amazon Connect Endpoint Test Utility", parent: "/resources" },
   "/resources/amazon-connect-coverage": { label: "Amazon Connect Telecom Country Coverage", parent: "/resources" },
   "/resources/resporg-number-porting": { label: "RespOrg & Number Porting", parent: "/resources" },
   "/resources/stir-shaken": { label: "Capabilities · STIR/SHAKEN", parent: "/" },

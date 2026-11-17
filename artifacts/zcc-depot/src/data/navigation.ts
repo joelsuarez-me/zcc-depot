@@ -73,6 +73,9 @@ export const NAV: NavItem[] = [
     href: "/resources", label: "Guides & Resources", children: [
       { label: "Reference Library", href: "/resources#library" },
       { label: "Operational Guides", href: "/resources#library" },
+      { label: "Tools", href: "/resources#tools", children: [
+        { label: "Amazon Connect Endpoint Test Utility", href: "/resources/tools/amazon-connect-endpoint-test" },
+      ] },
       { label: "Telephony & Number Management", href: "/resources#library", children: [
         { label: "Country Coverage", href: "/resources/amazon-connect-coverage" },
         { label: "RespOrg & Number Porting", href: "/resources/resporg-number-porting" },

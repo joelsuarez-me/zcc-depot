@@ -33,6 +33,7 @@ const ResourcePorting = lazy(() => import('@/pages/resource-resporg-number-porti
 const ResourceStirShaken = lazy(() => import('@/pages/resource-stir-shaken'));
 const ResourceAIAgentVoices = lazy(() => import('@/pages/resource-ai-agent-voices'));
 const ResourceRealtimeDashboards = lazy(() => import('@/pages/resource-realtime-dashboards'));
+const ResourceEndpointTest = lazy(() => import('@/pages/resource-endpoint-test'));
 const Agenda = lazy(() => import('@/pages/agenda'));
 const DemoInstanceDetails = lazy(() => import('@/pages/demo-instance-details'));
 const Pricing = lazy(() => import('@/pages/pricing'));
@@ -106,6 +107,7 @@ function Router() {
             <Route path="/resources/stir-shaken" component={ResourceStirShaken} />
             <Route path="/resources/ai-agent-voices" component={ResourceAIAgentVoices} />
             <Route path="/resources/real-time-dashboards" component={ResourceRealtimeDashboards} />
+            <Route path="/resources/tools/amazon-connect-endpoint-test" component={ResourceEndpointTest} />
             <Route path="/resources" component={Resources} />
             <Route path="/agenda" component={GatedAgenda} />
             <Route component={NotFound} />

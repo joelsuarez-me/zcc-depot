@@ -12,3 +12,4 @@
 - [Stable scenario references](scenario-reference-stability.md) — preserve public scenario IDs during content refreshes so saved customer discussions and older links keep working.
 - [Operational demo intent](outbound-demo-intent.md) — architect-led labs stay simulation-only; distinguish native/custom capabilities and avoid correlated fictional customer choices.
 - [Responsive overlay behavior](responsive-css-priority.md) — check cascade priority, transformed containing blocks and explicit focus containment in native and fallback fullscreen.
+- [AWS endpoint embedding](aws-endpoint-embedding.md) — omit autoRun rather than passing false; the hosted utility treats any nonempty value as enabled.

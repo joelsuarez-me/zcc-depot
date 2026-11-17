@@ -87,6 +87,17 @@ export default function Resources() {
           </span>
           <span className="inline-flex items-center gap-2 rounded-full bg-[#203524] px-4 py-2 text-sm font-semibold text-[#D1F470]">View the preview<ArrowUpRight className="h-4 w-4" aria-hidden /></span>
         </Link>
+        <div id="tools" className="mb-7 scroll-mt-36" data-section-nav aria-label="Tools">
+          <h3 className="mb-3 text-2xl font-semibold tracking-tight text-[#203524]">Tools</h3>
+          <Link href="/resources/tools/amazon-connect-endpoint-test" className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#203524]/20 bg-[#EAF3F5] p-5 transition hover:border-[#203524] md:p-6" data-testid="link-resources-endpoint-test">
+            <span>
+              <span className="eyebrow text-[#203524]">AWS utility · Agent connectivity</span>
+              <span className="mt-1 block text-2xl font-semibold tracking-tight text-[#11110D]">Amazon Connect Endpoint Test Utility</span>
+              <span className="mt-1 block text-sm text-[#203524]">Check workstation readiness, browser media permissions, regional latency, and media connectivity—with a manager’s guide to the results.</span>
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#203524] px-4 py-2 text-sm font-semibold text-[#D1F470]">Open the tool<ArrowUpRight className="h-4 w-4" aria-hidden /></span>
+          </Link>
+        </div>
         <div className="grid gap-8 lg:grid-cols-12">
           <aside className="lg:col-span-3">
             <div className="lg:sticky lg:top-28">
