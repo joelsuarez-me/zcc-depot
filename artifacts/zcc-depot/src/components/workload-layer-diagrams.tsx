@@ -1,65 +1,103 @@
-import { BarChart3, Headphones, Laptop, Phone, Route } from "lucide-react";
-import type { ReactNode } from "react";
+import { createContext, useContext, useId, useState, type ReactNode } from "react";
+import { ArrowLeftRight, BarChart3, Cloud, Database, Headphones, Laptop, Monitor, Network, Pause, Phone, Play, Route, Server, type LucideIcon } from "lucide-react";
+import "./workload-layer-diagrams.css";
 
-const ink = "#203524";
-const lime = "#C4F36B";
-const cyan = "#61D4E2";
-const violet = "#AA91F6";
-const amber = "#E9B45D";
+const lime = "#7FB42A";
+const cyan = "#2FA5B5";
+const violet = "#7E62D6";
+const amber = "#C98A22";
+const sage = "#3F8F6C";
 
-function Label({ x, y, children, size = 13, color = "#203524", weight = 600, anchor = "middle" }: { x: number; y: number; children: string; size?: number; color?: string; weight?: number; anchor?: "start" | "middle" | "end" }) {
-  return <text x={x} y={y} textAnchor={anchor} fill={color} fontSize={size} fontWeight={weight}>{children}</text>;
+const ICONS: Record<string, LucideIcon> = { cloud: Cloud, phone: Phone, network: Network, server: Server, agent: Monitor, data: Database, headset: Headphones };
+type IconKey = keyof typeof ICONS;
+
+function wrap(text: string, max: number) {
+  const out: string[] = [];
+  let cur = "";
+  for (const w of text.split(" ")) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length > max && cur) { out.push(cur); cur = w; } else cur = next;
+  }
+  if (cur) out.push(cur);
+  return out;
 }
 
-function Node({ x, y, w = 150, h = 76, color = lime, title, detail, icon = "cloud" }: { x: number; y: number; w?: number; h?: number; color?: string; title: string; detail?: string; icon?: "cloud" | "phone" | "network" | "server" | "agent" | "data" }) {
-  const cx = x + 26;
-  const cy = y + h / 2;
-  return <g>
-    <rect x={x} y={y} width={w} height={h} rx="18" fill="#fff" stroke={color} strokeWidth="1.7" />
-    <circle cx={cx} cy={cy} r="15" fill={color} opacity=".18" />
-    {icon === "phone" && <path d={`M${cx-5} ${cy-8}c-2 0-3 2-2 4 2 5 5 8 10 10 2 1 4-1 4-3l-4-3-3 2c-2-1-3-2-4-4l2-3z`} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
-    {icon === "network" && <g stroke={color} strokeWidth="2" strokeLinecap="round"><path d={`M${cx-9} ${cy}h18M${cx-6} ${cy-6}v12M${cx} ${cy-9}v18M${cx+6} ${cy-4}v8`} /></g>}
-    {icon === "server" && <g fill="none" stroke={color} strokeWidth="1.7"><rect x={cx-8} y={cy-9} width="16" height="18" rx="3"/><path d={`M${cx-4} ${cy-4}h8M${cx-4} ${cy+1}h8`} /></g>}
-    {icon === "agent" && <g fill="none" stroke={color} strokeWidth="1.8"><rect x={cx-9} y={cy-8} width="18" height="13" rx="2"/><path d={`M${cx-4} ${cy+8}h8M${cx} ${cy+5}v3`} /></g>}
-    {icon === "data" && <g fill="none" stroke={color} strokeWidth="1.7"><ellipse cx={cx} cy={cy-6} rx="9" ry="3.5"/><path d={`M${cx-9} ${cy-6}v12c0 2 4 4 9 4s9-2 9-4V${cy-6}M${cx-9} ${cy}c0 2 4 4 9 4s9-2 9-4`} /></g>}
-    {icon === "cloud" && <path d={`M${cx-9} ${cy+5}h17a5 5 0 0 0 0-10 7 7 0 0 0-13-2 5 5 0 0 0-4 12`} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" />}
-    <Label x={x + 51} y={y + 31} anchor="start" size={13} weight={750}>{title}</Label>
-    {detail && <Label x={x + 51} y={y + 51} anchor="start" size={10.5} color="#65736B" weight={500}>{detail}</Label>}
+const MarkerCtx = createContext("wl");
+
+function Node({ x, y, w, h, color = lime, title, detail, icon = "cloud", pulse = false, dashed = false }: { x: number; y: number; w: number; h: number; color?: string; title: string; detail?: string; icon?: IconKey; pulse?: boolean; dashed?: boolean }) {
+  const Icon = ICONS[icon];
+  const avail = w - 66;
+  const tl = wrap(title, Math.max(6, Math.floor(avail / 8.1)));
+  const dl = detail ? wrap(detail, Math.max(8, Math.floor(avail / 6.3))) : [];
+  const total = tl.length * 17 + (dl.length ? 5 + dl.length * 14 : 0);
+  const top = y + (h - total) / 2 + 12;
+  const gid = `${useContext(MarkerCtx)}-g-${x}-${y}`;
+  return <g className="wl-node" aria-label={detail ? `${title}: ${detail}` : title} role="img">
+    <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFFFE" /><stop offset="1" stopColor="#F4F7EF" /></linearGradient></defs>
+    <rect x={x} y={y} width={w} height={h} rx={14} fill={`url(#${gid})`} stroke={color} strokeOpacity={.55} strokeWidth={1.4} strokeDasharray={dashed ? "5 4" : undefined} className="wl-card" />
+    <path d={`M${x + 14} ${y} h${w - 28}`} stroke={color} strokeWidth={3} strokeLinecap="round" />
+    {pulse && <rect x={x + 14} y={y + h / 2 - 16} width={32} height={32} rx={9} fill="none" stroke={color} strokeWidth={2} className="wl-pulse" />}
+    <rect x={x + 14} y={y + h / 2 - 16} width={32} height={32} rx={9} fill={color} fillOpacity={.15} />
+    <Icon x={x + 20} y={y + h / 2 - 10} width={20} height={20} color={color} strokeWidth={1.9} aria-hidden />
+    <text className="wl-t">{tl.map((l, i) => <tspan key={i} x={x + 56} y={top + i * 17}>{l}</tspan>)}</text>
+    {dl.length > 0 && <text className="wl-d">{dl.map((l, i) => <tspan key={i} x={x + 56} y={top + tl.length * 17 + 3 + i * 14}>{l}</tspan>)}</text>}
   </g>;
 }
 
-function Arrow({ x1, y1, x2, y2, color = "#829088", dashed = false }: { x1: number; y1: number; x2: number; y2: number; color?: string; dashed?: boolean }) {
-  return <g stroke={color} strokeWidth="2" fill="none" strokeDasharray={dashed ? "5 5" : undefined} strokeLinecap="round" strokeLinejoin="round">
-    <path d={`M${x1} ${y1} L${x2} ${y2}`} />
-    <path d={`M${x2-6} ${y2-4} L${x2} ${y2} L${x2-6} ${y2+4}`} />
+function Flow({ d, color = lime, dashed = false }: { d: string; color?: string; dashed?: boolean }) {
+  const id = useContext(MarkerCtx);
+  const delay = `${-(Array.from(d).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 280) / 100}s`;
+  return <g aria-hidden>
+    <path d={d} className={`wl-e ${dashed ? "dash" : ""}`} markerEnd={`url(#${id}-ah)`} />
+    <circle r={5} fill={color} className="wl-dot" style={{ offsetPath: `path('${d}')`, animationDelay: delay }} />
   </g>;
 }
 
-function Frame({ title, description, children, className = "" }: { title: string; description: string; children: ReactNode; className?: string }) {
-  return <figure className={`group overflow-hidden rounded-[1.6rem] border border-[#203524]/12 bg-white shadow-[0_10px_30px_rgba(32,53,36,.05)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_rgba(32,53,36,.12)] ${className}`}>
-    <figcaption className="border-b border-[#203524]/8 px-5 py-4">
-      <p className="text-[.65rem] font-bold uppercase tracking-[.18em] text-[#5D7261]">AWS workload diagram</p>
+function Boundary({ x, y, w, h, color, fill, label, solid = false }: { x: number; y: number; w: number; h: number; color: string; fill: string; label: string; solid?: boolean }) {
+  return <g aria-hidden>
+    <rect x={x} y={y} width={w} height={h} rx={18} fill={fill} stroke={color} className={`wl-bnd ${solid ? "solid" : ""}`} />
+    <text x={x + 16} y={y + 22} className="wl-bl" fill={color}>{label}</text>
+  </g>;
+}
+
+function Note({ x, y, children, anchor = "middle", max = 90 }: { x: number; y: number; children: string; anchor?: "start" | "middle" | "end"; max?: number }) {
+  return <text className="wl-note" textAnchor={anchor}>{wrap(children, max).map((l, i) => <tspan key={i} x={x} y={y + i * 15}>{l}</tspan>)}</text>;
+}
+
+function Diagram({ title, description, label, h, children }: { title: string; description: string; label: string; h: number; children: ReactNode }) {
+  const id = useId().replace(/:/g, "");
+  return <figure className="wl-frame">
+    <figcaption className="wl-cap">
+      <p className="text-[.65rem] font-bold uppercase tracking-[.18em] text-[#4E6652]">AWS workload diagram</p>
       <h3 className="mt-1 text-lg font-semibold tracking-tight text-[#17251A]">{title}</h3>
-      <p className="mt-1 text-sm leading-relaxed text-[#536158]">{description}</p>
+      <p className="mt-1 text-sm leading-relaxed text-[#455349]">{description}</p>
     </figcaption>
-    <div className="overflow-x-auto p-4 sm:p-5"><div className="min-w-[520px]">{children}</div></div>
+    <p className="wl-hint"><ArrowLeftRight size={14} aria-hidden />Swipe sideways to see the full diagram</p>
+    <div className="wl-scroll-wrap">
+      <div className="wl-scroll" tabIndex={0} aria-label={`${title}; scrolls horizontally on small screens`}>
+        <MarkerCtx.Provider value={id}>
+          <svg viewBox={`0 0 760 ${h}`} className="wl-svg" role="img" aria-label={label}>
+            <title>{label}</title>
+            <defs><marker id={`${id}-ah`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9z" className="wl-ah" /></marker></defs>
+            {children}
+          </svg>
+        </MarkerCtx.Provider>
+      </div>
+    </div>
   </figure>;
 }
 
-function Svg({ title, children, viewBox = "0 0 700 210" }: { title: string; children: React.ReactNode; viewBox?: string }) {
-  return <svg viewBox={viewBox} role="img" aria-label={title} className="h-auto w-full" fontFamily="Inter, Aptos, 'Segoe UI', sans-serif">
-    <title>{title}</title>
-    <rect x="1" y="1" width="698" height="208" rx="20" fill="#F7F9F5" stroke="#E3E9E2" />
-    {children}
-  </svg>;
+function LayerHead({ n, title, icon: Icon, tint, ink }: { n: string; title: string; icon: LucideIcon; tint: string; ink: string }) {
+  return <div className="mb-3 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl shadow-[inset_0_0_0_1px_rgba(32,53,36,.08)]" style={{ background: tint, color: ink }}><Icon size={18} /></span><div><p className="text-xs font-bold uppercase tracking-[.17em] text-[#4E6652]">Layer {n}</p><h2 className="text-2xl font-semibold tracking-tight text-[#17251A]">{title}</h2></div></div>;
 }
 
 export function WorkloadLayerDiagrams() {
-  return <div className="space-y-6">
+  const [paused, setPaused] = useState(false);
+  return <div className={`wl space-y-8 ${paused ? "paused" : ""}`}>
     <section className="rounded-[2rem] border border-[#203524]/10 bg-[#203524] p-5 text-[#F5F5F2] md:p-7" aria-labelledby="layers-overview-title">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="text-[.68rem] font-bold uppercase tracking-[.2em] text-[#C4F36B]">One contact center · five workload layers</p><h2 id="layers-overview-title" className="mt-2 text-2xl font-semibold tracking-tight">A map of responsibility</h2></div>
-        <p className="max-w-xl text-sm leading-relaxed text-white/70">Select a layer to jump to its diagram. Together, the layers help teams locate ownership, dependencies, and operational handoffs.</p>
+        <p className="max-w-xl text-sm leading-relaxed text-white/75">Select a layer to jump to its diagram. Together, the layers help teams locate ownership, dependencies, and operational handoffs.</p>
       </div>
       <div className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         {[
@@ -68,116 +106,106 @@ export function WorkloadLayerDiagrams() {
           ["03", "Flows / IVR", "Contact orchestration", "#E9B45D", "flows"],
           ["04", "Agent workstation", "Endpoint + network", "#AA91F6", "workstation"],
           ["05", "Metrics + reporting", "Measure + respond", "#72B99A", "metrics"],
-        ].map(([n, label, detail, color, id]) => <a key={id} href={`#${id}`} className="rounded-2xl border border-white/12 bg-white/[.045] p-4 transition hover:border-white/40 hover:bg-white/[.09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C4F36B]">
-          <span className="text-[.65rem] font-bold tracking-[.16em]" style={{ color }}>{n}</span><span className="mt-2 block text-sm font-bold text-white">{label}</span><span className="mt-1 block text-xs text-white/60">{detail}</span>
+        ].map(([n, label, detail, color, id]) => <a key={id} href={`#${id}`} data-testid={`link-layer-${id}`} className="group/l rounded-2xl border border-white/12 bg-white/[.045] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/[.09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C4F36B]">
+          <span className="block h-1 w-8 rounded-full transition-all duration-300 group-hover/l:w-14" style={{ background: color }} />
+          <span className="mt-3 block text-[.65rem] font-bold tracking-[.16em]" style={{ color }}>{n}</span><span className="mt-1 block text-sm font-bold text-white">{label}</span><span className="mt-1 block text-xs text-white/65">{detail}</span>
         </a>)}
       </div>
     </section>
 
-    <section id="telephony" className="scroll-mt-28">
-      <div className="mb-3 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#C4F36B]/20 text-[#355B3A]"><Phone size={18}/></span><div><p className="text-xs font-bold uppercase tracking-[.17em] text-[#5D7261]">Layer 01</p><h2 className="text-2xl font-semibold tracking-tight text-[#17251A]">Telephony</h2></div></div>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Frame title="The voice path" description="The telephony layer controls the endpoint reached through the carrier and PSTN into the Amazon Connect instance.">
-          <Svg title="Voice path from caller through carrier and public telephone network to Amazon Connect">
-            <Node x={24} y={66} title="Caller" detail="places a voice call" icon="phone" />
-            <Arrow x1={176} y1={104} x2={214} y2={104} />
-            <Node x={216} y={66} title="Carrier + PSTN" detail="routes the audio path" color={cyan} icon="network" />
-            <Arrow x1={368} y1={104} x2={407} y2={104} />
-            <Node x={409} y={66} w={265} title="Amazon Connect" detail="claimed number · contact instance" color={lime} icon="cloud" />
-            <Label x={350} y={177} size={11} color="#5D7261">Number assignment and flow association are configured in the Connect interface</Label>
-          </Svg>
-        </Frame>
-        <Frame title="Resilient managed telephony" description="AWS describes redundant network paths and load-balanced media servers across multiple Availability Zones.">
-          <Svg title="Redundant carriers and paths feed load-balanced media servers across Availability Zones">
-            <Node x={20} y={69} w={145} title="Carrier A" detail="dedicated path" color={cyan} icon="network" />
-            <Node x={20} y={145} w={145} title="Carrier B" detail="redundant path" color={violet} icon="network" />
-            <Arrow x1={165} y1={105} x2={210} y2={105} color={cyan} />
-            <Arrow x1={165} y1={178} x2={210} y2={125} color={violet} />
-            <Node x={212} y={75} w={146} title="Load balancer" detail="media server fleet" color={lime} icon="server" />
-            <Arrow x1={358} y1={104} x2={400} y2={104} />
-            <rect x="402" y="36" width="270" height="150" rx="18" fill="#EDF3EA" stroke="#9CAD9A" strokeDasharray="5 5"/>
-            <Label x={537} y={58} size={10} color="#607060" weight={700}>AMAZON CONNECT · MULTI-AZ</Label>
-            <Node x={418} y={69} w={112} h={48} title="AZ · 1" color={lime} icon="server" />
-            <Node x={544} y={69} w={112} h={48} title="AZ · 2" color={cyan} icon="server" />
-            <Node x={418} y={128} w={112} h={48} title="AZ · 3+" color={violet} icon="server" />
-            <Label x={600} y={197} size={10} color="#5D7261">Faulted endpoints can be removed from rotation</Label>
-          </Svg>
-        </Frame>
-      </div>
+    <div className="wl-bar">
+      <p>Moving dots trace illustrative signal direction between components.</p>
+      <button type="button" className="wl-tool" aria-pressed={paused} onClick={() => setPaused((p) => !p)} data-testid="button-workload-motion">
+        {paused ? <Play className="h-3.5 w-3.5" aria-hidden /> : <Pause className="h-3.5 w-3.5" aria-hidden />}{paused ? "Resume motion" : "Pause motion"}
+      </button>
+    </div>
+
+    <section id="telephony" className="scroll-mt-28 space-y-4">
+      <LayerHead n="01" title="Telephony" icon={Phone} tint="#C4F36B40" ink="#355B3A" />
+      <Diagram h={214} title="The voice path" description="The telephony layer controls the endpoint reached through the carrier and PSTN into the Amazon Connect instance." label="Voice path from caller through carrier and public telephone network to Amazon Connect">
+        <Flow d="M214 96 L278 96" color={amber} />
+        <Flow d="M484 96 L548 96" color={cyan} />
+        <Node x={24} y={54} w={190} h={84} title="Caller" detail="places a voice call" icon="phone" color={amber} />
+        <Node x={280} y={54} w={204} h={84} title="Carrier + PSTN" detail="routes the audio path" color={cyan} icon="network" />
+        <Node x={550} y={54} w={186} h={84} title="Amazon Connect" detail="claimed number · contact instance" color={lime} icon="cloud" pulse />
+        <Note x={380} y={186}>Number assignment and flow association are configured in the Connect interface</Note>
+      </Diagram>
+      <Diagram h={276} title="Resilient managed telephony" description="AWS describes redundant network paths and load-balanced media servers across multiple Availability Zones." label="Redundant carriers and paths feed load-balanced media servers across Availability Zones">
+        <Boundary x={478} y={20} w={262} h={236} color="#4F7A3A" fill="#EEF5E6" label="AMAZON CONNECT · MULTI-AZ" />
+        <Flow d="M194 87 C224 87, 220 122, 248 122" color={cyan} />
+        <Flow d="M194 189 C224 189, 220 156, 248 156" color={violet} />
+        <Flow d="M430 139 L476 139" color={lime} />
+        <Node x={24} y={48} w={170} h={78} title="Carrier A" detail="dedicated path" color={cyan} icon="network" />
+        <Node x={24} y={150} w={170} h={78} title="Carrier B" detail="redundant path" color={violet} icon="network" />
+        <Node x={250} y={96} w={180} h={86} title="Load balancer" detail="media server fleet" color={lime} icon="server" pulse />
+        <Node x={496} y={50} w={110} h={60} title="AZ · 1" color={lime} icon="server" />
+        <Node x={614} y={50} w={110} h={60} title="AZ · 2" color={cyan} icon="server" />
+        <Node x={496} y={122} w={110} h={60} title="AZ · 3+" color={violet} icon="server" />
+        <Note x={496} y={212} anchor="start" max={38}>Faulted endpoints can be removed from rotation</Note>
+      </Diagram>
     </section>
 
-    <section id="interface" className="scroll-mt-28">
-      <div className="mb-3 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#61D4E2]/20 text-[#28636B]"><Laptop size={18}/></span><div><p className="text-xs font-bold uppercase tracking-[.17em] text-[#5D7261]">Layer 02</p><h2 className="text-2xl font-semibold tracking-tight text-[#17251A]">Connect Customer interface / API</h2></div></div>
-      <Frame title="People and systems access Connect through interfaces and APIs" description="This layer includes browser-based tools, agent and supervisor access, custom applications, and APIs used by customer-facing chat.">
-        <Svg title="Agent, supervisor, administrator and customer interfaces connect through browser and API paths">
-          <Node x={18} y={26} w={160} title="Agent + supervisor" detail="CCP · metrics · recordings" color={violet} icon="agent"/>
-          <Node x={18} y={124} w={160} title="Contact / customer" detail="web chat interface" color={amber} icon="phone"/>
-          <Arrow x1={178} y1={64} x2={233} y2={84}/>
-          <Arrow x1={178} y1={162} x2={233} y2={127}/>
-          <rect x="235" y="37" width="235" height="132" rx="20" fill="#EAF6F5" stroke="#61D4E2" strokeWidth="1.5"/>
-          <Label x={352} y={62} size={10} color="#28636B" weight={750}>CONNECT CUSTOMER INTERFACE/API</Label>
-          <Node x={254} y={76} w={196} h={72} title="Browser + CCP" detail="Streams · Chat API · Gateway" color={cyan} icon="agent"/>
-          <Arrow x1={470} y1={103} x2={514} y2={103}/>
-          <Node x={516} y={65} w={166} title="Connect services" detail="auth · config · contact tools" color={lime} icon="cloud"/>
-          <Label x={350} y={195} size={10} color="#5D7261">Custom desktop / CRM paths can use Streams or a configured integration</Label>
-        </Svg>
-      </Frame>
+    <section id="interface" className="scroll-mt-28 space-y-4">
+      <LayerHead n="02" title="Connect Customer interface / API" icon={Laptop} tint="#61D4E233" ink="#28636B" />
+      <Diagram h={272} title="People and systems access Connect through interfaces and APIs" description="This layer includes browser-based tools, agent and supervisor access, custom applications, and APIs used by customer-facing chat." label="Agent, supervisor, administrator and customer interfaces connect through browser and API paths">
+        <Boundary x={262} y={22} w={262} h={204} color="#21808C" fill="#E9F6F6" label="CONNECT CUSTOMER INTERFACE / API" />
+        <Flow d="M214 78 C240 78, 252 108, 280 108" color={violet} />
+        <Flow d="M214 188 C240 188, 252 158, 280 158" color={amber} />
+        <Flow d="M506 132 L562 132" color={cyan} />
+        <Node x={24} y={36} w={190} h={84} title="Agent + supervisor" detail="CCP · metrics · recordings" color={violet} icon="agent" />
+        <Node x={24} y={146} w={190} h={84} title="Contact / customer" detail="web chat interface" color={amber} icon="phone" />
+        <Node x={282} y={76} w={224} h={112} title="Browser + CCP" detail="Streams · Chat API · Gateway" color={cyan} icon="agent" />
+        <Node x={564} y={86} w={174} h={92} title="Connect services" detail="auth · config · contact tools" color={lime} icon="cloud" pulse />
+        <Note x={380} y={254}>Custom desktop / CRM paths can use Streams or a configured integration</Note>
+      </Diagram>
     </section>
 
-    <section id="flows" className="scroll-mt-28">
-      <div className="mb-3 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#E9B45D]/22 text-[#805B1B]"><Route size={18}/></span><div><p className="text-xs font-bold uppercase tracking-[.17em] text-[#5D7261]">Layer 03</p><h2 className="text-2xl font-semibold tracking-tight text-[#17251A]">Flows / IVR</h2></div></div>
-      <Frame title="A flow coordinates the customer interaction" description="Flows can collect input, set contact attributes, call integrations, and route contacts to the right queue or agent.">
-        <Svg title="Customer enters a contact flow which can invoke Lex, Lambda and data resources before routing to an agent">
-          <Node x={18} y={69} w={132} title="Customer" detail="voice or chat" color={amber} icon="phone"/>
-          <Arrow x1={150} y1={107} x2={190} y2={107}/>
-          <rect x="192" y="33" width="210" height="150" rx="20" fill="#FFF7E8" stroke="#E9B45D" strokeWidth="1.5"/>
-          <Label x={297} y={58} size={10} color="#805B1B" weight={750}>CONTACT FLOW / IVR</Label>
-          <Node x={208} y={76} w={178} h={82} title="Prompt · collect · decide" detail="attributes · branches · queues" color={amber} icon="server"/>
-          <Arrow x1={402} y1={107} x2={443} y2={107}/>
-          <Node x={445} y={69} w={136} title="Queue" detail="routing profile" color={lime} icon="network"/>
-          <Arrow x1={581} y1={107} x2={588} y2={107}/>
-          <Node x={588} y={69} w={96} title="Agent" detail="handles" color={violet} icon="agent"/>
-          <path d="M297 183 V198 H510 V179" fill="none" stroke="#A2B09F" strokeDasharray="4 4"/>
-          <Label x={400} y={204} size={9.5} color="#5D7261">Optional integrations: Lambda · Lex · Kinesis · VPC · databases</Label>
-        </Svg>
-      </Frame>
+    <section id="flows" className="scroll-mt-28 space-y-4">
+      <LayerHead n="03" title="Flows / IVR" icon={Route} tint="#E9B45D38" ink="#805B1B" />
+      <Diagram h={296} title="A flow coordinates the customer interaction" description="Flows can collect input, set contact attributes, call integrations, and route contacts to the right queue or agent." label="Customer enters a contact flow which can invoke Lex, Lambda and data resources before routing to an agent">
+        <Boundary x={180} y={24} w={222} h={200} color="#9A6614" fill="#FFF6E5" label="CONTACT FLOW / IVR" />
+        <Flow d="M150 130 L194 130" color={amber} />
+        <Flow d="M386 130 L432 130" color={amber} />
+        <Flow d="M576 130 L606 130" color={lime} />
+        <path d="M291 224 V250" stroke="#9A6614" strokeWidth={1.5} strokeDasharray="4 4" aria-hidden />
+        <Node x={20} y={88} w={130} h={84} title="Customer" detail="voice or chat" color={amber} icon="phone" />
+        <Node x={196} y={64} w={190} h={132} title="Prompt · collect · decide" detail="attributes · branches · queues" color={amber} icon="server" pulse />
+        <Node x={434} y={88} w={142} h={84} title="Queue" detail="routing profile" color={lime} icon="network" />
+        <Node x={608} y={88} w={132} h={84} title="Agent" detail="handles" color={violet} icon="agent" />
+        <rect x={180} y={250} width={560} height={32} rx={16} fill="#FFFDF7" stroke="#D9B871" strokeDasharray="4 4" aria-hidden />
+        <Note x={460} y={270}>Optional integrations: Lambda · Lex · Kinesis · VPC · databases</Note>
+      </Diagram>
     </section>
 
-    <section id="workstation" className="scroll-mt-28">
-      <div className="mb-3 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#AA91F6]/20 text-[#59439C]"><Headphones size={18}/></span><div><p className="text-xs font-bold uppercase tracking-[.17em] text-[#5D7261]">Layer 04</p><h2 className="text-2xl font-semibold tracking-tight text-[#17251A]">Agent workstation</h2></div></div>
-      <Frame title="The endpoint around the agent experience" description="AWS identifies this as customer-managed: device, browser, network, headset, security controls, and the surrounding work environment.">
-        <Svg title="Agent endpoint components outside the AWS-managed Connect service boundary">
-          <rect x="22" y="28" width="350" height="155" rx="20" fill="#F3F0FB" stroke="#AA91F6" strokeDasharray="6 5"/>
-          <Label x={197} y={50} size={10} color="#59439C" weight={750}>CUSTOMER-MANAGED WORKSTATION</Label>
-          <Node x={42} y={70} w={150} title="Browser / VDI" detail="OS · endpoint security" color={violet} icon="agent"/>
-          <Node x={208} y={70} w={145} title="Headset" detail="audio device" color={violet} icon="phone"/>
-          <Node x={42} y={128} w={150} h={45} title="Local network" color={cyan} icon="network"/>
-          <Label x={275} y={151} size={10} color="#59439C">ISP · VPN · power · facility</Label>
-          <Arrow x1={372} y1={106} x2={429} y2={106} color={violet}/>
-          <rect x="431" y="48" width="242" height="116" rx="20" fill="#EDF3EA" stroke="#92AA8E"/>
-          <Label x={552} y={72} size={10} color="#536C52" weight={750}>AMAZON CONNECT INTERFACE</Label>
-          <Node x={455} y={84} w={195} h={63} title="Contact Control Panel" detail="agent voice + contact controls" color={lime} icon="cloud"/>
-        </Svg>
-      </Frame>
+    <section id="workstation" className="scroll-mt-28 space-y-4">
+      <LayerHead n="04" title="Agent workstation" icon={Headphones} tint="#AA91F633" ink="#59439C" />
+      <Diagram h={262} title="The endpoint around the agent experience" description="AWS identifies this as customer-managed: device, browser, network, headset, security controls, and the surrounding work environment." label="Agent endpoint components outside the AWS-managed Connect service boundary">
+        <Boundary x={20} y={20} w={382} h={224} color="#6A50C4" fill="#F3EFFC" label="CUSTOMER-MANAGED WORKSTATION" />
+        <Boundary x={472} y={48} w={268} h={170} color="#4F7A3A" fill="#EEF5E6" label="AMAZON CONNECT INTERFACE" solid />
+        <Flow d="M402 133 L490 133" color={violet} />
+        <Node x={38} y={50} w={170} h={84} title="Browser / VDI" detail="OS · endpoint security" color={violet} icon="agent" />
+        <Node x={216} y={50} w={170} h={84} title="Headset" detail="audio device" color={violet} icon="headset" />
+        <Node x={38} y={148} w={170} h={80} title="Local network" color={cyan} icon="network" />
+        <Node x={216} y={148} w={170} h={80} title="Environment" detail="ISP · VPN · power · facility" color={violet} icon="server" dashed />
+        <Node x={492} y={84} w={230} h={100} title="Contact Control Panel" detail="agent voice + contact controls" color={lime} icon="cloud" pulse />
+      </Diagram>
     </section>
 
-    <section id="metrics" className="scroll-mt-28">
-      <div className="mb-3 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#72B99A]/20 text-[#2F6D53]"><BarChart3 size={18}/></span><div><p className="text-xs font-bold uppercase tracking-[.17em] text-[#5D7261]">Layer 05</p><h2 className="text-2xl font-semibold tracking-tight text-[#17251A]">Metrics and reporting</h2></div></div>
-      <Frame title="Metrics move through storage, processing, alerting, and dashboards" description="The layer includes native and third-party services that deliver, store, process, monitor, and visualize operational data.">
-        <Svg title="Contact center metrics and records flow to storage, data warehouse, monitoring and reporting services">
-          <Node x={16} y={72} w={154} title="Connect metrics" detail="real-time + historical" color={lime} icon="cloud"/>
-          <Arrow x1={170} y1={108} x2={212} y2={108}/>
-          <rect x="214" y="28" width="250" height="155" rx="20" fill="#EAF6F0" stroke="#72B99A"/>
-          <Label x={339} y={52} size={10} color="#2F6D53" weight={750}>DATA + EVENT PIPELINES</Label>
-          <Node x={229} y={66} w={104} h={60} title="Amazon S3" detail="recordings · reports" color={amber} icon="data"/>
-          <Node x={345} y={66} w={104} h={60} title="Kinesis" detail="contact records" color={cyan} icon="network"/>
-          <Node x={229} y={133} w={220} h={38} title="Redshift / data warehouse" color={violet} icon="data"/>
-          <Arrow x1={464} y1={108} x2={507} y2={108}/>
-          <Node x={509} y={38} w={172} title="CloudWatch" detail="metrics + alarms" color={cyan} icon="server"/>
-          <Node x={509} y={124} w={172} title="Dashboards" detail="OpenSearch · Kibana" color={lime} icon="data"/>
-          <Label x={600} y={204} size={10} color="#5D7261">SNS / Lambda can react to configured alarms</Label>
-        </Svg>
-      </Frame>
+    <section id="metrics" className="scroll-mt-28 space-y-4">
+      <LayerHead n="05" title="Metrics and reporting" icon={BarChart3} tint="#72B99A33" ink="#2F6D53" />
+      <Diagram h={300} title="Metrics move through storage, processing, alerting, and dashboards" description="The layer includes native and third-party services that deliver, store, process, monitor, and visualize operational data." label="Contact center metrics and records flow to storage, data warehouse, monitoring and reporting services">
+        <Boundary x={218} y={22} w={284} h={238} color={sage} fill="#EAF5EF" label="DATA + EVENT PIPELINES" />
+        <Flow d="M180 144 L216 144" color={lime} />
+        <Flow d="M502 120 C524 120, 524 88, 546 88" color={cyan} />
+        <Flow d="M502 168 C524 168, 524 204, 546 204" color={sage} />
+        <Node x={20} y={100} w={160} h={88} title="Connect metrics" detail="real-time + historical" color={lime} icon="cloud" pulse />
+        <Node x={234} y={46} w={126} h={96} title="Amazon S3" detail="recordings · reports" color={amber} icon="data" />
+        <Node x={368} y={46} w={120} h={96} title="Kinesis" detail="contact records" color={cyan} icon="network" />
+        <Node x={234} y={154} w={254} h={90} title="Redshift / data warehouse" color={violet} icon="data" />
+        <Node x={548} y={44} w={192} h={88} title="CloudWatch" detail="metrics + alarms" color={cyan} icon="server" />
+        <Node x={548} y={160} w={192} h={88} title="Dashboards" detail="OpenSearch · Kibana" color={sage} icon="data" />
+        <Note x={740} y={282} anchor="end">SNS / Lambda can react to configured alarms</Note>
+      </Diagram>
     </section>
   </div>;
 }
