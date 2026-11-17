@@ -13,3 +13,9 @@ text, and artwork.
 
 **How to apply:** Prefer original source-page images for faithful slide clones.
 Do not compensate for a renderer failure by rewriting the source content.
+
+Large Figma board exports can contain hundreds of oversized raster resources, making even a low-resolution whole-board render time out. Text extraction can still succeed quickly.
+
+**Why:** A supplied single-page board exceeded 1 GB; repeated full and clipped renders stalled while Poppler extracted usable report text.
+
+**How to apply:** Inspect dimensions and image counts first, then extract text to inventory the content. A temporary raster-free copy can reveal vector layouts for inspection, but never treat it as a faithful visual export or replace the original.

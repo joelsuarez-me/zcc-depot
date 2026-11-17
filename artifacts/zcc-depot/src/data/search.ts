@@ -6,6 +6,7 @@ import { ROOMS } from "@/data/depot-rooms";
 import { COMPARISON_PATH, COMPARISON_TITLE } from "@/data/voice-comparison";
 import { navigationLabel } from "./navigation";
 import { destinationAccess, maySearchDestination } from "./access-policy";
+import { REPORTS as REALTIME_REPORTS } from "@/lib/realtime-reports";
 
 export type SearchGroup = "Pages" | "Sections" | "Features" | "Use cases" | "FAQ" | "Video highlights" | "Resources";
 export type SearchEntry = { id: string; group: SearchGroup; title: string; description: string; keywords?: string; href: string; external?: boolean; access?: "public" | "presenter" };
@@ -31,7 +32,7 @@ const PAGES: SearchEntry[] = [
   page("resources", "Resources", "/resources", "Official documentation, agent knowledge, news, pitch deck, FAQ and the confidential roadmap.", "docs documentation help center"),
   page("amazon-connect-endpoint-test", "Amazon Connect Endpoint Test Utility", "/resources/tools/amazon-connect-endpoint-test", "Run the official AWS endpoint utility and learn to check browser media access, regional latency and network connectivity from an agent workstation.", "resources tools WebRTC microphone speaker headset firewall proxy VPN latency connectivity test troubleshooting remote agent manager JSON"),
   page("ai-agent-voices", "AI Agent Voices", "/resources/ai-agent-voices", "Compare and preview AI voice catalogs from Amazon Nova Sonic, ElevenLabs, Deepgram, and OpenAI, including documented languages and accents.", "AI agent voices AI voice voice talent preview sample accent language Amazon Nova Sonic ElevenLabs Deepgram OpenAI"),
-  page("real-time-dashboards", "Real-time Dashboards (Coming Soon)", "/resources/real-time-dashboards", "Explore a concept preview for agent activity, live calls, and queue health dashboards. Sample data only; availability has not been announced.", "real time realtime dashboards agents live calls queues operational monitoring coming soon concept preview"),
+  page("real-time-dashboards", "Real-time Dashboards (Coming Soon)", "/resources/real-time-dashboards", "Explore every report in the real-time dashboard concept: call center overview, agent call activity, call monitoring and call queue performance. Sample data only; availability has not been announced.", "real time realtime dashboards agents AI agents live calls queues call journey service level SLA occupancy wrap-up missed calls waiting calls alerts status history scoreboard permissions operational monitoring coming soon concept preview"),
   page("amazon-connect-coverage", "Amazon Connect Telecom Country Coverage", "/resources/amazon-connect-coverage", "View the live AWS Amazon Connect telecoms country coverage guide for DID, toll-free, porting, outbound and multi-carrier availability.", "AWS Amazon Connect telephony country coverage DID direct inward dial toll free carrier multi-carrier porting phone numbers PDF"),
   page("compete", "Compete", "/resources/compete", "Signed-in competitor enablement library for presenters.", "competition competitors battle cards sales"),
   page("compete-five9", "Five9 battle card", "/resources/compete/five9", "Signed-in Five9 competitive guidance and source notes.", "compete competitor battlecard Five9"),
@@ -73,6 +74,9 @@ const SEARCH_ENTRIES: SearchEntry[] = [
   ...ROOMS.flatMap((r) => r.sections.map((x) => sec(`room-${r.id}-${x.id}`, `${x.label} · ${r.title}`, `${r.href}#${x.id}`, r.summary, "room"))),
   ...PAGES,
   ...SECTIONS,
+  ...REALTIME_REPORTS.map(report => sec(`realtime-${report.id}`, `${report.title} · Dashboard concept`,
+    `/resources/real-time-dashboards?report=${report.id}`,
+    `${report.summary} Design concept with fictional sample data.`, report.keywords)),
   ...FEATURE_REGISTRY.map((f) => ({ id: `feature-${f.id}`, group: "Features" as const, title: f.title, description: f.description, keywords: [...f.aliases, ...f.keywords, f.outcome, f.customerProblem, ...f.industries].join(" "), href: `/?feature=${encodeURIComponent(f.id)}#features` })),
   ...USE_CASES.map((u, i) => ({ id: `usecase-${i}`, group: "Use cases" as const, title: u.t, description: u.scenario, keywords: [...u.outcome, ...u.enables].join(" "), href: "/sales#use-cases" })),
   ...FAQ.map(([q, a], i) => ({ id: `faq-${i}`, group: "FAQ" as const, title: q, description: a, href: "/resources#faq" })),
