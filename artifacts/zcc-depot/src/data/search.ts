@@ -44,7 +44,7 @@ const SECTIONS: SearchEntry[] = [
   sec("pricing-bundle", "Contact Center bundle", "/pricing#bundle", "Protected pricing guidance. Presenter Mode and sign-in required.", "pricing bundle"),
   sec("pricing-byoa", "Bring your own Amazon", "/pricing#byoa", "Protected pricing guidance. Presenter Mode and sign-in required.", "pricing BYOA"),
   sec("pricing-team", "Contact Center Team", "/pricing#team", "Protected pricing guidance. Presenter Mode and sign-in required.", "pricing team"),
-  sec("platform", "One solution", "/#platform", "Pillars of the unified contact center platform.", "pillars overview"),
+  sec("platform", "Platform", "/#platform", "Pillars of the unified contact center platform.", "pillars overview"),
   sec("how-it-works", "How it works", "/#how-it-works", "Call journey from customer to Agent Workspace.", "journey voice"),
   sec("features", "Explore the power of Zendesk Contact Center", "/#features", "Search voice, AI, agent experience, operations, architecture and security capabilities.", "features capabilities explorer"),
   sec("demo-agenda", "Demo Blueprint", "/demos#agenda", BLUEPRINT_DESCRIPTION, "demo approach stages storyline methodology blueprint 30 45 60 minutes copilot QA"),

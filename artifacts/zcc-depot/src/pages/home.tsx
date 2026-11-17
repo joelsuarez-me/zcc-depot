@@ -14,7 +14,7 @@ export default function Home() {
       <div className="hh-wrap hh-viewport"><HomeHero /></div>
 
       <Section>
-        <SectionHead id="platform" num="01" eyebrow="One solution" title={<>One contact center solution. <span className="hl">Zero silos.</span></>}
+        <SectionHead id="platform" num="01" eyebrow="Platform" title={<>One contact center solution. <span className="hl">Zero silos.</span></>}
           lede="Zendesk Contact Center brings voice into the Zendesk Resolution Platform, so AI agents, Copilot, and people work from the same knowledge, context, and actions." />
         <div className="grid gap-px overflow-hidden rounded-3xl border border-[#11110D]/10 bg-[#11110D]/10 md:grid-cols-3">
           {PILLARS.map((p, i) => (

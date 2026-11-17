@@ -50,7 +50,6 @@ export const NAV: NavItem[] = [
       { label: "Pricing & Packaging", href: "/pricing" },
       { label: "Contact Center vs. Voice", href: "/sales/contact-center-vs-voice" },
       { label: "Competitive Intelligence", href: "/resources/compete" },
-      { label: "Use Cases", href: "/sales/use-cases-by-vertical" },
     ],
   },
   {
