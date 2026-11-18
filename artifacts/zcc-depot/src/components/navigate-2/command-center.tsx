@@ -98,7 +98,8 @@ export function CommandCenter({ active, setActive, scene, setScene, presenting, 
         {SCENES.map((s, i) => (
           <li key={s.id} className="min-w-0"><button type="button" onClick={() => { if (!active) setActive(true); go(i); }} aria-current={active && i === scene ? "step" : undefined}
             className={`n2-scene w-full ${active && i === scene ? "is-on" : active && i < scene ? "is-past" : ""}`} data-testid={`button-cc-scene-${i + 1}`}>
-            <span className="mono block text-[0.62rem] opacity-60">{i + 1} · {s.minutes} min</span><span className="block truncate font-semibold" title={s.title}>{s.title}</span>
+            <span className="mono block text-[0.62rem] opacity-60">{i + 1} · {s.minutes} min</span><span className="block break-words font-semibold">{s.title}</span>
+            <span className="mt-2 block text-sm font-normal leading-relaxed opacity-80" data-testid={`scene-description-${s.id}`}>{s.description}</span>
           </button></li>
         ))}
       </ol>
