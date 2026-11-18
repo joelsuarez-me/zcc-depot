@@ -9,6 +9,156 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Get the credential-filtered internal workbook clone and sync status
+ */
+export const GetFeatureCatalogHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const GetFeatureCatalogResponse = zod.object({
+  "sourceUrl": zod.string(),
+  "sourceName": zod.string(),
+  "importedAt": zod.string(),
+  "origin": zod.enum(['upload', 'google-drive']),
+  "contentHash": zod.string(),
+  "sections": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "sourceTitle": zod.string(),
+  "description": zod.string(),
+  "notice": zod.string(),
+  "deprecated": zod.boolean(),
+  "columns": zod.array(zod.string()),
+  "rows": zod.array(zod.object({
+  "id": zod.string(),
+  "sourceRow": zod.number().int(),
+  "kind": zod.enum(['header', 'group', 'data', 'note']),
+  "cells": zod.array(zod.object({
+  "text": zod.string(),
+  "links": zod.array(zod.object({
+  "url": zod.string(),
+  "label": zod.string()
+}))
+}))
+}))
+})),
+  "syncStatus": zod.enum(['waiting', 'current', 'blocked', 'error']),
+  "syncMessage": zod.string(),
+  "lastCheckedAt": zod.string().nullable(),
+  "lastSyncedAt": zod.string().nullable(),
+  "sourceModifiedAt": zod.string().nullable(),
+  "autoSyncIntervalMinutes": zod.number().int(),
+  "linkCheckRunning": zod.boolean(),
+  "linkChecks": zod.array(zod.object({
+  "url": zod.string(),
+  "status": zod.enum(['reachable', 'sign-in-required', 'broken', 'blocked', 'unverified']),
+  "detail": zod.string(),
+  "checkedAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Check Google Drive and atomically apply a valid changed workbook
+ */
+export const SyncFeatureCatalogHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const SyncFeatureCatalogResponse = zod.object({
+  "sourceUrl": zod.string(),
+  "sourceName": zod.string(),
+  "importedAt": zod.string(),
+  "origin": zod.enum(['upload', 'google-drive']),
+  "contentHash": zod.string(),
+  "sections": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "sourceTitle": zod.string(),
+  "description": zod.string(),
+  "notice": zod.string(),
+  "deprecated": zod.boolean(),
+  "columns": zod.array(zod.string()),
+  "rows": zod.array(zod.object({
+  "id": zod.string(),
+  "sourceRow": zod.number().int(),
+  "kind": zod.enum(['header', 'group', 'data', 'note']),
+  "cells": zod.array(zod.object({
+  "text": zod.string(),
+  "links": zod.array(zod.object({
+  "url": zod.string(),
+  "label": zod.string()
+}))
+}))
+}))
+})),
+  "syncStatus": zod.enum(['waiting', 'current', 'blocked', 'error']),
+  "syncMessage": zod.string(),
+  "lastCheckedAt": zod.string().nullable(),
+  "lastSyncedAt": zod.string().nullable(),
+  "sourceModifiedAt": zod.string().nullable(),
+  "autoSyncIntervalMinutes": zod.number().int(),
+  "linkCheckRunning": zod.boolean(),
+  "linkChecks": zod.array(zod.object({
+  "url": zod.string(),
+  "status": zod.enum(['reachable', 'sign-in-required', 'broken', 'blocked', 'unverified']),
+  "detail": zod.string(),
+  "checkedAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Start a bounded anonymous check of the catalog's safe external links
+ */
+export const CheckFeatureCatalogLinksHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const CheckFeatureCatalogLinksResponse = zod.object({
+  "sourceUrl": zod.string(),
+  "sourceName": zod.string(),
+  "importedAt": zod.string(),
+  "origin": zod.enum(['upload', 'google-drive']),
+  "contentHash": zod.string(),
+  "sections": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "sourceTitle": zod.string(),
+  "description": zod.string(),
+  "notice": zod.string(),
+  "deprecated": zod.boolean(),
+  "columns": zod.array(zod.string()),
+  "rows": zod.array(zod.object({
+  "id": zod.string(),
+  "sourceRow": zod.number().int(),
+  "kind": zod.enum(['header', 'group', 'data', 'note']),
+  "cells": zod.array(zod.object({
+  "text": zod.string(),
+  "links": zod.array(zod.object({
+  "url": zod.string(),
+  "label": zod.string()
+}))
+}))
+}))
+})),
+  "syncStatus": zod.enum(['waiting', 'current', 'blocked', 'error']),
+  "syncMessage": zod.string(),
+  "lastCheckedAt": zod.string().nullable(),
+  "lastSyncedAt": zod.string().nullable(),
+  "sourceModifiedAt": zod.string().nullable(),
+  "autoSyncIntervalMinutes": zod.number().int(),
+  "linkCheckRunning": zod.boolean(),
+  "linkChecks": zod.array(zod.object({
+  "url": zod.string(),
+  "status": zod.enum(['reachable', 'sign-in-required', 'broken', 'blocked', 'unverified']),
+  "detail": zod.string(),
+  "checkedAt": zod.string()
+}))
+})
+
+
+/**
  * @summary Internal Zendesk Contact Center versus Voice enablement guide
  */
 export const GetVoiceComparisonHeader = zod.object({

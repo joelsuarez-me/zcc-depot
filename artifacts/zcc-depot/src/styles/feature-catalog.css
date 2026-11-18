@@ -1,0 +1,43 @@
+.fc-callout{display:grid;gap:1rem;border-radius:1.5rem;background:#11110D;color:#F5F5F2;padding:1.1rem 1.2rem}
+@media(min-width:900px){.fc-callout{grid-template-columns:1.3fr 1fr;padding:1.4rem 1.6rem}}
+.fc-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.fc-meta div{border-radius:.8rem;background:rgba(245,245,242,.06);padding:.55rem .7rem;min-width:0}
+.fc-meta dt{font-family:var(--app-font-mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,245,242,.5)}
+.fc-meta dd{font-size:.8rem;margin-top:.15rem;overflow-wrap:anywhere}
+.fc-sync{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.2rem .65rem;font-size:.72rem;font-weight:600}
+.fc-sync.is-current{background:#D1F470;color:#11110D}
+.fc-sync.is-waiting{background:rgba(245,245,242,.12);color:#F5F5F2}
+.fc-sync.is-blocked{background:#EFE6D2;color:#5a4410}
+.fc-sync.is-error{background:#a2361f;color:#F5F5F2}
+.fc-toolbar{position:sticky;top:3.75rem;z-index:20;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.6rem 0;background:rgba(245,245,242,.92);backdrop-filter:blur(10px)}
+.fc-search{flex:1 1 16rem;display:flex;align-items:center;gap:.5rem;border-radius:999px;border:1px solid rgba(17,17,13,.18);background:#FBFBF8;padding:.45rem .9rem}
+.fc-search input{flex:1;min-width:0;background:transparent;outline:none;font-size:.88rem}
+.fc-jump{display:flex;gap:.35rem;overflow-x:auto;padding-bottom:2px;max-width:100%}
+.fc-table-wrap{max-width:100%;overflow-x:auto;border-radius:1rem;border:1px solid var(--line);background:#FBFBF8;overscroll-behavior-x:contain}
+.fc-table{border-collapse:separate;border-spacing:0;font-size:.8rem;line-height:1.4;min-width:100%}
+.fc-table th{position:sticky;top:0;background:#11110D;color:#F5F5F2;text-align:left;font-weight:600;font-size:.76rem;padding:.55rem .65rem;white-space:pre-wrap;min-width:9rem;max-width:22rem;overflow-wrap:anywhere}
+.fc-table th:first-child{min-width:0;white-space:nowrap;overflow-wrap:normal}
+.fc-readiness{display:inline-block;border-radius:999px;padding:.15rem .55rem;font-weight:650}
+.fc-readiness.is-ready{background:#dbeccf;color:#20452b}
+.fc-readiness.is-planned{background:#f6e5b7;color:#655018}
+.fc-readiness.is-not-ready{background:#f3dcd5;color:#7e3023}
+.fc-table td{vertical-align:top;padding:.5rem .65rem;border-top:1px solid var(--line);min-width:9rem;max-width:22rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.fc-table td.fc-rownum{min-width:0;font-family:var(--app-font-mono);font-size:.66rem;color:rgba(17,17,13,.4);white-space:nowrap}
+.fc-table tr.is-group td{background:#dfe8dc;font-weight:700}
+.fc-table tr.is-header td{background:#ECECE6;font-weight:600;font-size:.74rem}
+.fc-table tr.is-note td{background:#F7F0E5;font-style:italic}
+.fc-table tbody tr{animation:fc-in .35s cubic-bezier(.2,.7,.2,1) both}
+.fc-table tbody tr:hover td{background-color:rgba(209,244,112,.18)}
+.fc-link{display:inline-flex;align-items:center;gap:.3rem;margin:.15rem .3rem .15rem 0;font-weight:600;color:#203524;text-decoration:underline;white-space:normal}
+.fc-dot{display:inline-block;width:.5rem;height:.5rem;border-radius:999px;flex-shrink:0}
+.fc-dot.reachable{background:#355B3A}.fc-dot.sign-in-required{background:#c9a23a}.fc-dot.broken{background:#a2361f}.fc-dot.blocked{background:#6b5a8a}.fc-dot.unverified{background:transparent;border:1.5px solid rgba(17,17,13,.45)}
+.fc-banner{border-radius:1rem;padding:.75rem 1rem;font-size:.84rem;line-height:1.5;margin-bottom:.75rem}
+.fc-banner.is-deprecated{background:#EFE6D2;border:1px dashed #b89b55;color:#4a380c}
+.fc-banner.is-redacted{background:#11110D;color:#F5F5F2}
+.fc-banner.is-info{background:#ECECE6}
+mark.fc-hit{background:#D1F470;color:inherit;border-radius:2px}
+@keyframes fc-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fc-skel{border-radius:1rem;background:rgba(17,17,13,.06);animation:fc-pulse 1.4s ease-in-out infinite}
+@keyframes fc-pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.fc-table tbody tr,.fc-skel{animation:none}}
+@media(max-width:640px){.fc-table{font-size:.8rem}.fc-table td{min-width:7.5rem;padding:.4rem .5rem}.fc-toolbar{position:relative;top:auto}}

@@ -5,6 +5,100 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface CatalogLink {
+  url: string;
+  label: string;
+}
+
+export interface CatalogCell {
+  text: string;
+  links: CatalogLink[];
+}
+
+export type CatalogRowKind = typeof CatalogRowKind[keyof typeof CatalogRowKind];
+
+
+export const CatalogRowKind = {
+  header: 'header',
+  group: 'group',
+  data: 'data',
+  note: 'note',
+} as const;
+
+export interface CatalogRow {
+  id: string;
+  sourceRow: number;
+  kind: CatalogRowKind;
+  cells: CatalogCell[];
+}
+
+export interface CatalogSection {
+  id: string;
+  title: string;
+  sourceTitle: string;
+  description: string;
+  notice: string;
+  deprecated: boolean;
+  columns: string[];
+  rows: CatalogRow[];
+}
+
+export type CatalogLinkCheckStatus = typeof CatalogLinkCheckStatus[keyof typeof CatalogLinkCheckStatus];
+
+
+export const CatalogLinkCheckStatus = {
+  reachable: 'reachable',
+  'sign-in-required': 'sign-in-required',
+  broken: 'broken',
+  blocked: 'blocked',
+  unverified: 'unverified',
+} as const;
+
+export interface CatalogLinkCheck {
+  url: string;
+  status: CatalogLinkCheckStatus;
+  detail: string;
+  checkedAt: string;
+}
+
+export type FeatureCatalogOrigin = typeof FeatureCatalogOrigin[keyof typeof FeatureCatalogOrigin];
+
+
+export const FeatureCatalogOrigin = {
+  upload: 'upload',
+  'google-drive': 'google-drive',
+} as const;
+
+export type FeatureCatalogSyncStatus = typeof FeatureCatalogSyncStatus[keyof typeof FeatureCatalogSyncStatus];
+
+
+export const FeatureCatalogSyncStatus = {
+  waiting: 'waiting',
+  current: 'current',
+  blocked: 'blocked',
+  error: 'error',
+} as const;
+
+export interface FeatureCatalog {
+  sourceUrl: string;
+  sourceName: string;
+  importedAt: string;
+  origin: FeatureCatalogOrigin;
+  contentHash: string;
+  sections: CatalogSection[];
+  syncStatus: FeatureCatalogSyncStatus;
+  syncMessage: string;
+  /** @nullable */
+  lastCheckedAt: string | null;
+  /** @nullable */
+  lastSyncedAt: string | null;
+  /** @nullable */
+  sourceModifiedAt: string | null;
+  autoSyncIntervalMinutes: number;
+  linkCheckRunning: boolean;
+  linkChecks: CatalogLinkCheck[];
+}
+
 export interface SimulationSpeechInput {
   /**
      * @minLength 1

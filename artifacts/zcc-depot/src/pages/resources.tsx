@@ -89,6 +89,14 @@ export default function Resources() {
         </Link>
         <div id="tools" className="mb-7 scroll-mt-36" data-section-nav aria-label="Tools">
           <h3 className="mb-3 text-2xl font-semibold tracking-tight text-[#203524]">Tools</h3>
+          <Link href="/resources/tools/feature-matrix-asset-catalog" className="mb-3 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#203524]/20 bg-[#EAF0D9] p-5 transition hover:border-[#203524] md:p-6" data-testid="link-resources-feature-catalog">
+            <span>
+              <span className="eyebrow text-[#203524]">Internal workbook · Presenter access</span>
+              <span className="mt-1 block text-2xl font-semibold tracking-tight text-[#11110D]">Feature Matrix &amp; Asset Catalog</span>
+              <span className="mt-1 block text-sm text-[#203524]">Search six workbook sections, review demo readiness, and check source sync and asset links. Credentials are excluded.</span>
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#203524] px-4 py-2 text-sm font-semibold text-[#D1F470]">Open the catalog<ArrowUpRight className="h-4 w-4" aria-hidden /></span>
+          </Link>
           <Link href="/resources/tools/amazon-connect-endpoint-test" className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#203524]/20 bg-[#EAF3F5] p-5 transition hover:border-[#203524] md:p-6" data-testid="link-resources-endpoint-test">
             <span>
               <span className="eyebrow text-[#203524]">AWS utility · Agent connectivity</span>

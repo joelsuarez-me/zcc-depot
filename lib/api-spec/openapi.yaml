@@ -17,6 +17,48 @@ tags:
   - name: Storage
     description: Object storage upload and serving endpoints.
 paths:
+  /feature-catalog:
+    parameters:
+      - $ref: "#/components/parameters/PresenterMode"
+    get:
+      operationId: getFeatureCatalog
+      summary: Get the credential-filtered internal workbook clone and sync status
+      responses:
+        "200":
+          description: Last good catalog, sync state and link-check results.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeatureCatalog" }
+        "401": { description: Sign-in required. }
+        "403": { description: Presenter mode required. }
+  /feature-catalog/sync:
+    parameters:
+      - $ref: "#/components/parameters/PresenterMode"
+    post:
+      operationId: syncFeatureCatalog
+      summary: Check Google Drive and atomically apply a valid changed workbook
+      responses:
+        "200":
+          description: Catalog and resulting sync status, including any source access failure.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeatureCatalog" }
+        "401": { description: Sign-in required. }
+        "403": { description: Presenter mode required. }
+  /feature-catalog/check-links:
+    parameters:
+      - $ref: "#/components/parameters/PresenterMode"
+    post:
+      operationId: checkFeatureCatalogLinks
+      summary: Start a bounded anonymous check of the catalog's safe external links
+      responses:
+        "200":
+          description: Current catalog; poll GET for link-check progress.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeatureCatalog" }
+        "401": { description: Sign-in required. }
+        "403": { description: Presenter mode required. }
   /voice-comparison:
     parameters:
       - $ref: "#/components/parameters/PresenterMode"
@@ -909,6 +951,74 @@ components:
       schema:
         type: string
   schemas:
+    CatalogLink:
+      type: object
+      required: [url, label]
+      properties:
+        url: { type: string }
+        label: { type: string }
+    CatalogCell:
+      type: object
+      required: [text, links]
+      properties:
+        text: { type: string }
+        links:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogLink" }
+    CatalogRow:
+      type: object
+      required: [id, sourceRow, kind, cells]
+      properties:
+        id: { type: string }
+        sourceRow: { type: integer }
+        kind: { type: string, enum: [header, group, data, note] }
+        cells:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogCell" }
+    CatalogSection:
+      type: object
+      required: [id, title, sourceTitle, description, columns, rows, notice, deprecated]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        sourceTitle: { type: string }
+        description: { type: string }
+        notice: { type: string }
+        deprecated: { type: boolean }
+        columns: { type: array, items: { type: string } }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogRow" }
+    CatalogLinkCheck:
+      type: object
+      required: [url, status, detail, checkedAt]
+      properties:
+        url: { type: string }
+        status: { type: string, enum: [reachable, sign-in-required, broken, blocked, unverified] }
+        detail: { type: string }
+        checkedAt: { type: string }
+    FeatureCatalog:
+      type: object
+      required: [sourceUrl, sourceName, importedAt, origin, contentHash, sections, syncStatus, syncMessage, lastCheckedAt, lastSyncedAt, sourceModifiedAt, autoSyncIntervalMinutes, linkCheckRunning, linkChecks]
+      properties:
+        sourceUrl: { type: string }
+        sourceName: { type: string }
+        importedAt: { type: string }
+        origin: { type: string, enum: [upload, google-drive] }
+        contentHash: { type: string }
+        sections:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogSection" }
+        syncStatus: { type: string, enum: [waiting, current, blocked, error] }
+        syncMessage: { type: string }
+        lastCheckedAt: { type: ["string", "null"] }
+        lastSyncedAt: { type: ["string", "null"] }
+        sourceModifiedAt: { type: ["string", "null"] }
+        autoSyncIntervalMinutes: { type: integer }
+        linkCheckRunning: { type: boolean }
+        linkChecks:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogLinkCheck" }
     SimulationSpeechInput:
       type: object
       required: [text, voiceId]

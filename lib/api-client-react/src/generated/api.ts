@@ -31,6 +31,7 @@ import type {
   DemoSpeechInput,
   DemoVoiceCatalog,
   ErrorEnvelope,
+  FeatureCatalog,
   HealthStatus,
   LogoutBrowserSessionParams,
   ObjectAuthorizationInput,
@@ -83,6 +84,231 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetFeatureCatalogUrl = () => {
+
+
+
+
+  return `/api/feature-catalog`
+}
+
+/**
+ * @summary Get the credential-filtered internal workbook clone and sync status
+ */
+export const getFeatureCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<FeatureCatalog> => {
+
+  return customFetch<FeatureCatalog>(getGetFeatureCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFeatureCatalogQueryKey = () => {
+    return [
+    `/api/feature-catalog`
+    ] as const;
+    }
+
+
+export const getGetFeatureCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getFeatureCatalog>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFeatureCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFeatureCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFeatureCatalog>>> = ({ signal }) => getFeatureCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFeatureCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getFeatureCatalog>>>
+export type GetFeatureCatalogQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get the credential-filtered internal workbook clone and sync status
+ */
+
+export function useGetFeatureCatalog<TData = Awaited<ReturnType<typeof getFeatureCatalog>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFeatureCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFeatureCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSyncFeatureCatalogUrl = () => {
+
+
+
+
+  return `/api/feature-catalog/sync`
+}
+
+/**
+ * @summary Check Google Drive and atomically apply a valid changed workbook
+ */
+export const syncFeatureCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<FeatureCatalog> => {
+
+  return customFetch<FeatureCatalog>(getSyncFeatureCatalogUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSyncFeatureCatalogMutationKey = () => ['syncFeatureCatalog'] as const;
+
+export const getSyncFeatureCatalogMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncFeatureCatalog>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncFeatureCatalog>>, TError,void, TContext> => {
+
+const mutationKey = getSyncFeatureCatalogMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncFeatureCatalog>>, void> = () => {
+
+
+          return  syncFeatureCatalog(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncFeatureCatalogMutationResult = NonNullable<Awaited<ReturnType<typeof syncFeatureCatalog>>>
+
+    export type SyncFeatureCatalogMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Check Google Drive and atomically apply a valid changed workbook
+ */
+export const useSyncFeatureCatalog = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncFeatureCatalog>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof syncFeatureCatalog>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getSyncFeatureCatalogMutationOptions(options));
+    }
+
+export const getCheckFeatureCatalogLinksUrl = () => {
+
+
+
+
+  return `/api/feature-catalog/check-links`
+}
+
+/**
+ * @summary Start a bounded anonymous check of the catalog's safe external links
+ */
+export const checkFeatureCatalogLinks = async ( options?: Parameters<typeof customFetch>[1]): Promise<FeatureCatalog> => {
+
+  return customFetch<FeatureCatalog>(getCheckFeatureCatalogLinksUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckFeatureCatalogLinksMutationKey = () => ['checkFeatureCatalogLinks'] as const;
+
+export const getCheckFeatureCatalogLinksMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkFeatureCatalogLinks>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkFeatureCatalogLinks>>, TError,void, TContext> => {
+
+const mutationKey = getCheckFeatureCatalogLinksMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkFeatureCatalogLinks>>, void> = () => {
+
+
+          return  checkFeatureCatalogLinks(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckFeatureCatalogLinksMutationResult = NonNullable<Awaited<ReturnType<typeof checkFeatureCatalogLinks>>>
+
+    export type CheckFeatureCatalogLinksMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Start a bounded anonymous check of the catalog's safe external links
+ */
+export const useCheckFeatureCatalogLinks = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkFeatureCatalogLinks>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkFeatureCatalogLinks>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCheckFeatureCatalogLinksMutationOptions(options));
+    }
 
 export const getGetVoiceComparisonUrl = () => {
 

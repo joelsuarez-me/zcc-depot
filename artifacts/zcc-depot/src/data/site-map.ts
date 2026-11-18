@@ -20,6 +20,7 @@ export const SITE_MAP_SECTIONS: Record<string, string[]> = {
   "/demos": ["agenda", "guided-demo"],
   "/resources/compete/five9": ["overview", "differentiators", "objections", "discovery", "sources"],
   "/resources/objection-handling": ["playbook", "library", "sources"],
+  "/resources/tools/feature-matrix-asset-catalog": ["catalog-status", "feature-availability", "asset-catalog", "external-logins", "storylane-library", "reprise-library", "maintenance-tracker", "link-results"],
   "/demos/nuggets": ["library", "voice-copilot", "voice-qa", "voice-ai-agents", "video-screen-sharing"],
   "/sales": ["use-cases", "outcomes", "guidance"],
   "/sales/use-cases-by-vertical": ["top-use-cases", "industries", "explore", "workspace", "legend"],

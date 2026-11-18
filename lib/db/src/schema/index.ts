@@ -22,3 +22,4 @@ export * from "./agendas";
 export * from "./research-reports";
 export * from "./narration-preferences";
 export * from "./use-case-shortlists";
+export * from "./feature-catalog";

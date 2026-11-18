@@ -61,6 +61,11 @@ export default defineConfig({
     allowedHosts: true,
     fs: {
       strict: true,
+      deny: [
+        "**/.env", "**/.env.*", "**/*.{crt,pem}", "**/.git/**",
+        "**/artifacts/api-server/**",
+        "**/*1794952907054.xlsx",
+      ],
     },
   },
   preview: {

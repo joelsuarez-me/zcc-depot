@@ -34,6 +34,7 @@ const ResourceStirShaken = lazy(() => import('@/pages/resource-stir-shaken'));
 const ResourceAIAgentVoices = lazy(() => import('@/pages/resource-ai-agent-voices'));
 const ResourceRealtimeDashboards = lazy(() => import('@/pages/resource-realtime-dashboards'));
 const ResourceEndpointTest = lazy(() => import('@/pages/resource-endpoint-test'));
+const ResourceFeatureCatalog = lazy(() => import('@/pages/resource-feature-catalog'));
 const Agenda = lazy(() => import('@/pages/agenda'));
 const DemoInstanceDetails = lazy(() => import('@/pages/demo-instance-details'));
 const Pricing = lazy(() => import('@/pages/pricing'));
@@ -67,6 +68,7 @@ const GatedCompeteFive9 = gated(CompeteFive9, 'Five9 battle card', 'Switch to Pr
 const GatedObjectionHandling = gated(ObjectionHandling, 'Objection Handling', 'Sign in and enter Presenter Mode to open internal customer-conversation guidance.');
 const GatedAgenda = gated(Agenda, 'Demo agendas', 'Agendas are shared team workspaces. Enter Presenter Mode to open them; they stay hidden in the customer-facing view.');
 const GatedBrief = gated(DemoBrief, 'Demo Researcher', 'Saved research is shared team data. Enter Presenter Mode to open it; it stays hidden in the customer-facing view.');
+const GatedFeatureCatalog = gated(ResourceFeatureCatalog, 'Feature Matrix & Asset Catalog', 'Sign in and enter Presenter Mode to browse internal demo environments and assets. Credentials are excluded.');
 
 function Router() {
   return (
@@ -108,6 +110,7 @@ function Router() {
             <Route path="/resources/ai-agent-voices" component={ResourceAIAgentVoices} />
             <Route path="/resources/real-time-dashboards" component={ResourceRealtimeDashboards} />
             <Route path="/resources/tools/amazon-connect-endpoint-test" component={ResourceEndpointTest} />
+            <Route path="/resources/tools/feature-matrix-asset-catalog" component={GatedFeatureCatalog} />
             <Route path="/resources" component={Resources} />
             <Route path="/agenda" component={GatedAgenda} />
             <Route component={NotFound} />

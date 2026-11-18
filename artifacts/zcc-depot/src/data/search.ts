@@ -30,6 +30,7 @@ const PAGES: SearchEntry[] = [
   page("sell-sheet", "Sell Sheet", "/sell-sheet", "Signed-in access to the internal Zendesk Contact Center sales guide.", "sales guide enablement internal"),
   page("pricing", "Pricing", "/pricing", "Signed-in pricing and packaging guidance for the three Contact Center buying paths.", "commercial contract Amazon AWS sign in"),
   page("resources", "Resources", "/resources", "Official documentation, agent knowledge, news, pitch deck, FAQ and the confidential roadmap.", "docs documentation help center"),
+  page("feature-matrix-asset-catalog", "Feature Matrix & Asset Catalog", "/resources/tools/feature-matrix-asset-catalog", "Internal workbook clone with six searchable sections, source synchronization and link-check status. Presenter Mode and sign-in required.", "resources tools feature matrix asset catalog demo society workbook sheets sync"),
   page("amazon-connect-endpoint-test", "Amazon Connect Endpoint Test Utility", "/resources/tools/amazon-connect-endpoint-test", "Run the official AWS endpoint utility and learn to check browser media access, regional latency and network connectivity from an agent workstation.", "resources tools WebRTC microphone speaker headset firewall proxy VPN latency connectivity test troubleshooting remote agent manager JSON"),
   page("ai-agent-voices", "AI Agent Voices", "/resources/ai-agent-voices", "Compare and preview AI voice catalogs from Amazon Nova Sonic, ElevenLabs, Deepgram, and OpenAI, including documented languages and accents.", "AI agent voices AI voice voice talent preview sample accent language Amazon Nova Sonic ElevenLabs Deepgram OpenAI"),
   page("real-time-dashboards", "Real-time Dashboards (Coming Soon)", "/resources/real-time-dashboards", "Explore every report in the real-time dashboard concept: call center overview, agent call activity, call monitoring and call queue performance. Sample data only; availability has not been announced.", "real time realtime dashboards agents AI agents live calls queues call journey service level SLA occupancy wrap-up missed calls waiting calls alerts status history scoreboard permissions operational monitoring coming soon concept preview"),
@@ -41,6 +42,13 @@ const PAGES: SearchEntry[] = [
 ];
 
 const SECTIONS: SearchEntry[] = [
+  sec("catalog-feature-availability", "Feature Availability", "/resources/tools/feature-matrix-asset-catalog#feature-availability", "Internal workbook section. Presenter Mode and sign-in required.", "feature matrix readiness"),
+  sec("catalog-asset-catalog", "Asset Catalog", "/resources/tools/feature-matrix-asset-catalog#asset-catalog", "Internal workbook section. Presenter Mode and sign-in required.", "assets library"),
+  sec("catalog-external-logins", "External Logins · credentials excluded", "/resources/tools/feature-matrix-asset-catalog#external-logins", "Internal system directory. Presenter Mode and sign-in required; no credentials are served.", "external systems access"),
+  sec("catalog-storylane-library", "Storylane Library", "/resources/tools/feature-matrix-asset-catalog#storylane-library", "Internal workbook section. Presenter Mode and sign-in required.", "storylane guided demos"),
+  sec("catalog-reprise-library", "Reprise Library · Deprecated", "/resources/tools/feature-matrix-asset-catalog#reprise-library", "Historical internal workbook section. Presenter Mode and sign-in required.", "reprise deprecated migration"),
+  sec("catalog-maintenance-tracker", "Maintenance & Upkeep Tracker", "/resources/tools/feature-matrix-asset-catalog#maintenance-tracker", "Internal workbook section. Presenter Mode and sign-in required.", "maintenance upkeep"),
+  sec("catalog-link-results", "Catalog Link Validation", "/resources/tools/feature-matrix-asset-catalog#link-results", "Protected link-check results for signed-in Presenters.", "links broken validation"),
   sec("pricing-bundle", "Contact Center bundle", "/pricing#bundle", "Protected pricing guidance. Presenter Mode and sign-in required.", "pricing bundle"),
   sec("pricing-byoa", "Bring your own Amazon", "/pricing#byoa", "Protected pricing guidance. Presenter Mode and sign-in required.", "pricing BYOA"),
   sec("pricing-team", "Contact Center Team", "/pricing#team", "Protected pricing guidance. Presenter Mode and sign-in required.", "pricing team"),
