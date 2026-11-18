@@ -47,6 +47,19 @@ try {
   assert.equal(contextualAgenda.problems, `Pain points to validate:\n${custom.painPoints}`);
   assert.equal(contextualAgenda.outcomes, custom.businessOutcomes);
   assert.equal(contextualAgenda.conversation, agenda.conversation);
+  custom.edits.forEach((edit, index) => { edit.presenterCue = `Custom speaker notes for stage ${index + 1}\nSecond line`; });
+  const withCues = lib.validateBlueprint(JSON.parse(JSON.stringify(custom)));
+  assert.deepEqual(withCues, custom, "All seven presenter cues survive saving and reloading");
+  assert.deepEqual(lib.buildBlueprintTimeline(45, withCues.edits).map(stage => stage.presenterCue),
+    custom.edits.map(edit => edit.presenterCue));
+  assert.deepEqual(lib.blueprintToAgenda(withCues), contextualAgenda, "Presenter cues stay out of the customer agenda");
+  const clearedCue = structuredClone(custom);
+  clearedCue.edits[0].presenterCue = "";
+  assert.equal(lib.buildBlueprintTimeline(45, lib.validateBlueprint(clearedCue).edits)[0].presenterCue, "");
+  for (const value of [42, null, {}, "a".repeat(10001)]) {
+    const bad = structuredClone(custom); bad.edits[0].presenterCue = value;
+    assert.throws(() => lib.validateBlueprint(bad), /presenter cue/);
+  }
   for (const key of ["painPoints", "businessOutcomes"]) {
     for (const value of [42, {}, "a".repeat(10001)]) {
       assert.throws(() => lib.validateBlueprint({ ...custom, [key]: value }));

@@ -16,7 +16,11 @@ export function validateBlueprint(value: unknown): BlueprintSettings {
       || !Number.isInteger(edit.minutes) || edit.minutes < 1 || edit.minutes > 180) {
       throw new Error("Each of the seven topics needs a name and a whole-number duration between 1 and 180 minutes.");
     }
-    return { id: stage.id, title: edit.title.trim(), minutes: edit.minutes };
+    if (edit.presenterCue !== undefined && (typeof edit.presenterCue !== "string" || edit.presenterCue.length > 10000)) {
+      throw new Error("Each presenter cue must be text of 10,000 characters or fewer.");
+    }
+    return { id: stage.id, title: edit.title.trim(), minutes: edit.minutes,
+      ...(edit.presenterCue !== undefined ? { presenterCue: edit.presenterCue } : {}) };
   });
   // Older browser-saved blueprints do not contain customer context.
   const context = (key: "painPoints" | "businessOutcomes") => {

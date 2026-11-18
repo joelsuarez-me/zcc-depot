@@ -140,7 +140,7 @@ export function formatBlueprintTime(seconds: number): string {
   return `${String(Math.floor(whole / 60)).padStart(2, "0")}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-export type BlueprintEdit = { id: string; title: string; minutes: number };
+export type BlueprintEdit = { id: string; title: string; minutes: number; presenterCue?: string };
 
 export function buildBlueprintTimeline(sessionLength: SessionLength, edits: readonly BlueprintEdit[] = []): readonly TimedStage[] {
   if (!SESSION_LENGTHS.includes(sessionLength)) throw new RangeError("Unsupported session length");
@@ -163,6 +163,6 @@ export function buildBlueprintTimeline(sessionLength: SessionLength, edits: read
       beatCursor = beatEnd;
       return { ...beat, startSeconds: beatStart, endSeconds: beatEnd, durationSeconds: beatEnd - beatStart };
     });
-    return { ...stage, title: edit?.title ?? stage.title, number: index + 1, startSeconds, endSeconds, durationSeconds, timedBeats };
+    return { ...stage, title: edit?.title ?? stage.title, presenterCue: edit?.presenterCue ?? stage.presenterCue, number: index + 1, startSeconds, endSeconds, durationSeconds, timedBeats };
   });
 }

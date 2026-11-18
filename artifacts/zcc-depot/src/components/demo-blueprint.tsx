@@ -47,7 +47,10 @@ export function DemoBlueprint() {
 
   function choosePreset(next: SessionLength) {
     if (dirty && !window.confirm("Replace your edited topics and durations with this preset?")) return;
-    setLength(next); setEdits(blueprintDefaults(next).edits); setMessage(""); setError("");
+    setLength(next); setEdits(blueprintDefaults(next).edits.map(edit => ({
+      ...edit,
+      presenterCue: edits.find(item => item.id === edit.id)?.presenterCue,
+    }))); setMessage(""); setError("");
   }
   function save() {
     try {
@@ -159,7 +162,16 @@ export function DemoBlueprint() {
 
             <dl className="mt-3 grid gap-3">
               <div><dt className="eyebrow text-[#11110D]/60">Customer or business value</dt><dd className="mt-1.5 text-lg leading-relaxed">{s.value}</dd></div>
-              {cues && <div data-brief-exclude className="rounded-2xl border-l-2 border-[#203524] bg-[#203524]/5 p-4"><dt className="eyebrow text-[#203524]">Presenter cue</dt><dd className="mt-1.5 leading-relaxed text-[#11110D]/80">{s.presenterCue}</dd></div>}
+              {cues && <div data-brief-exclude className="min-w-0 rounded-2xl border-l-2 border-[#203524] bg-[#203524]/5 p-4">
+                <dt><label htmlFor={`presenter-cue-${s.id}`} className="eyebrow text-[#203524]">Presenter cue</label></dt>
+                <dd className="mt-1.5">
+                  <textarea id={`presenter-cue-${s.id}`} value={s.presenterCue} maxLength={10000} rows={5}
+                    aria-describedby="blueprint-cue-help" data-testid="blueprint-presenter-cue"
+                    onChange={event => { setEdits(items => items.map(item => item.id === s.id ? { ...item, presenterCue: event.target.value } : item)); setMessage(""); }}
+                    className="w-full min-w-0 resize-y rounded-lg border border-[#203524]/25 bg-white px-3 py-2 text-base leading-relaxed text-[#11110D]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#203524]" />
+                  <p id="blueprint-cue-help" className="mt-1 text-xs text-[#11110D]/65">Edit this stage’s cue, then select Save Blueprint to keep it in this browser. Cues are not included in the converted customer agenda.</p>
+                </dd>
+              </div>}
               <div className="rounded-2xl bg-[#D1F470] p-4"><dt className="eyebrow text-[#203524]">Proof to show</dt><dd className="mt-1.5 font-medium">{s.proof}</dd></div>
             </dl>
 
