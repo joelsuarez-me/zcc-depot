@@ -17,6 +17,20 @@ tags:
   - name: Storage
     description: Object storage upload and serving endpoints.
 paths:
+  /community-monitor/status:
+    parameters:
+      - $ref: "#/components/parameters/PresenterMode"
+    get:
+      operationId: getCommunityMonitorStatus
+      summary: Read the disabled Community Monitor setup status (signed-in presenters only)
+      responses:
+        "200":
+          description: Setup status only. No mailbox reads, AI calls or email delivery.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommunityMonitorStatus" }
+        "401": { description: Sign-in required. }
+        "403": { description: Presenter mode required; cross-site requests denied. }
   /feature-catalog/history:
     parameters:
       - $ref: "#/components/parameters/PresenterMode"
@@ -970,6 +984,47 @@ components:
       schema:
         type: string
   schemas:
+    CommunityMonitorPost:
+      type: object
+      required: [id, author, excerpt, url, receivedAt, summary, status]
+      properties:
+        id: { type: string }
+        author: { type: string }
+        excerpt: { type: string }
+        url: { type: [string, "null"] }
+        receivedAt: { type: string }
+        summary: { type: [string, "null"] }
+        status: { type: string }
+    CommunityMonitorAlert:
+      type: object
+      required: [id, status, at, postId]
+      properties:
+        id: { type: string }
+        status: { type: string }
+        at: { type: string }
+        postId: { type: string }
+    CommunityMonitorStatus:
+      type: object
+      required: [connected, configured, source, groupId, recipient, frequency, gmailEnabled, aiSummaries, outboundEmailEnabled, directLinks, posts, alerts, lastCheck, warning]
+      properties:
+        connected: { type: boolean }
+        configured: { type: boolean }
+        source: { type: string }
+        groupId: { type: string }
+        recipient: { type: [string, "null"] }
+        frequency: { type: string }
+        gmailEnabled: { type: boolean }
+        aiSummaries: { type: boolean }
+        outboundEmailEnabled: { type: boolean }
+        directLinks: { type: boolean }
+        posts:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityMonitorPost" }
+        alerts:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityMonitorAlert" }
+        lastCheck: { type: [string, "null"] }
+        warning: { type: string }
     CatalogImportLinkChange:
       type: object
       required: [column, link, action]

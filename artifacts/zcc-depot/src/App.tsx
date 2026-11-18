@@ -25,6 +25,7 @@ const Compete = lazy(() => import('@/pages/compete'));
 const CompeteFive9 = lazy(() => import('@/pages/compete-five9'));
 const ObjectionHandling = lazy(() => import('@/pages/objection-handling'));
 const ResourceHowItWorks = lazy(() => import('@/pages/resource-how-it-works'));
+const CommunityMonitor = lazy(() => import('@/pages/community-monitor'));
 const ResourceRouting = lazy(() => import('@/pages/resource-routing'));
 const ResourceCallback = lazy(() => import('@/pages/resource-callback'));
 const ResourceOutboundDialers = lazy(() => import('@/pages/resource-outbound-dialers'));
@@ -63,6 +64,7 @@ function gated(C: ComponentType, title: string, detail?: string) {
   };
 }
 const GatedPricing = gated(Pricing, 'Pricing and packaging');
+const GatedCommunityMonitor = gated(CommunityMonitor, 'Community Monitor', 'Sign in and switch to Presenter Mode to access community monitoring setup. Monitoring and notifications are disabled until configured.');
 const GatedSellSheet = gated(SellSheet, 'Internal sell sheet');
 const GatedCompete = gated(Compete, 'Compete', 'Internal competitive enablement is available to signed-in presenters.');
 const GatedCompeteFive9 = gated(CompeteFive9, 'Five9 battle card', 'Switch to Presenter Mode and sign in to open internal competitive guidance.');
@@ -99,6 +101,7 @@ function Router() {
             <Route path="/pricing" component={GatedPricing} />
             <Route path="/sell-sheet" component={GatedSellSheet} />
             <Route path="/resources/how-it-works" component={ResourceHowItWorks} />
+            <Route path="/resources/community-monitor" component={GatedCommunityMonitor} />
             <Route path="/resources/compete" component={GatedCompete} />
             <Route path="/resources/compete/five9" component={GatedCompeteFive9} />
             <Route path="/resources/objection-handling" component={GatedObjectionHandling} />

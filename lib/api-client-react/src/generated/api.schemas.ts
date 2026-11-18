@@ -5,6 +5,44 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface CommunityMonitorPost {
+  id: string;
+  author: string;
+  excerpt: string;
+  /** @nullable */
+  url: string | null;
+  receivedAt: string;
+  /** @nullable */
+  summary: string | null;
+  status: string;
+}
+
+export interface CommunityMonitorAlert {
+  id: string;
+  status: string;
+  at: string;
+  postId: string;
+}
+
+export interface CommunityMonitorStatus {
+  connected: boolean;
+  configured: boolean;
+  source: string;
+  groupId: string;
+  /** @nullable */
+  recipient: string | null;
+  frequency: string;
+  gmailEnabled: boolean;
+  aiSummaries: boolean;
+  outboundEmailEnabled: boolean;
+  directLinks: boolean;
+  posts: CommunityMonitorPost[];
+  alerts: CommunityMonitorAlert[];
+  /** @nullable */
+  lastCheck: string | null;
+  warning: string;
+}
+
 export type CatalogImportLinkChangeAction = typeof CatalogImportLinkChangeAction[keyof typeof CatalogImportLinkChangeAction];
 
 

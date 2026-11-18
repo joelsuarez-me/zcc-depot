@@ -70,6 +70,7 @@ export const NAV: NavItem[] = [
   },
   {
     href: "/resources", label: "Guides & Resources", children: [
+      { label: "Community Monitor", href: "/resources/community-monitor" },
       { label: "Reference Library", href: "/resources#library" },
       { label: "Operational Guides", href: "/resources#library" },
       { label: "Tools", href: "/resources#tools", children: [

@@ -27,6 +27,7 @@ import type {
   AuthUserEnvelope,
   BeginBrowserLoginParams,
   CatalogImportHistory,
+  CommunityMonitorStatus,
   CompeteBattlecard,
   DemoNarrationPreferences,
   DemoSpeechInput,
@@ -86,6 +87,83 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetCommunityMonitorStatusUrl = () => {
+
+
+
+
+  return `/api/community-monitor/status`
+}
+
+/**
+ * @summary Read the disabled Community Monitor setup status (signed-in presenters only)
+ */
+export const getCommunityMonitorStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<CommunityMonitorStatus> => {
+
+  return customFetch<CommunityMonitorStatus>(getGetCommunityMonitorStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommunityMonitorStatusQueryKey = () => {
+    return [
+    `/api/community-monitor/status`
+    ] as const;
+    }
+
+
+export const getGetCommunityMonitorStatusQueryOptions = <TData = Awaited<ReturnType<typeof getCommunityMonitorStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCommunityMonitorStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommunityMonitorStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommunityMonitorStatus>>> = ({ signal }) => getCommunityMonitorStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommunityMonitorStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCommunityMonitorStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getCommunityMonitorStatus>>>
+export type GetCommunityMonitorStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the disabled Community Monitor setup status (signed-in presenters only)
+ */
+
+export function useGetCommunityMonitorStatus<TData = Awaited<ReturnType<typeof getCommunityMonitorStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCommunityMonitorStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCommunityMonitorStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetFeatureCatalogHistoryUrl = (params?: GetFeatureCatalogHistoryParams,) => {
   const normalizedParams = new URLSearchParams();

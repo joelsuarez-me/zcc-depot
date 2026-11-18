@@ -9,6 +9,44 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read the disabled Community Monitor setup status (signed-in presenters only)
+ */
+export const GetCommunityMonitorStatusHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const GetCommunityMonitorStatusResponse = zod.object({
+  "connected": zod.boolean(),
+  "configured": zod.boolean(),
+  "source": zod.string(),
+  "groupId": zod.string(),
+  "recipient": zod.string().nullable(),
+  "frequency": zod.string(),
+  "gmailEnabled": zod.boolean(),
+  "aiSummaries": zod.boolean(),
+  "outboundEmailEnabled": zod.boolean(),
+  "directLinks": zod.boolean(),
+  "posts": zod.array(zod.object({
+  "id": zod.string(),
+  "author": zod.string(),
+  "excerpt": zod.string(),
+  "url": zod.string().nullable(),
+  "receivedAt": zod.string(),
+  "summary": zod.string().nullable(),
+  "status": zod.string()
+})),
+  "alerts": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "at": zod.string(),
+  "postId": zod.string()
+})),
+  "lastCheck": zod.string().nullable(),
+  "warning": zod.string()
+})
+
+
+/**
  * @summary Successful imports with value-free tab, row and link change locations
  */
 export const getFeatureCatalogHistoryQueryBeforeMax = 2147483647;
