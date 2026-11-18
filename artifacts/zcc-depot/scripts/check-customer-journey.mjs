@@ -17,7 +17,7 @@ try {
       b.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({
         contents: `import React from "react";
 const component = tag => React.forwardRef(({initial,animate,transition,...props},ref)=>React.createElement(tag,{...props,ref}));
-export const motion={div:component("div"),span:component("span")};
+export const motion={div:component("div"),span:component("span"),section:component("section"),header:component("header")};
 export const useReducedMotion=()=>true;
 export const animate=(from,to,options)=>{options.onUpdate(to);return{stop(){}}};`, loader: "js",
       }));

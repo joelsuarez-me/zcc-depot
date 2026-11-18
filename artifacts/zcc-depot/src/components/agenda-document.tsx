@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import "./agenda-rail.css";
 import type { AgendaFields } from "@/data/agenda-template";
 import { SectionLink } from "@/components/section-link";
 import { AgendaConversation } from "@/components/agenda-conversation";
@@ -59,6 +61,46 @@ function Empty() {
 
 export function AgendaDocument({ fields, logoUrl, journey = false }: { fields: AgendaFields; logoUrl: string; journey?: boolean }) {
   const reduced = useReducedMotion();
+  const railRef = useRef<HTMLDivElement | null>(null);
+
+  // Rail state: scrolling picks the section nearest the upper third; click/focus inside a section pins it.
+  useEffect(() => {
+    const root = railRef.current;
+    if (!root) return;
+    const sections = () => Array.from(root.querySelectorAll<HTMLElement>(":scope > [data-section-nav]"));
+    const mark = (activeIndex: number) => sections().forEach((el, i) => {
+      el.dataset.rail = i === activeIndex ? "active" : i < activeIndex ? "complete" : "upcoming";
+    });
+    let frame = 0;
+    const fromScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const line = window.innerHeight * 0.35;
+        let idx = 0;
+        sections().forEach((el, i) => { if (el.getBoundingClientRect().top <= line) idx = i; });
+        mark(idx);
+      });
+    };
+    const fromTarget = (event: Event) => {
+      const list = sections();
+      const hit = list.findIndex(el => el.contains(event.target as Node));
+      if (hit >= 0) mark(hit);
+    };
+    fromScroll();
+    window.addEventListener("scroll", fromScroll, { passive: true, capture: true });
+    window.addEventListener("resize", fromScroll, { passive: true });
+    window.addEventListener("hashchange", fromScroll);
+    root.addEventListener("click", fromTarget);
+    root.addEventListener("focusin", fromTarget);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", fromScroll, true);
+      window.removeEventListener("resize", fromScroll);
+      window.removeEventListener("hashchange", fromScroll);
+      root.removeEventListener("click", fromTarget);
+      root.removeEventListener("focusin", fromTarget);
+    };
+  }, [journey]);
   const company = fields.company.trim();
   const steps = parseAgendaLines(fields.conversation);
   const questions = parseAgendaLines(fields.problems);
@@ -100,7 +142,7 @@ export function AgendaDocument({ fields, logoUrl, journey = false }: { fields: A
         </div>
       </motion.header>
 
-      <div className="px-6 pb-4 md:px-12">
+      <div ref={railRef} className="agenda-rail px-6 pb-4 md:px-12" data-testid="agenda-section-rail">
         <Section index={1} title="Objective" delay={0.08}>
           {fields.description.trim() ? <Paragraphs text={fields.description} testId="text-document-objective" /> : <Empty />}
         </Section>

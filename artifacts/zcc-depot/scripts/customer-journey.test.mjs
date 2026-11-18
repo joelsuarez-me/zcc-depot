@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import React, { act } from "react";
 import { create } from "react-test-renderer";
 import { AgendaConversation } from "../src/components/agenda-conversation";
+import { AgendaDocument } from "../src/components/agenda-document";
 import { parseConversation, journeyGeometry, totalMinutes, clampStage } from "../src/lib/conversation-journey";
 import { blueprintDefaults, blueprintToAgenda } from "../src/lib/blueprint-editor";
 
@@ -44,11 +45,20 @@ test("agenda and map share selection; controls, pause, reset and scoped keyboard
   const active = id => assert.equal(byId(id).props["aria-current"], "step");
   try {
     await act(async () => { root = create(React.createElement(AgendaConversation, { text: agenda().conversation })); });
-    assert.equal(root.root.findAllByProps({ className: "cjm-marker" }).length, 7);
+    const markers = () => root.root.findAllByProps({ className: "cjm-marker" }).length;
+    const absent = id => assert.equal(root.root.findAllByProps({ "data-testid": id }).length, 0);
+    assert.equal(markers(), 1, "Only the first selected moment is initially revealed");
     active("button-agenda-stage-1");
     await act(async () => byId("button-agenda-stage-4").props.onClick());
     active("button-journey-stage-4");
-    await act(async () => byId("button-journey-stage-6").props.onClick());
+    assert.equal(markers(), 4);
+    absent("button-journey-stage-5");
+    await act(async () => byId("button-journey-stage-3").props.onClick());
+    active("button-agenda-stage-3");
+    assert.equal(markers(), 3, "Backward selection removes later moments");
+    for (let i = 4; i <= 7; i++) absent(`button-journey-stage-${i}`);
+    assert.equal(root.root.findAll(node => /^button-agenda-stage-/.test(node.props["data-testid"] ?? "") && node.type === "button").length, 7);
+    await act(async () => byId("button-agenda-stage-6").props.onClick());
     active("button-agenda-stage-6");
     assert.match(byId("journey-detail").findAllByType("p").flatMap(p => p.children.filter(c => typeof c === "string")).join(" "), /Architecture/);
     await act(async () => byId("button-journey-next").props.onClick());
@@ -62,6 +72,7 @@ test("agenda and map share selection; controls, pause, reset and scoped keyboard
     assert.equal(byId("button-journey-pause").props["aria-label"], "Pause animation");
     await act(async () => byId("button-journey-reset").props.onClick());
     active("button-agenda-stage-1");
+    assert.equal(markers(), 1, "Reset hides all later moments");
     const event = key => ({ key, target: { closest: () => null }, preventDefault() { this.prevented = true; }, stopPropagation() {} });
     const section = root.root.findByType("section");
     await act(async () => section.props.onKeyDown(event("ArrowRight")));
@@ -77,4 +88,57 @@ test("agenda and map share selection; controls, pause, reset and scoped keyboard
     active("button-agenda-stage-2");
     assert.match(JSON.stringify(root.toJSON()), /Use cases to demonstrate/);
   } finally { await act(async () => root?.unmount()); }
+});
+
+test("section rail follows all five headers, nested scrolling, click and focus without changing agenda data", async () => {
+  const original = { window: globalThis.window, raf: globalThis.requestAnimationFrame, cancel: globalThis.cancelAnimationFrame };
+  const listeners = new Map();
+  const rootListeners = new Map();
+  const tops = [0, 500, 1000, 1500, 2000];
+  const sections = tops.map((_, i) => ({
+    dataset: {}, getBoundingClientRect: () => ({ top: tops[i] }),
+    contains: target => target?.section === i,
+  }));
+  const rail = {
+    querySelectorAll: () => sections,
+    addEventListener: (name, handler) => rootListeners.set(name, handler),
+    removeEventListener: name => rootListeners.delete(name),
+  };
+  globalThis.window = {
+    innerHeight: 1000,
+    addEventListener: (name, handler, options) => listeners.set(name, { handler, options }),
+    removeEventListener: name => listeners.delete(name),
+  };
+  globalThis.requestAnimationFrame = callback => { callback(); return 1; };
+  globalThis.cancelAnimationFrame = () => {};
+  let root;
+  const fields = agenda();
+  const before = JSON.stringify(fields);
+  try {
+    await act(async () => {
+      root = create(React.createElement(AgendaDocument, { fields, logoUrl: "", journey: true }), {
+        createNodeMock: element => element.props["data-testid"] === "agenda-section-rail" ? rail : null,
+      });
+    });
+    assert.equal(sections[0].dataset.rail, "active");
+    assert.equal(listeners.get("scroll").options.capture, true, "Nested presentation scrollers are observed");
+    for (let index = 0; index < 5; index++) {
+      rootListeners.get("click")({ target: { section: index } });
+      assert.deepEqual(sections.map(s => s.dataset.rail),
+        sections.map((_, i) => i < index ? "complete" : i === index ? "active" : "upcoming"));
+    }
+    rootListeners.get("focusin")({ target: { section: 2 } });
+    assert.equal(sections[2].dataset.rail, "active");
+    tops.forEach((_, i) => { tops[i] -= 1500; });
+    listeners.get("scroll").handler();
+    assert.equal(sections[3].dataset.rail, "active");
+    assert.equal(JSON.stringify(fields), before);
+    assert.equal(root.root.findAll(node => node.type === "section" && node.props["data-section-nav"] === true).length, 5);
+  } finally {
+    await act(async () => root?.unmount());
+    assert.equal(listeners.size, 0);
+    globalThis.window = original.window;
+    globalThis.requestAnimationFrame = original.raf;
+    globalThis.cancelAnimationFrame = original.cancel;
+  }
 });

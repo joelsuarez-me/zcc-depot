@@ -65,7 +65,8 @@ export function CustomerJourneyMap({ stages, active, onSelect, onPrev, onNext, o
       } else setDot(geo.points[active] ?? { x: 0, y: 0 });
     };
     if (still) { place(target); return; }
-    const controls = animate(travelRef.current, target, { duration: 0.9, ease: [0.45, 0, 0.2, 1], onUpdate: place });
+    // Hide later route segments immediately when stepping back; animate only newly revealed progress.
+    const controls = animate(Math.min(travelRef.current, target), target, { duration: 0.9, ease: [0.45, 0, 0.2, 1], onUpdate: place });
     return () => controls.stop();
   }, [target, still, geo, active]);
 
@@ -96,16 +97,23 @@ export function CustomerJourneyMap({ stages, active, onSelect, onPrev, onNext, o
           <defs>
             <linearGradient id={`${id}-done`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D1F470" /><stop offset="1" stopColor="#9fcf3a" /></linearGradient>
             <radialGradient id={`${id}-dot`}><stop offset="0" stopColor="#f4ffd6" /><stop offset=".45" stopColor="#D1F470" /><stop offset="1" stopColor="#D1F470" stopOpacity="0" /></radialGradient>
+            <mask id={`${id}-reveal`} maskUnits="userSpaceOnUse" x={-60} y={-60} width={geo.width + 120} height={geo.height + 120}>
+              <path d={geo.full} fill="none" stroke="#fff" strokeWidth="26" strokeLinecap="round" strokeDasharray={`${travel} ${total + 10}`} />
+            </mask>
           </defs>
           {geo.segments.map((d, i) => <path key={i} ref={el => { segRefs.current[i] = el; }} d={d} fill="none" stroke="none" />)}
-          <path d={geo.full} className="cjm-route-base" />
-          <path ref={fullRef} d={geo.full} pathLength={1} className="cjm-route" />
-          <path d={geo.full} className="cjm-flow" />
+          <path ref={fullRef} d={geo.full} fill="none" stroke="none" />
+          <g mask={`url(#${id}-reveal)`} data-testid="path-journey-revealed">
+            <path d={geo.full} className="cjm-route-base" />
+            <path d={geo.full} pathLength={1} className="cjm-route" />
+            <path d={geo.full} className="cjm-flow" />
+          </g>
           <path d={geo.full} className="cjm-done" stroke={`url(#${id}-done)`} strokeDasharray={`${travel} ${total + 10}`} data-testid="path-journey-complete" />
           <circle cx={dot.x} cy={dot.y} r="22" fill={`url(#${id}-dot)`} className="cjm-halo" />
           <circle cx={dot.x} cy={dot.y} r="6" className="cjm-traveler" data-testid="journey-traveler" />
         </svg>
         {stages.map((stage, i) => {
+          if (i > active) return null;
           const p = geo.points[i];
           const StageIcon = stageIcon(stage);
           const state = i === active ? "is-active" : i < active ? "is-done" : "is-future";

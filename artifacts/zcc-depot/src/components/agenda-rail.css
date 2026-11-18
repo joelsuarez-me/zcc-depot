@@ -1,0 +1,14 @@
+/* Scoped connecting rail between the five agenda section headers. */
+.agenda-rail{position:relative;--rail-x:10px;--rail-inset:24px;--rail-dot:2.35rem}
+.agenda-rail>[data-section-nav]{position:relative}
+.agenda-rail>[data-section-nav]::before{content:"";position:absolute;left:calc(var(--rail-x) - var(--rail-inset) - 5px);top:var(--rail-dot);width:10px;height:10px;border-radius:50%;background:#fbfbf6;border:2px solid #c9d1bf;z-index:1;transition:background .35s,border-color .35s,transform .35s}
+.agenda-rail>[data-section-nav]::after{content:"";position:absolute;left:calc(var(--rail-x) - var(--rail-inset) - 1.5px);top:calc(var(--rail-dot) + 10px);bottom:calc(-1 * var(--rail-dot));width:3px;border-radius:3px;background:linear-gradient(#244b39,#4b732f);transform:scaleY(0);transform-origin:top;transition:transform .6s cubic-bezier(.45,0,.2,1)}
+.agenda-rail>[data-section-nav]:last-child::after{display:none}
+.agenda-rail::before{content:"";position:absolute;left:calc(var(--rail-x) - 1.5px);top:calc(var(--rail-dot) + 5px);bottom:3.5rem;width:3px;border-radius:3px;background:#e2e6da}
+.agenda-rail>[data-rail="complete"]::before{background:#244b39;border-color:#244b39}
+.agenda-rail>[data-rail="complete"]::after{transform:scaleY(1)}
+.agenda-rail>[data-rail="active"]::before{background:#D1F470;border-color:#244b39;transform:scale(1.35);box-shadow:0 0 0 4px #d1f47055}
+.agenda-rail>[data-rail="active"]::after{background:linear-gradient(#D1F470,#e2e6da);transform:scaleY(.45)}
+@media(min-width:768px){.agenda-rail{--rail-x:24px;--rail-inset:48px;--rail-dot:2.85rem}}
+@media(prefers-reduced-motion:reduce){.agenda-rail>[data-section-nav]::before,.agenda-rail>[data-section-nav]::after{transition:none}}
+@media print{.agenda-rail::before,.agenda-rail>[data-section-nav]::before,.agenda-rail>[data-section-nav]::after{display:none}}
