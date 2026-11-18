@@ -9,6 +9,7 @@ import {
 import "./demo-blueprint.css";
 import { BLUEPRINT_STORAGE_KEY, blueprintDefaults, storeBlueprintDraft, validateBlueprint } from "@/lib/blueprint-editor";
 import { useUnsavedShortlist } from "@/lib/unsaved-shortlist";
+import { NAVIGATE_BLUEPRINT_NOTICE } from "@/data/navigate-blueprint-content";
 
 const range = (a: number, b: number) => `${formatBlueprintTime(a)}–${formatBlueprintTime(b)}`;
 const mins = (s: number) => { const m = s / 60; return `${Number.isInteger(m) ? m : m.toFixed(1)} min`; };
@@ -60,6 +61,13 @@ export function DemoBlueprint() {
       setEdits(valid.edits); setSaved(JSON.stringify(valid)); setMessage("Blueprint saved in this browser."); setError("");
     } catch (error) { setError(error instanceof Error ? error.message : "Could not save this blueprint."); }
   }
+  function loadNavigateBlueprint() {
+    if (!window.confirm("Replace the current Blueprint fields, topics, durations, and presenter cues with the supplied Navigate 2.0 agenda? Your browser-saved Blueprint stays unchanged until you select Save Blueprint.")) return;
+    const defaults = blueprintDefaults(DEFAULT_SESSION_LENGTH);
+    setLength(defaults.length); setEdits(defaults.edits); setPainPoints(defaults.painPoints);
+    setBusinessOutcomes(defaults.businessOutcomes); setUseCases(defaults.useCases); setIndex(0);
+    setError(""); setMessage("Navigate 2.0 agenda loaded. Select Save Blueprint to keep it in this browser.");
+  }
   function convert() {
     try {
       validateBlueprint(settings);
@@ -93,10 +101,12 @@ export function DemoBlueprint() {
         <button type="button" onClick={() => setEditing(value => !value)} aria-expanded={editing} aria-controls="blueprint-topic-editor" className="min-h-11 rounded-full border border-[#203524]/25 px-4 py-2 text-sm font-semibold" data-testid="blueprint-edit">{editing ? "Close editor" : "Edit topics & durations"}</button>
         <button type="button" onClick={save} className="min-h-11 rounded-full bg-[#203524] px-4 py-2 text-sm font-semibold text-[#D1F470]" data-testid="blueprint-save">Save Blueprint</button>
         <button type="button" onClick={convert} className="min-h-11 rounded-full bg-[#D1F470] px-4 py-2 text-sm font-semibold text-[#203524]" data-testid="blueprint-convert">Convert to Agenda</button>
+        <button type="button" onClick={loadNavigateBlueprint} className="min-h-11 rounded-full border border-[#203524]/25 px-4 py-2 text-sm font-semibold" data-testid="blueprint-load-navigate">Load Navigate 2.0 blueprint</button>
         <span className="text-xs text-[#11110D]/65">{dirty ? "Unsaved changes · " : ""}{total / 60} min total · Blueprint saves in this browser only</span>
       </div>
       {error && <p role="alert" className="mb-3 text-sm text-red-800">{error}</p>}
       {message && <p role="status" className="mb-3 text-sm text-[#203524]">{message}</p>}
+      <p className="mb-3 rounded-xl border border-[#203524]/15 bg-[#203524]/5 px-3 py-2 text-xs leading-relaxed text-[#203524]">{NAVIGATE_BLUEPRINT_NOTICE}</p>
       <fieldset className="mb-4 min-w-0 rounded-2xl border border-[#203524]/20 bg-[#FBFBF8] p-4">
         <legend className="px-2 text-sm font-semibold">Customer priorities · optional</legend>
         <p id="blueprint-context-help" className="mb-3 text-xs text-[#11110D]/65">Enter one item per line. These details save with your Blueprint and carry into the editable agenda when you select Convert to Agenda.</p>

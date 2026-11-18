@@ -1,5 +1,6 @@
 import { BLUEPRINT_STAGES, SESSION_LENGTHS, buildBlueprintTimeline, type BlueprintEdit, type SessionLength } from "@/data/demo-blueprint";
 import { EMPTY_AGENDA, type AgendaFields } from "@/data/agenda-template";
+import { NAVIGATE_PRIORITIES } from "@/data/navigate-blueprint-content";
 
 export const BLUEPRINT_STORAGE_KEY = "zcc-depot:blueprint:v1";
 const DRAFT_PREFIX = "zcc-depot:blueprint-agenda:";
@@ -34,7 +35,7 @@ export function validateBlueprint(value: unknown): BlueprintSettings {
 }
 
 export function blueprintDefaults(length: SessionLength): BlueprintSettings {
-  return { length, edits: BLUEPRINT_STAGES.map(stage => ({ id: stage.id, title: stage.title, minutes: stage.minutes[length] })), painPoints: "", businessOutcomes: "", useCases: "" };
+  return { length, edits: BLUEPRINT_STAGES.map(stage => ({ id: stage.id, title: stage.title, minutes: stage.minutes[length] })), ...NAVIGATE_PRIORITIES };
 }
 
 export function blueprintToAgenda(settings: BlueprintSettings): AgendaFields {

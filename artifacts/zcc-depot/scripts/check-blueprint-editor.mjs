@@ -17,11 +17,25 @@ try {
   for (const length of [30, 45, 60]) {
     const settings = lib.blueprintDefaults(length);
     assert.equal(settings.edits.length, 7);
+    assert.match(settings.painPoints, /Inconsistent speed-to-lead/);
+    assert.match(settings.businessOutcomes, /qualified showing appointments/);
+    assert.match(settings.useCases, /Spanish-language/);
     assert.deepEqual(lib.validateBlueprint(JSON.parse(JSON.stringify(settings))), settings);
     const stages = lib.buildBlueprintTimeline(length, settings.edits);
     assert.equal(stages.at(-1).endSeconds, length * 60);
   }
   const custom = lib.blueprintDefaults(45);
+  assert.deepEqual(custom.edits.map(edit => edit.minutes), [4, 6, 10, 7, 6, 4, 8]);
+  assert.deepEqual(custom.edits.map(edit => edit.title), [
+    "Align on outcomes", "Customer entry & AI handoff", "Intelligent lead routing & agent context",
+    "Voice Copilot & lead follow-up", "Supervisor analytics & operational control",
+    "Architecture & technical confidence", "Business value & next steps",
+  ]);
+  for (const stage of lib.buildBlueprintTimeline(45)) {
+    assert.ok(stage.value && stage.presenterCue && stage.proof && stage.transition && stage.links.length);
+    assert.ok(stage.links.every(link => !link.href.includes("utm_source")));
+  }
+  custom.useCases = "";
   custom.edits[0] = { ...custom.edits[0], title: "Customer priorities", minutes: 9 };
   const timeline = lib.buildBlueprintTimeline(45, custom.edits);
   assert.equal(timeline[0].title, "Customer priorities");

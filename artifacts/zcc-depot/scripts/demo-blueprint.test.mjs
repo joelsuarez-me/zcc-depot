@@ -14,9 +14,9 @@ test("seven stages follow the requested journey, defaulting to 45 minutes", () =
   assert.equal(DEFAULT_SESSION_LENGTH, 45);
   assert.deepEqual(SESSION_LENGTHS, [30, 45, 60]);
   assert.deepEqual(BLUEPRINT_STAGES.map(stage => stage.title), [
-    "Align on outcomes", "Customer entry & handoff", "Agent workspace & context",
-    "Voice Copilot & wrap-up", "Voice QA & operational control",
-    "Architecture & confidence", "Business value & next step",
+    "Align on outcomes", "Customer entry & AI handoff", "Intelligent lead routing & agent context",
+    "Voice Copilot & lead follow-up", "Supervisor analytics & operational control",
+    "Architecture & technical confidence", "Business value & next steps",
   ]);
   assert.equal(new Set(BLUEPRINT_STAGES.map(stage => stage.id)).size, 7);
 });
@@ -87,19 +87,25 @@ test("switching presets keeps stable stage identities and does not mutate the co
 });
 
 test("supporting links reuse only existing public routes and resources", () => {
-  const routes = new Set(["/#platform", "/#how-it-works", "/resources#ai-suggestions", "/architecture#data-flow", "/sales#use-cases"]);
+  const routes = new Set([
+    "/navigate-2#overview", "/navigate-2#zip-routing", "/navigate-2#allocation",
+    "/navigate-2#broadcast", "/navigate-2#workspace", "/navigate-2#follow-up",
+    "/navigate-2#analytics", "/navigate-2#architecture", "/navigate-2#deal-closer",
+    "/navigate-2#modernize", "/resources/real-time-dashboards#preview", "/demos/nuggets#voice-copilot",
+  ]);
   const external = new Set([DEMO_URL, LINKS.aiSuggestions, LINKS.awsServices, LINKS.dashboardsGuide,
-    RESOURCES.find(resource => resource.id === "qa-transcriptions").url]);
+    RESOURCES.find(resource => resource.id === "qa-transcriptions").url,
+    "https://docs.aws.amazon.com/connect/latest/adminguide/what-is-amazon-connect.html"]);
   for (const stage of BLUEPRINT_STAGES) {
     assert.ok(stage.value && stage.presenterCue && stage.proof && stage.transition && stage.links.length);
     for (const link of stage.links) assert.ok(routes.has(link.href) || external.has(link.href), link.href);
   }
-  assert.ok(BLUEPRINT_STAGES.at(-1).links.some(link => link.href === DEMO_URL));
+  assert.ok(BLUEPRINT_STAGES.at(-1).links.some(link => link.href === "/navigate-2#deal-closer"));
 });
 
 test("QA product boundaries and conditional demonstration scope remain explicit", () => {
   const quality = BLUEPRINT_STAGES.find(stage => stage.id === "quality");
-  assert.equal(quality.title, "Voice QA & operational control");
+  assert.equal(quality.title, "Supervisor analytics & operational control");
   assert.deepEqual(quality.productNotes.map(note => note.label), [
     "Voice QA & conversation analytics — powered by Contact Lens",
     "Zendesk QA — optional, separately configured",
@@ -109,18 +115,17 @@ test("QA product boundaries and conditional demonstration scope remain explicit"
   assert.match(quality.presenterCue, /Do not depend on the current demo call/);
   assert.match(BLUEPRINT_STAGES[1].presenterCue, /Caller recognition is not authentication/);
   assert.doesNotMatch(JSON.stringify(BLUEPRINT_STAGES), /Auto Assist|docs\.google|roadmap/i);
-  assert.equal(BLUEPRINT_DESCRIPTION, "One customer journey. From first contact to AI-assisted resolution, quality insights, and measurable business value.");
+  assert.match(BLUEPRINT_DESCRIPTION, /Navigate 2.0: a real estate lead journey/);
   assert.equal(BLUEPRINT_DISCLAIMER, "Demonstrate capabilities enabled in your environment. Availability, licensing, and configuration vary; confirm current scope with Zendesk.");
 });
 
-test("Demos keeps its supporting sections and original navigation anchor", () => {
+test("Demos keeps the Blueprint anchor and existing guided walkthrough", () => {
   const demos = readFileSync(new URL("../src/pages/demos.tsx", import.meta.url), "utf8");
   assert.match(demos, /<DemoBlueprint\s*\/>/);
   assert.match(demos, /href="#agenda"/);
   assert.match(demos, /id="guided-demo"/);
-  assert.match(demos, /<VideoHighlights\s*\/>/);
-  assert.match(demos, /id="spotlight"/);
-  assert.match(demos, /id="video"/);
+  assert.match(demos, /data-testid="iframe-guided-demo"/);
+  assert.match(demos, /title="Zendesk Contact Center interactive Storylane demo"/);
 });
 
 test("phone and tablet section arrows leave blueprint content unobstructed", () => {
