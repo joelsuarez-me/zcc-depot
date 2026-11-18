@@ -517,7 +517,7 @@ export default function Agenda() {
       </div>
 
       <main className="mx-auto max-w-7xl px-5 pt-4 md:px-8 md:pt-4">
-        <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-[#cbd5bd] bg-[#e8eddf] p-4 sm:flex-row sm:items-center sm:justify-between">
+        {mode !== "presentation" && <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-[#cbd5bd] bg-[#e8eddf] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-semibold text-[#203a2c]">Start with your company research</p>
             <p className="mt-1 text-sm text-[#536157]">Turn a saved report into a draft you can edit before saving.</p>
@@ -526,7 +526,7 @@ export default function Agenda() {
             className={`${primaryButton} shrink-0 whitespace-normal text-center`} data-testid="button-convert-demo-research">
             <FileText className="h-4 w-4 shrink-0" aria-hidden />Convert Demo Research to Demo Agenda
           </button>
-        </div>
+        </div>}
         <ResearchAgendaPicker open={researchPickerOpen} onOpenChange={setResearchPickerOpen}
           userId={user?.id ?? null} onLogin={login} onDraft={applyResearchDraft} />
         {blueprintDraft && !selectedId && <p role="status" className="mb-4 rounded-xl border border-[#cbd5bd] bg-white p-4 text-sm text-[#294735]" data-testid="notice-blueprint-agenda-draft">
@@ -744,18 +744,6 @@ export default function Agenda() {
               </section>
             ) : (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d7dbd0] bg-[#fbfbf6] p-4">
-                  <p className="text-sm text-[#536157]">
-                    {creating ? "Unsaved draft. Edit this agenda, then save it to the shared library." : `Saved agenda · updated ${displayDate(activeAgenda?.updatedAt)}. Save after making changes.`}
-                  </p>
-                  <div className="flex flex-wrap items-start gap-3">
-                    <button type="button" onClick={() => void saveAgenda()} disabled={busy || uploading} className={primaryButton} data-testid="button-agenda-save-presentation">
-                      {busy ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
-                      {busy ? "Saving…" : "Save agenda"}
-                    </button>
-                    <AgendaPdfAction agenda={selectedId && !creating ? activeAgenda : undefined} dirty={dirty} busy={busy || uploading || queryBusy} />
-                  </div>
-                </div>
                 <AgendaDocument fields={fields} logoUrl={protectedLogoUrl(fields.logoPath)} journey={isPresenter} />
               </>
             )}
