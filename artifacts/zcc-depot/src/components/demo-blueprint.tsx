@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Crosshair, Layers3, TrendingUp } from "lucide-react";
 import { Ext, Note, Section, SectionHead } from "@/components/kit";
 import {
   BLUEPRINT_DESCRIPTION, BLUEPRINT_DISCLAIMER, BLUEPRINT_TIMING_NOTE, DEFAULT_SESSION_LENGTH,
@@ -27,13 +27,14 @@ export function DemoBlueprint() {
   const [edits, setEdits] = useState(initial.settings.edits);
   const [painPoints, setPainPoints] = useState(initial.settings.painPoints);
   const [businessOutcomes, setBusinessOutcomes] = useState(initial.settings.businessOutcomes);
+  const [useCases, setUseCases] = useState(initial.settings.useCases);
   const [saved, setSaved] = useState(JSON.stringify(initial.settings));
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(initial.error);
   const [index, setIndex] = useState(0);
   const [cues, setCues] = useState(true);
-  const settings = { length, edits, painPoints, businessOutcomes };
+  const settings = { length, edits, painPoints, businessOutcomes, useCases };
   const dirty = JSON.stringify(settings) !== saved;
   useUnsavedShortlist(dirty, false, "This blueprint has unsaved edits. Leave without saving the blueprint in this browser?");
   const stages = useMemo(() => buildBlueprintTimeline(length, edits.map(edit => ({
@@ -99,17 +100,26 @@ export function DemoBlueprint() {
       <fieldset className="mb-4 min-w-0 rounded-2xl border border-[#203524]/20 bg-[#FBFBF8] p-4">
         <legend className="px-2 text-sm font-semibold">Customer priorities · optional</legend>
         <p id="blueprint-context-help" className="mb-3 text-xs text-[#11110D]/65">Enter one item per line. These details save with your Blueprint and carry into the editable agenda when you select Convert to Agenda.</p>
-        <div className="grid min-w-0 gap-3 md:grid-cols-2">
-          <label className="min-w-0 text-sm font-semibold">Pain points
+        <div className="grid min-w-0 gap-3 xl:grid-cols-3">
+          <label className="min-w-0 rounded-xl border border-[#203524]/10 bg-white/70 p-3 text-sm font-semibold">
+            <span className="mb-2 flex items-center gap-2.5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#203524]/15 bg-gradient-to-br from-[#F3D7BE] to-[#FFF5E8] text-[#744425] shadow-sm"><Crosshair className="h-5 w-5" aria-hidden="true" /></span>Pain points</span>
             <textarea value={painPoints} maxLength={10000} rows={3} aria-describedby="blueprint-context-help" data-testid="blueprint-pain-points"
               placeholder={"Long customer wait times\nAgents switching between tools"}
               onChange={event => { setPainPoints(event.target.value); setMessage(""); }}
               className="mt-1 w-full resize-y rounded-lg border border-[#203524]/25 bg-white px-3 py-2 text-base font-normal" />
           </label>
-          <label className="min-w-0 text-sm font-semibold">Business outcomes
+          <label className="min-w-0 rounded-xl border border-[#203524]/10 bg-white/70 p-3 text-sm font-semibold">
+            <span className="mb-2 flex items-center gap-2.5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#203524]/15 bg-gradient-to-br from-[#D1F470] to-[#EFF8DC] text-[#203524] shadow-sm"><TrendingUp className="h-5 w-5" aria-hidden="true" /></span>Business outcomes</span>
             <textarea value={businessOutcomes} maxLength={10000} rows={3} aria-describedby="blueprint-context-help" data-testid="blueprint-business-outcomes"
               placeholder={"Reduce customer wait times\nGive agents a connected workspace"}
               onChange={event => { setBusinessOutcomes(event.target.value); setMessage(""); }}
+              className="mt-1 w-full resize-y rounded-lg border border-[#203524]/25 bg-white px-3 py-2 text-base font-normal" />
+          </label>
+          <label className="min-w-0 rounded-xl border border-[#203524]/10 bg-white/70 p-3 text-sm font-semibold">
+            <span className="mb-2 flex items-center gap-2.5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#203524]/15 bg-gradient-to-br from-[#BCE5E3] to-[#ECF8F8] text-[#205354] shadow-sm"><Layers3 className="h-5 w-5" aria-hidden="true" /></span>Use cases</span>
+            <textarea value={useCases} maxLength={10000} rows={3} aria-describedby="blueprint-context-help" data-testid="blueprint-use-cases"
+              placeholder={"Route customers to the right specialist\nOffer a callback instead of waiting"}
+              onChange={event => { setUseCases(event.target.value); setMessage(""); }}
               className="mt-1 w-full resize-y rounded-lg border border-[#203524]/25 bg-white px-3 py-2 text-base font-normal" />
           </label>
         </div>

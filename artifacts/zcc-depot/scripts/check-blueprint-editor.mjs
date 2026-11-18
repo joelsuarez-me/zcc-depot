@@ -39,14 +39,16 @@ try {
   const legacy = { length: custom.length, edits: custom.edits };
   assert.equal(lib.validateBlueprint(legacy).painPoints, "");
   assert.equal(lib.validateBlueprint(legacy).businessOutcomes, "");
+  assert.equal(lib.validateBlueprint(legacy).useCases, "");
   custom.painPoints = "Long queues\nDisconnected tools";
   custom.businessOutcomes = "Reduce wait times\nImprove agent productivity";
+  custom.useCases = "Specialist routing\nQueue callbacks";
   const restored = lib.validateBlueprint(JSON.parse(JSON.stringify(custom)));
   assert.deepEqual(restored, custom, "Customer context survives browser save and reload");
   const contextualAgenda = lib.blueprintToAgenda(restored);
   assert.equal(contextualAgenda.problems, `Pain points to validate:\n${custom.painPoints}`);
   assert.equal(contextualAgenda.outcomes, custom.businessOutcomes);
-  assert.equal(contextualAgenda.conversation, agenda.conversation);
+  assert.equal(contextualAgenda.conversation, `${agenda.conversation}\n\nUse cases to demonstrate:\n${custom.useCases}`);
   custom.edits.forEach((edit, index) => { edit.presenterCue = `Custom speaker notes for stage ${index + 1}\nSecond line`; });
   const withCues = lib.validateBlueprint(JSON.parse(JSON.stringify(custom)));
   assert.deepEqual(withCues, custom, "All seven presenter cues survive saving and reloading");
@@ -60,7 +62,7 @@ try {
     const bad = structuredClone(custom); bad.edits[0].presenterCue = value;
     assert.throws(() => lib.validateBlueprint(bad), /presenter cue/);
   }
-  for (const key of ["painPoints", "businessOutcomes"]) {
+  for (const key of ["painPoints", "businessOutcomes", "useCases"]) {
     for (const value of [42, {}, "a".repeat(10001)]) {
       assert.throws(() => lib.validateBlueprint({ ...custom, [key]: value }));
     }
