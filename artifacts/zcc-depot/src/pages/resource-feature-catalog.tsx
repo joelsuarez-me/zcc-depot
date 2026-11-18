@@ -3,11 +3,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowDown, CloudCog, Link2, RefreshCw, RotateCw, Search, ShieldOff, X } from "lucide-react";
 import {
   useGetFeatureCatalog, getGetFeatureCatalogQueryKey, useSyncFeatureCatalog, useCheckFeatureCatalogLinks,
+  getGetFeatureCatalogHistoryQueryKey,
   type FeatureCatalog, type CatalogSection, type CatalogLinkCheck, type CatalogLinkCheckStatus,
 } from "@workspace/api-client-react";
 import { Note, PageHero, Section, SectionHead } from "@/components/kit";
 import { useDepot } from "@/lib/depot-mode";
 import "@/styles/feature-catalog.css";
+import { CatalogImportHistory } from "@/components/catalog-import-history";
 
 const STATUS_LABEL: Record<CatalogLinkCheckStatus, string> = {
   reachable: "Reachable", "sign-in-required": "Sign-in required", broken: "Broken", blocked: "Blocked", unverified: "Unverified",
@@ -59,7 +61,10 @@ function CatalogView() {
   const cat = q.data;
   useEffect(() => { setRunning(!!cat?.linkCheckRunning); }, [cat?.linkCheckRunning]);
   const put = (d: FeatureCatalog) => { qc.setQueryData(key, d); };
-  const sync = useSyncFeatureCatalog({ mutation: { onSuccess: put, onSettled: () => qc.invalidateQueries({ queryKey: key }) } });
+  const sync = useSyncFeatureCatalog({ mutation: { onSuccess: put, onSettled: () => {
+    void qc.invalidateQueries({ queryKey: key });
+    void qc.invalidateQueries({ queryKey: getGetFeatureCatalogHistoryQueryKey() });
+  } } });
   const check = useCheckFeatureCatalogLinks({ mutation: { onSuccess: put } });
   const [term, setTerm] = useState("");
   const [filter, setFilter] = useState<CatalogLinkCheckStatus | "all">("all");
@@ -98,6 +103,10 @@ function CatalogView() {
 
       {cat && (
         <>
+          <Section id="catalog-history" tone="paper">
+            <SectionHead permalinkId="catalog-history" eyebrow="Successful imports · Presenter only" title="What changed in each import" />
+            <CatalogImportHistory sections={cat.sections} fmt={fmt} />
+          </Section>
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="fc-toolbar" role="search">
               <label className="fc-search"><Search className="h-4 w-4 text-[#203524]" aria-hidden /><span className="sr-only">Search all sections</span>

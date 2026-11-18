@@ -17,6 +17,25 @@ tags:
   - name: Storage
     description: Object storage upload and serving endpoints.
 paths:
+  /feature-catalog/history:
+    parameters:
+      - $ref: "#/components/parameters/PresenterMode"
+    get:
+      operationId: getFeatureCatalogHistory
+      summary: Successful imports with value-free tab, row and link change locations
+      parameters:
+        - name: before
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        "200":
+          description: Newest first, ten imports per page. Checks without an import are not recorded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogImportHistory" }
+        "400": { description: Invalid cursor. }
+        "401": { description: Sign-in required. }
+        "403": { description: Presenter mode required. }
   /feature-catalog:
     parameters:
       - $ref: "#/components/parameters/PresenterMode"
@@ -951,6 +970,51 @@ components:
       schema:
         type: string
   schemas:
+    CatalogImportLinkChange:
+      type: object
+      required: [column, link, action]
+      properties:
+        column: { type: integer }
+        link: { type: integer }
+        action: { type: string, enum: [added, removed, destination-changed, label-changed, destination-and-label-changed] }
+    CatalogImportRowChange:
+      type: object
+      required: [sourceRow, action, columns, links]
+      properties:
+        sourceRow: { type: integer }
+        action: { type: string, enum: [added, removed, modified] }
+        columns: { type: array, items: { type: integer } }
+        links:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogImportLinkChange" }
+    CatalogImportSectionChange:
+      type: object
+      required: [sectionId, action, metadataChanged, rows]
+      properties:
+        sectionId: { type: string, enum: [feature-availability, asset-catalog, external-logins, storylane-library, reprise-library, maintenance-tracker] }
+        action: { type: string, enum: [added, removed, modified] }
+        metadataChanged: { type: boolean }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogImportRowChange" }
+    CatalogImportEntry:
+      type: object
+      required: [id, importedAt, sourceModifiedAt, changes]
+      properties:
+        id: { type: integer }
+        importedAt: { type: string }
+        sourceModifiedAt: { type: ["string", "null"] }
+        changes:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogImportSectionChange" }
+    CatalogImportHistory:
+      type: object
+      required: [entries, nextBefore]
+      properties:
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogImportEntry" }
+        nextBefore: { type: ["integer", "null"] }
     CatalogLink:
       type: object
       required: [url, label]

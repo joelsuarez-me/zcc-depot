@@ -9,7 +9,8 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:narration": "node scripts/run-narration-tests.mjs",
-    "test:shortlists": "node scripts/run-shortlist-tests.mjs"
+    "test:shortlists": "node scripts/run-shortlist-tests.mjs",
+    "test:catalog-history": "node scripts/run-catalog-history-tests.mjs"
   },
   "dependencies": {
     "@google-cloud/storage": "^8.4.0",

@@ -1,4 +1,4 @@
-import { pgTable, text, jsonb, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, jsonb, boolean, timestamp, serial } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 
@@ -12,3 +12,13 @@ export const featureCatalogState = pgTable("feature_catalog_state", {
 });
 export const insertFeatureCatalogStateSchema = createInsertSchema(featureCatalogState);
 export type FeatureCatalogState = typeof featureCatalogState.$inferSelect;
+
+/** Append-only successful imports. Changes contain coordinates/enums only, never cell values or URLs. */
+export const featureCatalogImports = pgTable("feature_catalog_imports", {
+  id: serial("id").primaryKey(),
+  importedAt: timestamp("imported_at", { withTimezone: true }).notNull(),
+  sourceModifiedAt: timestamp("source_modified_at", { withTimezone: true }),
+  changes: jsonb("changes").notNull(),
+});
+export const insertFeatureCatalogImportSchema = createInsertSchema(featureCatalogImports).omit({ id: true });
+export type FeatureCatalogImport = typeof featureCatalogImports.$inferSelect;

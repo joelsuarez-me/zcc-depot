@@ -5,6 +5,81 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type CatalogImportLinkChangeAction = typeof CatalogImportLinkChangeAction[keyof typeof CatalogImportLinkChangeAction];
+
+
+export const CatalogImportLinkChangeAction = {
+  added: 'added',
+  removed: 'removed',
+  'destination-changed': 'destination-changed',
+  'label-changed': 'label-changed',
+  'destination-and-label-changed': 'destination-and-label-changed',
+} as const;
+
+export interface CatalogImportLinkChange {
+  column: number;
+  link: number;
+  action: CatalogImportLinkChangeAction;
+}
+
+export type CatalogImportRowChangeAction = typeof CatalogImportRowChangeAction[keyof typeof CatalogImportRowChangeAction];
+
+
+export const CatalogImportRowChangeAction = {
+  added: 'added',
+  removed: 'removed',
+  modified: 'modified',
+} as const;
+
+export interface CatalogImportRowChange {
+  sourceRow: number;
+  action: CatalogImportRowChangeAction;
+  columns: number[];
+  links: CatalogImportLinkChange[];
+}
+
+export type CatalogImportSectionChangeSectionId = typeof CatalogImportSectionChangeSectionId[keyof typeof CatalogImportSectionChangeSectionId];
+
+
+export const CatalogImportSectionChangeSectionId = {
+  'feature-availability': 'feature-availability',
+  'asset-catalog': 'asset-catalog',
+  'external-logins': 'external-logins',
+  'storylane-library': 'storylane-library',
+  'reprise-library': 'reprise-library',
+  'maintenance-tracker': 'maintenance-tracker',
+} as const;
+
+export type CatalogImportSectionChangeAction = typeof CatalogImportSectionChangeAction[keyof typeof CatalogImportSectionChangeAction];
+
+
+export const CatalogImportSectionChangeAction = {
+  added: 'added',
+  removed: 'removed',
+  modified: 'modified',
+} as const;
+
+export interface CatalogImportSectionChange {
+  sectionId: CatalogImportSectionChangeSectionId;
+  action: CatalogImportSectionChangeAction;
+  metadataChanged: boolean;
+  rows: CatalogImportRowChange[];
+}
+
+export interface CatalogImportEntry {
+  id: number;
+  importedAt: string;
+  /** @nullable */
+  sourceModifiedAt: string | null;
+  changes: CatalogImportSectionChange[];
+}
+
+export interface CatalogImportHistory {
+  entries: CatalogImportEntry[];
+  /** @nullable */
+  nextBefore: number | null;
+}
+
 export interface CatalogLink {
   url: string;
   label: string;
@@ -810,6 +885,14 @@ export const PresenterModeParameter = {
 } as const;
 
 export type AuthorizationSessionHeaderParameter = string;
+
+export type GetFeatureCatalogHistoryParams = {
+/**
+ * @minimum 1
+ * @maximum 2147483647
+ */
+before?: number;
+};
 
 export type BeginBrowserLoginParams = {
 returnTo?: string;

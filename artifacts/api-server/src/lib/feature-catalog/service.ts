@@ -1,11 +1,12 @@
 import { ReplitConnectors } from "@replit/connectors-sdk";
 import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
-import { GetFeatureCatalogResponse, type FeatureCatalog, type CatalogLinkCheck } from "@workspace/api-zod";
+import { GetFeatureCatalogResponse, GetFeatureCatalogHistoryResponse, type FeatureCatalog, type CatalogLinkCheck } from "@workspace/api-zod";
 import seed from "./uploaded-catalog.json";
 import { importWorkbook, SOURCE_ID, INTERVAL_MINUTES } from "./import-workbook";
 import { checkCatalogLink } from "./check-links";
 import { logger } from "../logger";
+import { catalogChanges } from "./import-history";
 
 const connectors = new ReplitConnectors();
 let initialized: Promise<void> | undefined;
@@ -21,6 +22,10 @@ async function ensureStore() {
     await pool.query(`CREATE TABLE IF NOT EXISTS feature_catalog_state (
       id text PRIMARY KEY, snapshot jsonb NOT NULL, link_checks jsonb NOT NULL DEFAULT '[]',
       link_check_running boolean NOT NULL DEFAULT false, link_check_started_at timestamptz
+    )`);
+    await pool.query(`CREATE TABLE IF NOT EXISTS feature_catalog_imports (
+      id serial PRIMARY KEY, imported_at timestamptz NOT NULL,
+      source_modified_at timestamptz, changes jsonb NOT NULL
     )`);
     await pool.query("INSERT INTO feature_catalog_state(id,snapshot) VALUES('main',$1::jsonb) ON CONFLICT(id) DO NOTHING", [JSON.stringify(seed)]);
     // Parser corrections may refresh the shipped upload clone, never a successfully synced live source.
@@ -50,6 +55,21 @@ export async function getCatalog(): Promise<FeatureCatalog> {
 async function saveCatalog(catalog: FeatureCatalog) {
   const { linkChecks: _checks, linkCheckRunning: _running, ...snapshot } = catalog;
   await pool.query("UPDATE feature_catalog_state SET snapshot=$1::jsonb WHERE id='main'", [JSON.stringify(snapshot)]);
+}
+
+export async function getCatalogHistory(before?: number) {
+  await ensureStore();
+  const { rows } = await pool.query(
+    `SELECT id, imported_at, source_modified_at, changes FROM feature_catalog_imports
+     WHERE ($1::integer IS NULL OR id < $1) ORDER BY id DESC LIMIT 11`, [before ?? null],
+  );
+  const entries = rows.slice(0, 10).map(row => ({
+    id: row.id, importedAt: row.imported_at.toISOString(),
+    sourceModifiedAt: row.source_modified_at?.toISOString() ?? null, changes: row.changes,
+  }));
+  return GetFeatureCatalogHistoryResponse.parse({
+    entries, nextBefore: rows.length > 10 ? entries.at(-1)!.id : null,
+  });
 }
 
 class SourceFailure extends Error {
@@ -112,11 +132,26 @@ export async function syncCatalog(): Promise<FeatureCatalog> {
           const sections = await importWorkbook(Buffer.concat(chunks));
           const contentHash = createHash("sha256").update(JSON.stringify(sections)).digest("hex");
           const now = new Date().toISOString();
-          await saveCatalog({
+          const imported = GetFeatureCatalogResponse.parse({
             ...current, sections, contentHash, importedAt: now, origin: "google-drive",
             sourceModifiedAt, lastCheckedAt, lastSyncedAt: now, syncStatus: "current",
             syncMessage: contentHash === current.contentHash ? "Live source verified; no content changes found." : "Source changes validated and automatically applied.",
           });
+          const changes = catalogChanges(current.sections, imported.sections);
+          const { linkChecks: _checks, linkCheckRunning: _running, ...snapshot } = imported;
+          // The same locked connection commits the new snapshot and audit entry together.
+          await client.query("BEGIN");
+          try {
+            await client.query("UPDATE feature_catalog_state SET snapshot=$1::jsonb WHERE id='main'", [JSON.stringify(snapshot)]);
+            await client.query(
+              "INSERT INTO feature_catalog_imports(imported_at,source_modified_at,changes) VALUES($1,$2,$3::jsonb)",
+              [now, sourceModifiedAt, JSON.stringify(changes)],
+            );
+            await client.query("COMMIT");
+          } catch (error) {
+            await client.query("ROLLBACK");
+            throw error;
+          }
           if (contentHash !== current.contentHash) void startLinkChecks().catch(() => logger.warn("Catalog link refresh could not start"));
         }
       } catch (error) {

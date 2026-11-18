@@ -26,12 +26,14 @@ import type {
   AgendaUpdate,
   AuthUserEnvelope,
   BeginBrowserLoginParams,
+  CatalogImportHistory,
   CompeteBattlecard,
   DemoNarrationPreferences,
   DemoSpeechInput,
   DemoVoiceCatalog,
   ErrorEnvelope,
   FeatureCatalog,
+  GetFeatureCatalogHistoryParams,
   HealthStatus,
   LogoutBrowserSessionParams,
   ObjectAuthorizationInput,
@@ -84,6 +86,90 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetFeatureCatalogHistoryUrl = (params?: GetFeatureCatalogHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/feature-catalog/history?${stringifiedParams}` : `/api/feature-catalog/history`
+}
+
+/**
+ * @summary Successful imports with value-free tab, row and link change locations
+ */
+export const getFeatureCatalogHistory = async (params?: GetFeatureCatalogHistoryParams, options?: Parameters<typeof customFetch>[1]): Promise<CatalogImportHistory> => {
+
+  return customFetch<CatalogImportHistory>(getGetFeatureCatalogHistoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFeatureCatalogHistoryQueryKey = (params?: GetFeatureCatalogHistoryParams,) => {
+    return [
+    `/api/feature-catalog/history`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetFeatureCatalogHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getFeatureCatalogHistory>>, TError = ErrorType<void>>(params?: GetFeatureCatalogHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFeatureCatalogHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFeatureCatalogHistoryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFeatureCatalogHistory>>> = ({ signal }) => getFeatureCatalogHistory(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureCatalogHistory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFeatureCatalogHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getFeatureCatalogHistory>>>
+export type GetFeatureCatalogHistoryQueryError = ErrorType<void>
+
+
+/**
+ * @summary Successful imports with value-free tab, row and link change locations
+ */
+
+export function useGetFeatureCatalogHistory<TData = Awaited<ReturnType<typeof getFeatureCatalogHistory>>, TError = ErrorType<void>>(
+ params?: GetFeatureCatalogHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFeatureCatalogHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFeatureCatalogHistoryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetFeatureCatalogUrl = () => {
 

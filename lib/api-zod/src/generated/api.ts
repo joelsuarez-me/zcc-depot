@@ -9,6 +9,46 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Successful imports with value-free tab, row and link change locations
+ */
+export const getFeatureCatalogHistoryQueryBeforeMax = 2147483647;
+
+
+
+export const GetFeatureCatalogHistoryQueryParams = zod.object({
+  "before": zod.coerce.number().int().min(1).max(getFeatureCatalogHistoryQueryBeforeMax).optional()
+})
+
+export const GetFeatureCatalogHistoryHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const GetFeatureCatalogHistoryResponse = zod.object({
+  "entries": zod.array(zod.object({
+  "id": zod.number().int(),
+  "importedAt": zod.string(),
+  "sourceModifiedAt": zod.string().nullable(),
+  "changes": zod.array(zod.object({
+  "sectionId": zod.enum(['feature-availability', 'asset-catalog', 'external-logins', 'storylane-library', 'reprise-library', 'maintenance-tracker']),
+  "action": zod.enum(['added', 'removed', 'modified']),
+  "metadataChanged": zod.boolean(),
+  "rows": zod.array(zod.object({
+  "sourceRow": zod.number().int(),
+  "action": zod.enum(['added', 'removed', 'modified']),
+  "columns": zod.array(zod.number().int()),
+  "links": zod.array(zod.object({
+  "column": zod.number().int(),
+  "link": zod.number().int(),
+  "action": zod.enum(['added', 'removed', 'destination-changed', 'label-changed', 'destination-and-label-changed'])
+}))
+}))
+}))
+})),
+  "nextBefore": zod.number().int().nullable()
+})
+
+
+/**
  * @summary Get the credential-filtered internal workbook clone and sync status
  */
 export const GetFeatureCatalogHeader = zod.object({

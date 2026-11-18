@@ -15,6 +15,12 @@ Never expose the original workbook or its account credentials through this site.
 
 **How to apply:** Maintain server-side allowlists and credential-removal checks, including tests for inserted columns. Do not add a raw workbook download, public frontend seed, or unrestricted upload/export as a shortcut.
 
+Import history deliberately retains change locations rather than previous cell values or link destinations.
+
+**Why:** Retaining formerly approved values indefinitely could preserve credentials later discovered or removed from the source. A locations-only audit avoids creating a second sensitive-content archive.
+
+**How to apply:** Keep historical comparisons useful through tab identity, row/column/link positions and change categories. Any future request for historical values needs an explicit security decision rather than reusing old snapshots.
+
 Excel rich text may be nested inside a hyperlink's display text rather than represented as a plain string.
 
 **Why:** ExcelJS's display-text accessor returned objects for dozens of cells in this workbook, producing unreadable placeholders after normal string conversion.
