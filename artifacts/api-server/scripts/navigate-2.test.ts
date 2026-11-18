@@ -15,9 +15,12 @@ import {
   startBroadcast, workspaceReducer,
 } from "../../zcc-depot/src/components/navigate-2/model";
 
-test("eight scenes total 35 minutes and architecture has all eight components", () => {
-  assert.equal(SCENES.length, 8);
-  assert.equal(SCENES.reduce((sum, s) => sum + s.minutes, 0), 35);
+test("seven scenes total 32 minutes and architecture has all eight components", () => {
+  assert.equal(SCENES.length, 7);
+  assert.equal(SCENES.reduce((sum, s) => sum + s.minutes, 0), 32);
+  assert.equal(SCENES[0].title, "ZIP code routing");
+  assert.equal(SCENES.find(scene => scene.id === "analytics")?.title, "analytics");
+  assert(!SCENES.some(scene => (scene.id as string) === "business"));
   assert.equal(ARCHITECTURE.length, 8);
   assert.equal(new Set(ARCHITECTURE.map(c => c.id)).size, 8);
 });

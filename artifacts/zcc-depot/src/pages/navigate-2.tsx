@@ -56,7 +56,7 @@ export default function Navigate2() {
     return true;
   }, []);
   const jump = (i: number) => { const n = Math.max(0, Math.min(SCENES.length - 1, i)); setScene(n); scroll(SCENES[n].target); };
-  const launch = () => { setActive(true); setScene(0); scroll("overview"); };
+  const launch = () => { setActive(true); setScene(0); scroll(SCENES[0].target); };
   const k = resetKey;
 
   return (
@@ -76,59 +76,58 @@ export default function Navigate2() {
 
       <Section id="overview">
         <div className="n2-present-banner mb-4 rounded-2xl bg-[#D1F470] px-4 py-2 text-sm font-semibold" data-testid="banner-presenting">Presentation mode · Scene {scene + 1}: {SCENES[scene]?.title} · Press Esc to exit</div>
-        <SectionHead permalinkId="overview" eyebrow="Business challenge and architecture" title="A lead is only as good as the next conversation." lede={SCENES[0].description} />
+        <SectionHead permalinkId="overview" eyebrow="Demo overview" title="A lead is only as good as the next conversation." lede="Explore routing, follow-up, agent workflows, and business value through seven interactive scenes." />
         <CommandCenter active={active} setActive={setActive} scene={scene} setScene={setScene} presenting={presenting} setPresenting={setPresenting} onResetAll={resetAll} />
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" data-testid="list-capability-classes">
           {CLASSES.map(([t, d]) => <div key={t} className="n2-card !p-4"><div className="text-sm font-semibold">{t}</div><p className="mt-1 text-xs leading-relaxed text-[#11110D]/65">{d}</p></div>)}
         </div>
         <p className="mt-3 text-xs text-[#11110D]/65">Visual-only demo. No calls, AI voice services, emails or CRM updates are executed.</p>
-        <SceneNotes roomId="navigate-2-scene-1" label="Business challenge" />
         <PresenterOnly title="Navigate 2.0 presenter briefing"><OverviewBriefing key={`briefing-${k}`} /></PresenterOnly>
       </Section>
 
       <Section id="zip-routing" tone="white">
-        <ActionTitle n="01" text="Intelligent ZIP code routing" />
-        <SectionHead permalinkId="zip-routing" eyebrow="Intelligent ZIP code routing" title="Route by intelligence, not just the next free agent." lede={SCENES[1].description} />
+        <ActionTitle n="01" text="ZIP code routing" />
+        <SectionHead permalinkId="zip-routing" eyebrow="ZIP code routing" title="Route by intelligence, not just the next free agent." lede={SCENES[0].description} />
         <ZipRouting key={`zip-${k}`} />
         <SceneNotes roomId="navigate-2-scene-2" label="ZIP routing" />
       </Section>
 
       <Section id="allocation">
         <ActionTitle n="02" text="Round Robin allocation" />
-        <SectionHead permalinkId="allocation" eyebrow="Round Robin and weighted routing" title="Fair rotation. Strategic weighting." lede={SCENES[2].description} />
+        <SectionHead permalinkId="allocation" eyebrow="Round Robin and weighted routing" title="Fair rotation. Strategic weighting." lede={SCENES[1].description} />
         <div className="grid gap-5"><RoundRobin key={`rr-${k}`} /><Weighted key={`w-${k}`} /></div>
         <SceneNotes roomId="navigate-2-scene-3" label="Allocation" />
       </Section>
 
       <Section id="broadcast" tone="white">
         <ActionTitle n="03" text="First-answer-wins broadcast" />
-        <SectionHead permalinkId="broadcast" eyebrow="Broadcast routing" title="First answer wins. Everyone else stands down." lede={SCENES[3].description} />
+        <SectionHead permalinkId="broadcast" eyebrow="Broadcast routing" title="First answer wins. Everyone else stands down." lede={SCENES[2].description} />
         <Broadcast key={`bc-${k}`} />
         <SceneNotes roomId="navigate-2-scene-4" label="Broadcast" />
       </Section>
 
       <Section id="follow-up">
         <ActionTitle n="04" text="Automated lead follow-up" />
-        <SectionHead permalinkId="follow-up" eyebrow="Automated lead follow-up" title="Engage in minutes, within the rules." lede={SCENES[4].description} />
+        <SectionHead permalinkId="follow-up" eyebrow="Automated lead follow-up" title="Engage in minutes, within the rules." lede={SCENES[3].description} />
         <FollowUp key={`fu-${k}`} />
         <SceneNotes roomId="navigate-2-scene-5" label="Follow-up" />
       </Section>
 
       <Section id="workspace" tone="white">
         <ActionTitle n="05" text="Agent workspace" />
-        <SectionHead permalinkId="workspace" eyebrow="Agent experience and warm transfer" title="Context arrives before the agent says hello." lede={SCENES[5].description} />
+        <SectionHead permalinkId="workspace" eyebrow="Agent experience and warm transfer" title="Context arrives before the agent says hello." lede={SCENES[4].description} />
         <Workspace key={`ws-${k}`} onNotesChange={v => { hasNotes.current = v; }} />
         <SceneNotes roomId="navigate-2-scene-6" label="Workspace" />
       </Section>
 
       <Section id="analytics">
-        <SectionHead permalinkId="analytics" eyebrow="Real-time dashboards concept" title="Three supervisor views worth waiting for." lede={SCENES[6].description} />
+        <SectionHead permalinkId="analytics" eyebrow="analytics" title="Three supervisor views worth waiting for." lede={SCENES[5].description} />
         <ReportShowcase key={`an-${k}`} />
         <SceneNotes roomId="navigate-2-scene-7" label="Analytics" />
       </Section>
 
       <Section id="deal-closer" tone="ink">
-        <p className="mb-4 max-w-3xl text-base leading-relaxed text-[#F5F5F2]/80">{SCENES[7].description}</p>
+        <p className="mb-4 max-w-3xl text-base leading-relaxed text-[#F5F5F2]/80">{SCENES[6].description}</p>
         <DealCloser onArchitecture={() => scroll("architecture")} />
         <SceneNotes roomId="navigate-2-scene-8" label="Business value" />
       </Section>

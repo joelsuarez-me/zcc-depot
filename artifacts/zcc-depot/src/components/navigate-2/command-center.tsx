@@ -85,7 +85,7 @@ export function CommandCenter({ active, setActive, scene, setScene, presenting, 
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="eyebrow text-[#D1F470]">Guided demo command center</div>
-          <h3 className="mt-1 break-words text-xl font-semibold md:text-2xl">{active ? <>Scene {scene + 1} of {SCENES.length}: <span className="text-[#D1F470]" data-testid="text-cc-scene">{cur.title}</span></> : `Eight scenes · ${totalMin} minutes`}</h3>
+          <h3 className="mt-1 break-words text-xl font-semibold md:text-2xl">{active ? <>Scene {scene + 1} of {SCENES.length}: <span className="text-[#D1F470]" data-testid="text-cc-scene">{cur.title}</span></> : `${SCENES.length} scenes · ${totalMin} minutes`}</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!active ? <button type="button" className="n2-ccbtn is-lime" onClick={start} data-testid="button-cc-start"><Play className="h-3.5 w-3.5" aria-hidden />Start Demo</button>

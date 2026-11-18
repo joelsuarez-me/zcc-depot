@@ -145,13 +145,12 @@ export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
   return { ...state, status: next.to, saved: false, error: null, events: [...state.events, `${next.event} (Simulation)`] };
 }
 export const SCENES = [
-  { id: "business", title: "Business Challenge and Architecture", minutes: 3, target: "overview", description: "See how a buyer inquiry moves from lead capture to an agent conversation, and where routing can reduce missed opportunities." },
-  { id: "intelligence", title: "Intelligent ZIP Code Routing", minutes: 5, target: "zip-routing", description: "Match a lead to an eligible agent using ZIP code, property value, priority, experience, language, and availability." },
+  { id: "intelligence", title: "ZIP code routing", minutes: 5, target: "zip-routing", description: "Match a lead to an eligible agent using ZIP code, property value, priority, experience, language, and availability." },
   { id: "allocation", title: "Round Robin and Weighted Routing", minutes: 5, target: "allocation", description: "Round Robin splits leads evenly across eligible team members in turn. Weighted routing allocates leads according to the percentages you choose." },
   { id: "broadcast", title: "Broadcast Routing", minutes: 5, target: "broadcast", description: "Offer a lead to multiple agents simultaneously; the first to answer gets the connection and the other offers are canceled. This custom-concept simulation uses five agents, not native queue broadcasting." },
   { id: "follow-up", title: "Automated Lead Follow-Up", minutes: 6, target: "follow-up", description: "Simulate an outbound follow-up, callback, or no-answer path, with consent, suppression, and calling-window checks before an attempt." },
   { id: "agent", title: "Agent Experience and Warm Transfer", minutes: 5, target: "workspace", description: "Give the agent buyer context alongside call controls to answer, hold, consult, transfer, and record the outcome of a simulated call." },
-  { id: "analytics", title: "Supervisor Analytics", minutes: 4, target: "analytics", description: "Explore call performance over time, the call journey, and queue performance in three illustrative dashboards. Fictional sample data; coming-soon design concepts, not live reports." },
+  { id: "analytics", title: "analytics", minutes: 4, target: "analytics", description: "Explore call performance over time, the call journey, and queue performance in three illustrative dashboards. Fictional sample data; coming-soon design concepts, not live reports." },
   { id: "value", title: "Business Value and Closing", minutes: 2, target: "deal-closer", description: "Connect routing and follow-up to business goals, agree on pilot success measures, and choose the next step with the customer." },
 ] as const;
 export const ARCHITECTURE = [
@@ -162,7 +161,7 @@ export const ARCHITECTURE = [
   { id: "connect", label: "Amazon Connect", kind: "Amazon Connect functionality", business: "Deliver configured voice workflows to eligible agents.", technical: "Flows, queues and routing profiles provide contact handling. Not every AWS feature is exposed natively in Zendesk Contact Center." },
   { id: "rules", label: "Routing Rules / DynamoDB", kind: "AWS customization", business: "Make assignment choices measurable and aligned with strategy.", technical: "Proposed durable assignment state supports strict rotation, weights and first-answer arbitration. Native queue routing is not a simultaneous broadcast guarantee." },
   { id: "workspace", label: "Zendesk Agent Workspace", kind: "Native Zendesk Contact Center functionality", business: "Bring configured call controls and relevant context into the agent workflow.", technical: "Zendesk Contact Center integrates call controls into Agent Workspace. Context, permissions and supported actions depend on configuration and plan." },
-  { id: "analytics", label: "Supervisor Analytics", kind: "Requires integration / validation", business: "Connect engagement activity with qualified conversations and appointments.", technical: "This demo's charts use one fictional dataset. Cross-system conversion reporting requires agreed event mapping, integration and metric definitions." },
+  { id: "analytics", label: "analytics", kind: "Requires integration / validation", business: "Connect engagement activity with qualified conversations and appointments.", technical: "This demo's charts use one fictional dataset. Cross-system conversion reporting requires agreed event mapping, integration and metric definitions." },
 ] as const;
 export type SampleLead = { id: number; agentId: string; connected: boolean; qualified: boolean; appointment: boolean; callback: boolean; callbackCompleted: boolean; missed: boolean; routingMatched: boolean; speedSeconds: number };
 function createSampleLeads(): SampleLead[] {
