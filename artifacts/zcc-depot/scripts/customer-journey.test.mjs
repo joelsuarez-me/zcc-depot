@@ -49,6 +49,8 @@ test("agenda and map share selection; controls, pause, reset and scoped keyboard
     const absent = id => assert.equal(root.root.findAllByProps({ "data-testid": id }).length, 0);
     assert.equal(markers(), 1, "Only the first selected moment is initially revealed");
     active("button-agenda-stage-1");
+    assert.equal(byId("journey-zendesk-logo").findByType("img").props.alt, "Zendesk");
+    assert.equal(byId("journey-zendesk-logo").findByType("img").props.src, "/brand/zendesk-logo.svg");
     await act(async () => byId("button-agenda-stage-4").props.onClick());
     active("button-journey-stage-4");
     assert.equal(markers(), 4);

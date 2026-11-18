@@ -93,6 +93,10 @@ export function CustomerJourneyMap({ stages, active, onSelect, onPrev, onNext, o
       <div className="cjm-bar" aria-hidden><motion.span initial={false} animate={{ scaleX: progress }} transition={{ duration: still ? 0 : 0.7 }} /></div>
 
       <div className="cjm-stage" style={{ aspectRatio: `${geo.width} / ${geo.height}`, ["--cjm-count" as string]: stages.length }}>
+        <div className="cjm-brand" data-testid="journey-zendesk-logo">
+          <span className="cjm-brand-orbit" aria-hidden />
+          <img src={`${import.meta.env.BASE_URL}brand/zendesk-logo.svg`} alt="Zendesk" draggable={false} />
+        </div>
         <svg viewBox={`0 0 ${geo.width} ${geo.height}`} preserveAspectRatio="none" className="cjm-svg" aria-hidden focusable="false">
           <defs>
             <linearGradient id={`${id}-done`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D1F470" /><stop offset="1" stopColor="#9fcf3a" /></linearGradient>

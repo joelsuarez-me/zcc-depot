@@ -11,6 +11,7 @@ try {
     entryPoints: [resolve(root, "scripts/customer-journey.test.mjs")],
     outfile: output, tsconfig: resolve(root, "tsconfig.json"),
     platform: "node", format: "cjs", bundle: true, jsx: "automatic",
+    define: { "import.meta.env.BASE_URL": JSON.stringify("/") },
     external: ["react", "react/*", "react-test-renderer"], loader: { ".css": "empty" },
     plugins: [{ name: "journey-motion-fixture", setup(b) {
       b.onResolve({ filter: /^framer-motion$/ }, () => ({ path: "motion", namespace: "fixture" }));
