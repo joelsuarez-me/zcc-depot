@@ -13,6 +13,7 @@ const Home = lazy(() => import('@/pages/home'));
 const SiteMap = lazy(() => import('@/pages/site-map'));
 const Demos = lazy(() => import('@/pages/demos'));
 const DemoJourney = lazy(() => import('@/pages/demo-journey'));
+const Navigate2 = lazy(() => import('@/pages/navigate-2'));
 const Architecture = lazy(() => import('@/pages/architecture'));
 const ArchitectureComponents = lazy(() => import('@/pages/architecture-components'));
 const ArchitectureWorkloadLayers = lazy(() => import('@/pages/architecture-workload-layers'));
@@ -88,6 +89,7 @@ function Router() {
             <Route path="/rooms/use-cases"><Redirect to="/sales/use-cases-by-vertical" /></Route>
             <Route path="/demos" component={Demos} />
             <Route path="/demos/journey" component={DemoJourney} />
+            <Route path="/navigate-2" component={Navigate2} />
             <Route path="/demos/instance-details" component={DemoInstanceDetails} />
             <Route path="/demos/brief" component={GatedBrief} />
             <Route path="/demos/nuggets"><Redirect to="/#features" /></Route>

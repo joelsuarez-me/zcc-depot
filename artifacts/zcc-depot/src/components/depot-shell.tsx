@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { Link, useLocation } from "wouter";
-import { ChevronRight, Clock3, Expand, LogOut, Menu, Minimize, PanelLeftClose, PanelLeftOpen, Presentation, Star, Users } from "lucide-react";
+import { ChevronRight, Clock3, Compass, Expand, LogOut, Menu, Minimize, PanelLeftClose, PanelLeftOpen, Presentation, Star, Users } from "lucide-react";
 import { NAV, isNavItemActive, navigationLabel, type SubNavItem } from "@/data/navigation";
 import { ROOMS, ROUTE_LABELS } from "@/data/depot-rooms";
 import { useDepot } from "@/lib/depot-mode";
@@ -76,9 +76,9 @@ export function DepotSidebar({ logo, mobile = false, onNavigate }: { logo: strin
                     {!collapsed && n.children && (
                       <ul className="mb-1 ml-4 border-l border-[#F5F5F2]/10 pl-2">
                         {visibleNavItems(n.children, isPresenter).map((c) => (
-                          <li key={c.href}>{c.external
+                          <li key={`${c.href}:${c.label}`}>{c.external
                             ? <a href={c.href} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className="depot-side-sublink" data-testid={`link-subnav-${c.label.toLowerCase().replace(/\W+/g, "-")}`}>{c.label}<span className="sr-only"> (opens in a new tab)</span></a>
-                            : <Link href={c.href} onClick={onNavigate} className={`depot-side-sublink ${loc === c.href ? "is-active" : ""}`} data-testid={`link-subnav-${c.label.toLowerCase().replace(/\W+/g, "-")}`}>{c.label}</Link>}
+                            : <Link href={c.href} onClick={onNavigate} className={`depot-side-sublink ${loc === c.href ? "is-active" : ""}`} aria-current={loc === c.href ? "page" : undefined} data-testid={`link-subnav-${c.label.toLowerCase().replace(/\W+/g, "-")}`}>{c.icon === "compass" && <Compass className="mr-1.5 inline-block h-3.5 w-3.5 shrink-0" aria-hidden />}{c.label}</Link>}
                             {c.children && <ul className="ml-2 border-l border-white/15 pl-2" aria-label={`${c.label} competitors`}>
                               {visibleNavItems(c.children, isPresenter).map(competitor => <li key={competitor.href}>
                                 <Link href={competitor.href} onClick={onNavigate} className={`depot-side-sublink flex min-h-11 items-center gap-2 ${loc === competitor.href ? "is-active" : ""}`} aria-label={competitor.label} title={competitor.label} aria-current={loc === competitor.href ? "page" : undefined} data-testid={`link-competitor-${competitor.label.toLowerCase()}`}>

@@ -32,3 +32,9 @@ Competitive enablement should lead with demonstrable Zendesk advantages, without
 **Why:** The first competitor guide mixed content from different years and included absence claims contradicted by the competitor's public product documentation.
 
 **How to apply:** Check strong absence, pricing and availability claims before repeating them. Reframe unverified weaknesses as discovery questions, distinguish vendor positioning from independent evidence, and show feature-specific release limitations when broader marketing differs.
+
+AWS documentation may use “Amazon Connect Customer” where existing Depot pages and user requests use “Amazon Connect.”
+
+**Why:** During a November 18, 2026 source review, the official AWS introduction explicitly described Amazon Connect Customer as the current name of the formerly named contact-center product.
+
+**How to apply:** Follow the terminology requested for the specific demo; explain naming differences beside official references rather than mistaking a renamed documentation title for a different service or rewriting unrelated historical content.

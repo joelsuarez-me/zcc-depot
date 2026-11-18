@@ -2,6 +2,7 @@
 import { callbackPresenterRooms } from "./callback-presenter";
 import { outboundPresenterRooms } from "./outbound-presenter";
 import { supervisorPresenterRooms } from "./supervisor-presenter";
+import { navigatePresenterRooms } from "./navigate-presenter";
 const entry = (
   id: string, title: string, speakerNotes: string[], technicalPoints: string[],
   discoveryQuestions: string[], objections: { question: string; answer: string }[],
@@ -9,6 +10,7 @@ const entry = (
 ) => ({ id, title, speakerNotes, technicalPoints, discoveryQuestions, objections, progression });
 
 export const presenterRooms = [
+  ...navigatePresenterRooms,
   ...callbackPresenterRooms,
   ...outboundPresenterRooms,
   ...supervisorPresenterRooms,

@@ -3,7 +3,7 @@ import { COMPETITORS } from "./competitors";
 import { FEATURE_REGISTRY, getCategoryCounts } from "./feature-registry";
 import { FEATURE_CATEGORIES } from "./feature-types";
 
-export type SubNavItem = { label: string; href: string; external?: boolean; logo?: string; children?: readonly SubNavItem[] };
+export type SubNavItem = { label: string; href: string; external?: boolean; logo?: string; icon?: "compass"; children?: readonly SubNavItem[] };
 export type NavItem = { href: string; label: string; children?: SubNavItem[] };
 
 // Used by the Overview content; intentionally not listed in the main menu.
@@ -62,6 +62,7 @@ export const NAV: NavItem[] = [
   {
     href: "/demos", label: "Demo", children: [
       { label: "Demo Blueprint", href: "/demos#agenda" },
+      { label: "Navigate 2.0", href: "/navigate-2", icon: "compass" },
       { label: "Demo Journey (coming soon)", href: "/demos/journey" },
       { label: "Demo Environment", href: "/demos/instance-details" },
       { label: "Demo Research", href: "/demos/brief" },
