@@ -125,7 +125,7 @@ const secondaryButton =
 
 export default function Agenda() {
   const { user, isLoading: authLoading, isAuthenticated, login } = useAuth();
-  const { signOut } = useDepot();
+  const { signOut, isPresenter } = useDepot();
   const queryClient = useQueryClient();
   const reducedMotion = useReducedMotion();
   const listQuery = useListAgendas({
@@ -756,7 +756,7 @@ export default function Agenda() {
                     <AgendaPdfAction agenda={selectedId && !creating ? activeAgenda : undefined} dirty={dirty} busy={busy || uploading || queryBusy} />
                   </div>
                 </div>
-                <AgendaDocument fields={fields} logoUrl={protectedLogoUrl(fields.logoPath)} />
+                <AgendaDocument fields={fields} logoUrl={protectedLogoUrl(fields.logoPath)} journey={isPresenter} />
               </>
             )}
             <div className="flex flex-wrap justify-between gap-3 pt-3">

@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { AgendaFields } from "@/data/agenda-template";
 import { SectionLink } from "@/components/section-link";
+import { AgendaConversation } from "@/components/agenda-conversation";
 
 const MARKER = /^\s*(?:\d+[.)]|[-*•–])\s+/;
 
@@ -56,7 +57,7 @@ function Empty() {
   return <p className="text-sm italic text-[#8a948b]">Not provided.</p>;
 }
 
-export function AgendaDocument({ fields, logoUrl }: { fields: AgendaFields; logoUrl: string }) {
+export function AgendaDocument({ fields, logoUrl, journey = false }: { fields: AgendaFields; logoUrl: string; journey?: boolean }) {
   const reduced = useReducedMotion();
   const company = fields.company.trim();
   const steps = parseAgendaLines(fields.conversation);
@@ -106,7 +107,7 @@ export function AgendaDocument({ fields, logoUrl }: { fields: AgendaFields; logo
         <Section index={2} title="Current platforms" delay={0.14}>
           {fields.currentState.trim() ? <Paragraphs text={fields.currentState} testId="text-document-current" /> : <Empty />}
         </Section>
-        <Section index={3} title="Today’s conversation" delay={0.2}>
+        {journey ? <AgendaConversation key={fields.conversation} text={fields.conversation} /> : <Section index={3} title="Today’s conversation" delay={0.2}>
           {steps.length ? (
             <ol className="space-y-4" data-testid="list-document-conversation">
               {steps.map((step, i) => {
@@ -122,7 +123,7 @@ export function AgendaDocument({ fields, logoUrl }: { fields: AgendaFields; logo
               })}
             </ol>
           ) : <Empty />}
-        </Section>
+        </Section>}
         <Section index={4} title="Questions to validate" delay={0.26}>{bullets(questions, "list-document-questions")}</Section>
         <Section index={5} title="Desired outcomes" delay={0.32}>{bullets(outcomes, "list-document-outcomes")}</Section>
       </div>

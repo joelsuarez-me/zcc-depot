@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import {
   ChevronLeft, ChevronRight, Compass, Flag, Gauge, LayoutDashboard, MessageSquare, Mic, Network,
@@ -32,6 +32,7 @@ export function CustomerJourneyMap({ stages, active, onSelect, onPrev, onNext, o
   const reduced = useReducedMotion() ?? false;
   const [paused, setPaused] = useState(false);
   const still = reduced || paused;
+  const id = useId().replace(/:/g, "");
   const geo = useMemo(() => journeyGeometry(stages.length), [stages.length]);
   const segRefs = useRef<Array<SVGPathElement | null>>([]);
   const fullRef = useRef<SVGPathElement | null>(null);
@@ -58,15 +59,15 @@ export function CustomerJourneyMap({ stages, active, onSelect, onPrev, onNext, o
       travelRef.current = len;
       setTravel(len);
       const el = fullRef.current;
-      if (el && typeof el.getPointAtLength === "function") {
+      if (geo.points.length > 1 && el && typeof el.getPointAtLength === "function") {
         const p = el.getPointAtLength(len);
         setDot({ x: p.x, y: p.y });
       } else setDot(geo.points[active] ?? { x: 0, y: 0 });
     };
-    if (reduced) { place(target); return; }
+    if (still) { place(target); return; }
     const controls = animate(travelRef.current, target, { duration: 0.9, ease: [0.45, 0, 0.2, 1], onUpdate: place });
     return () => controls.stop();
-  }, [target, reduced, geo, active]);
+  }, [target, still, geo, active]);
 
   const current = stages[active];
   const Icon = current ? stageIcon(current) : Flag;
@@ -88,20 +89,20 @@ export function CustomerJourneyMap({ stages, active, onSelect, onPrev, onNext, o
           </button>
         </div>
       </div>
-      <div className="cjm-bar" aria-hidden><motion.span initial={false} animate={{ scaleX: progress }} transition={{ duration: reduced ? 0 : 0.7 }} /></div>
+      <div className="cjm-bar" aria-hidden><motion.span initial={false} animate={{ scaleX: progress }} transition={{ duration: still ? 0 : 0.7 }} /></div>
 
-      <div className="cjm-stage" style={{ aspectRatio: `${geo.width} / ${geo.height}`, ["--cjm-ratio" as string]: geo.width / geo.height }}>
-        <svg viewBox={`0 0 ${geo.width} ${geo.height}`} className="cjm-svg" aria-hidden focusable="false">
+      <div className="cjm-stage" style={{ aspectRatio: `${geo.width} / ${geo.height}`, ["--cjm-count" as string]: stages.length }}>
+        <svg viewBox={`0 0 ${geo.width} ${geo.height}`} preserveAspectRatio="none" className="cjm-svg" aria-hidden focusable="false">
           <defs>
-            <linearGradient id="cjm-done" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D1F470" /><stop offset="1" stopColor="#9fcf3a" /></linearGradient>
-            <radialGradient id="cjm-dot"><stop offset="0" stopColor="#f4ffd6" /><stop offset=".45" stopColor="#D1F470" /><stop offset="1" stopColor="#D1F470" stopOpacity="0" /></radialGradient>
+            <linearGradient id={`${id}-done`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D1F470" /><stop offset="1" stopColor="#9fcf3a" /></linearGradient>
+            <radialGradient id={`${id}-dot`}><stop offset="0" stopColor="#f4ffd6" /><stop offset=".45" stopColor="#D1F470" /><stop offset="1" stopColor="#D1F470" stopOpacity="0" /></radialGradient>
           </defs>
           {geo.segments.map((d, i) => <path key={i} ref={el => { segRefs.current[i] = el; }} d={d} fill="none" stroke="none" />)}
           <path d={geo.full} className="cjm-route-base" />
-          <motion.path ref={fullRef} d={geo.full} className="cjm-route" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, ease: "easeInOut" }} />
+          <path ref={fullRef} d={geo.full} pathLength={1} className="cjm-route" />
           <path d={geo.full} className="cjm-flow" />
-          <path d={geo.full} className="cjm-done" stroke="url(#cjm-done)" strokeDasharray={`${travel} ${total + 10}`} data-testid="path-journey-complete" />
-          <circle cx={dot.x} cy={dot.y} r="22" fill="url(#cjm-dot)" className="cjm-halo" />
+          <path d={geo.full} className="cjm-done" stroke={`url(#${id}-done)`} strokeDasharray={`${travel} ${total + 10}`} data-testid="path-journey-complete" />
+          <circle cx={dot.x} cy={dot.y} r="22" fill={`url(#${id}-dot)`} className="cjm-halo" />
           <circle cx={dot.x} cy={dot.y} r="6" className="cjm-traveler" data-testid="journey-traveler" />
         </svg>
         {stages.map((stage, i) => {
@@ -128,7 +129,7 @@ export function CustomerJourneyMap({ stages, active, onSelect, onPrev, onNext, o
       </div>
 
       {current && (
-        <motion.div key={active} className="cjm-detail" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} aria-live="polite" data-testid="journey-detail">
+        <motion.div key={active} className="cjm-detail" initial={still ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: still ? 0 : 0.35 }} aria-live="polite" data-testid="journey-detail">
           <span className="cjm-detail-icon"><Icon className="h-5 w-5" aria-hidden /></span>
           <div className="min-w-0">
             <p className="font-semibold text-[#f6f5ec]">{current.number}. {current.title}{current.minutes !== null && <span className="mono ml-2 text-xs text-[#D1F470]">{current.minutes} min</span>}</p>

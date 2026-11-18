@@ -60,6 +60,15 @@ export function parseConversation(text: string): ParsedConversation {
       continue;
     }
     for (const raw of block) {
+      if (stages.length && isHeading(raw)) {
+        inSupplement = true;
+        supplementary.push({ heading: raw.trim().replace(/:\s*$/, ""), lines: [] });
+        continue;
+      }
+      if (inSupplement) {
+        supplementary[supplementary.length - 1].lines.push(raw.replace(MARKER, "").trim());
+        continue;
+      }
       let line = raw.replace(MARKER, "").trim();
       if (!line) continue;
       const match = line.match(DURATION);
