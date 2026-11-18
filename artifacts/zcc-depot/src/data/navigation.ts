@@ -63,7 +63,6 @@ export const NAV: NavItem[] = [
     href: "/demos", label: "Demo", children: [
       { label: "Demo Blueprint", href: "/demos#agenda" },
       { label: "Demo Journey (coming soon)", href: "/demos/journey" },
-      { label: "Guided Walkthrough", href: "/demos#guided-demo" },
       { label: "Demo Environment", href: "/demos/instance-details" },
       { label: "Demo Research", href: "/demos/brief" },
       { label: "Demo Agenda", href: "/agenda" },
