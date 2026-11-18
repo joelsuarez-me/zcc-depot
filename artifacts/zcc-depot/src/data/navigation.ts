@@ -17,8 +17,7 @@ export const NAV_RELATED_PAGES: Record<string, SubNavItem[]> = { "Demo": [...COM
 
 export const NAV: NavItem[] = [
   {
-    href: "/", label: "Platform Overview", children: [
-      { label: "Welcome", href: "/#overview" },
+    href: "/", label: "Welcome", children: [
       { label: "Platform", href: "/#platform" },
       { label: "How It Works", href: "/#how-it-works" },
       { label: "Executive Overview", href: "/rooms/executive-overview" },
