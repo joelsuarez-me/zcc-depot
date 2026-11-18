@@ -67,7 +67,8 @@ const [app, nav, labels, search, page] = await Promise.all(
     .map(path => readFile(`${root}/src/${path}`, "utf8")),
 );
 check(app.includes('<Route path="/demos/journey" component={DemoJourney} />'), "normal SPA route registered");
-check(nav.includes('{ label: "Demo Journey", href: "/demos/journey" }'), "shared navigation includes journey");
+check(nav.includes('{ label: "Demo Journey (coming soon)", href: "/demos/journey" }'), "shared navigation includes journey coming-soon label");
+check(page.includes('data-testid="callout-coming-soon"') && page.includes(">Coming soon</h2>"), "page displays coming-soon callout");
 check(labels.includes('"/demos/journey": { label: "Demo Journey", parent: "/demos" }'), "breadcrumb points to Demo");
 check(search.includes('page("demo-journey"'), "shared search and derived site map discover page");
 check(page.includes("<PageHero") && page.includes("<Section>"), "existing layout components reused");

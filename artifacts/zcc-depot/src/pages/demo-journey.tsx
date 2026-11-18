@@ -167,6 +167,13 @@ export default function DemoJourney() {
       </PageHero>
 
       <Section>
+        <div role="note" aria-label="Demo Journey availability" className="mb-5 flex items-start gap-3 rounded-2xl border border-[#203524]/20 bg-[#D1F470]/25 px-4 py-4 text-[#203524]" data-testid="callout-coming-soon">
+          <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold">Coming soon</h2>
+            <p className="mt-1 text-sm leading-relaxed">Demo Journey is in development. Explore the preview below; the experience may change before release.</p>
+          </div>
+        </div>
         <div role="status" aria-live="polite" className="min-h-0">
           {notice && (
             <div className={`mb-4 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${notice.kind === "error" ? "border-[#a2361f]/40 bg-[#f7e6e0] text-[#5c1d10]" : notice.kind === "ok" ? "border-[#203524]/20 bg-[#D1F470]/40" : "border-[#11110D]/10 bg-[#ECECE6]"}`} data-testid="text-notice">
