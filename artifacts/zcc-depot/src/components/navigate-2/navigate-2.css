@@ -139,3 +139,41 @@ input[type=range].n2-range{width:100%;accent-color:var(--n2-forest)}
 html[data-hero-motion="paused"] .n2 *::before,
 html[data-hero-motion="paused"] .n2 *::after,
 html[data-hero-motion="paused"] .n2 *{animation-play-state:paused!important}
+
+/* Action headlines */
+.n2-action{position:relative;display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;padding:.9rem 1.2rem;border-radius:1.25rem;background:var(--n2-ink);color:var(--n2-lime);overflow:hidden;box-shadow:0 22px 40px -28px rgba(32,53,36,.8)}
+.n2-action-num{font-family:var(--app-font-mono);font-size:.85rem;font-weight:500;display:grid;place-items:center;flex-shrink:0;width:2.6rem;height:2.6rem;border-radius:.8rem;background:var(--n2-lime);color:var(--n2-ink)}
+.n2-action-text{font-size:clamp(1.7rem,4.6vw,3.4rem);font-weight:800;letter-spacing:-.035em;line-height:1.02;min-width:0;text-shadow:0 2px 0 #203524,0 5px 14px rgba(0,0,0,.45);overflow-wrap:anywhere}
+.n2-action-word{display:inline-block;max-width:100%;overflow-wrap:anywhere;animation:n2-word .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes n2-word{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
+.n2-action-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--n2-lime),#6FD3E0,var(--n2-amber));transform-origin:left;animation:n2-fill 1.2s .3s cubic-bezier(.2,.7,.2,1) both}
+.n2-action::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-30%;background:linear-gradient(90deg,transparent,rgba(209,244,112,.14),transparent);animation:n2-sheen 5s 1s ease-in-out infinite;pointer-events:none}
+@keyframes n2-sheen{0%,60%{transform:translateX(0)}100%{transform:translateX(450%)}}
+
+/* Report showcases */
+.n2-show-disclaimer{border-radius:1rem;border:2px dashed var(--n2-amber);background:var(--n2-amber-soft);color:#5a3d0c;padding:.8rem 1rem;font-size:.9rem;font-weight:600}
+.n2-show{border-radius:1.6rem;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),#11110D;color:var(--n2-paper);padding:1.1rem;overflow:hidden;min-width:0;border:1px solid rgba(245,245,242,.08);transition:transform .3s}
+@media(min-width:768px){.n2-show{padding:1.8rem}}
+.n2-show:hover{transform:translateY(-3px)}
+.n2-show-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem}
+.n2-show-idx{font-family:var(--app-font-mono);background:var(--acc);color:var(--n2-ink);border-radius:.5rem;padding:.15rem .5rem}
+.n2-show-chip{border-radius:999px;border:1px solid rgba(245,245,242,.2);padding:.15rem .6rem}
+.n2-show-chip.is-win{color:var(--acc);border-color:var(--acc)}
+.n2-show-chip.is-soon{background:var(--n2-amber);color:var(--n2-ink);border-color:var(--n2-amber)}
+.n2-show-link{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;background:var(--acc);color:var(--n2-ink);padding:.55rem 1rem;font-weight:700;font-size:.88rem;transition:transform .15s}
+.n2-show-link:hover{transform:translateY(-2px)}
+.n2-show-body{margin-top:1.25rem}
+.n2-show-panel{border-radius:1.1rem;background:rgba(245,245,242,.05);border:1px solid rgba(245,245,242,.08);padding:1rem;min-width:0}
+.n2-show-kpi{border-radius:1rem;background:rgba(245,245,242,.06);padding:.9rem;border-top:3px solid var(--acc);min-width:0;animation:n2-in .6s cubic-bezier(.2,.7,.2,1) both}
+.n2-show-kpi.is-warn{border-top-color:#FF9A6B}
+.n2-show-big{font-size:clamp(1.8rem,3.6vw,2.8rem);font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.n2-show-track{display:block;margin-top:.35rem;height:.75rem;border-radius:999px;background:rgba(245,245,242,.08);overflow:hidden}
+.n2-show-fill{display:block;height:100%;width:100%;border-radius:999px;transform-origin:left;animation:n2-grow 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes n2-grow{from{scale:0 1}to{scale:1 1}}
+.n2-show-foot{margin-top:1rem;font-size:.75rem;color:rgba(245,245,242,.55)}
+@media (prefers-reduced-motion:reduce){.n2-action-word,.n2-action-bar,.n2-action::after,.n2-show-fill,.n2-show-kpi{animation:none!important}.n2-show{transition:none}}
+html[data-hero-motion="paused"] .n2-action-word,
+html[data-hero-motion="paused"] .n2-action-bar,
+html[data-hero-motion="paused"] .n2-show-fill,
+html[data-hero-motion="paused"] .n2-show-kpi{animation:none!important}
+@media(max-width:480px){.n2-action{gap:.6rem;padding:.85rem}.n2-action-num{width:2rem;height:2rem}.n2-action-text{font-size:1.7rem}.n2-show-panel{padding:.8rem}}

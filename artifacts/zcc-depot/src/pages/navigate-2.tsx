@@ -11,7 +11,8 @@ import { RoundRobin, Weighted } from "@/components/navigate-2/allocation";
 import { Broadcast } from "@/components/navigate-2/broadcast";
 import { FollowUp } from "@/components/navigate-2/follow-up";
 import { Workspace } from "@/components/navigate-2/workspace";
-import { Analytics } from "@/components/navigate-2/analytics";
+import { ReportShowcase } from "@/components/navigate-2/report-showcase";
+import { ActionTitle } from "@/components/navigate-2/action-title";
 import { ArchitectureExplorer } from "@/components/navigate-2/architecture";
 import { DealCloser, Modernize } from "@/components/navigate-2/deal-closer";
 import { NoteList, SceneNotes } from "@/components/navigate-2/shared";
@@ -86,38 +87,43 @@ export default function Navigate2() {
       </Section>
 
       <Section id="zip-routing" tone="white">
+        <ActionTitle n="01" text="Intelligent ZIP code routing" />
         <SectionHead permalinkId="zip-routing" eyebrow="Intelligent ZIP code routing" title="Route by intelligence, not just the next free agent." lede="Edit the buyer's ZIP, value, priority, experience requirement and language. Watch the rules fire." />
         <ZipRouting key={`zip-${k}`} />
         <SceneNotes roomId="navigate-2-scene-2" label="ZIP routing" />
       </Section>
 
       <Section id="allocation">
+        <ActionTitle n="02" text="Round Robin allocation" />
         <SectionHead permalinkId="allocation" eyebrow="Round Robin and weighted routing" title="Fair rotation. Strategic weighting." lede="Two allocation strategies a brokerage might combine, each with its own eligibility rules." />
         <div className="grid gap-5"><RoundRobin key={`rr-${k}`} /><Weighted key={`w-${k}`} /></div>
         <SceneNotes roomId="navigate-2-scene-3" label="Allocation" />
       </Section>
 
       <Section id="broadcast" tone="white">
+        <ActionTitle n="03" text="First-answer-wins broadcast" />
         <SectionHead permalinkId="broadcast" eyebrow="Broadcast routing" title="First answer wins. Everyone else stands down." lede="A conceptual custom orchestration pattern, clearly separated from standard queue routing." />
         <Broadcast key={`bc-${k}`} />
         <SceneNotes roomId="navigate-2-scene-4" label="Broadcast" />
       </Section>
 
       <Section id="follow-up">
+        <ActionTitle n="04" text="Automated lead follow-up" />
         <SectionHead permalinkId="follow-up" eyebrow="Automated lead follow-up" title="Engage in minutes, within the rules." lede="Choose what happens next and toggle the safeguard checks that gate every outbound attempt." />
         <FollowUp key={`fu-${k}`} />
         <SceneNotes roomId="navigate-2-scene-5" label="Follow-up" />
       </Section>
 
       <Section id="workspace" tone="white">
+        <ActionTitle n="05" text="Agent workspace" />
         <SectionHead permalinkId="workspace" eyebrow="Agent experience and warm transfer" title="Context arrives before the agent says hello." lede="Answer, hold, consult, transfer and disposition the call. Only legal transitions are enabled." />
         <Workspace key={`ws-${k}`} onNotesChange={v => { hasNotes.current = v; }} />
         <SceneNotes roomId="navigate-2-scene-6" label="Workspace" />
       </Section>
 
       <Section id="analytics">
-        <SectionHead permalinkId="analytics" eyebrow="Supervisor analytics" title="From operational signal to booked appointment." lede="One consistent, seeded sample dataset drives every KPI and chart." />
-        <Analytics key={`an-${k}`} />
+        <SectionHead permalinkId="analytics" eyebrow="Real-time dashboards concept" title="Three supervisor views worth waiting for." lede="Coming soon design concept reports drawn directly from the real-time dashboards resource. Fictional sample data, not connected and not the Navigate lead sample." />
+        <ReportShowcase key={`an-${k}`} />
         <SceneNotes roomId="navigate-2-scene-7" label="Analytics" />
       </Section>
 
