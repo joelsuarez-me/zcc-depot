@@ -36,6 +36,22 @@ try {
   assert.equal(agenda.conversation.split("\n").length, 7);
   assert.match(agenda.conversation, /1\. Customer priorities \(9 min\)/);
   assert.match(agenda.description, /50 minutes/);
+  const legacy = { length: custom.length, edits: custom.edits };
+  assert.equal(lib.validateBlueprint(legacy).painPoints, "");
+  assert.equal(lib.validateBlueprint(legacy).businessOutcomes, "");
+  custom.painPoints = "Long queues\nDisconnected tools";
+  custom.businessOutcomes = "Reduce wait times\nImprove agent productivity";
+  const restored = lib.validateBlueprint(JSON.parse(JSON.stringify(custom)));
+  assert.deepEqual(restored, custom, "Customer context survives browser save and reload");
+  const contextualAgenda = lib.blueprintToAgenda(restored);
+  assert.equal(contextualAgenda.problems, `Pain points to validate:\n${custom.painPoints}`);
+  assert.equal(contextualAgenda.outcomes, custom.businessOutcomes);
+  assert.equal(contextualAgenda.conversation, agenda.conversation);
+  for (const key of ["painPoints", "businessOutcomes"]) {
+    for (const value of [42, {}, "a".repeat(10001)]) {
+      assert.throws(() => lib.validateBlueprint({ ...custom, [key]: value }));
+    }
+  }
   for (const minutes of [0, -1, 1.5, 181, NaN, Infinity]) {
     const bad = structuredClone(custom); bad.edits[0].minutes = minutes;
     assert.throws(() => lib.validateBlueprint(bad));
@@ -51,7 +67,7 @@ try {
     setItem: (key, value) => map.set(key, value),
   };
   const token = lib.storeBlueprintDraft(custom);
-  assert.deepEqual(lib.readBlueprintDraft(token), agenda);
+  assert.deepEqual(lib.readBlueprintDraft(token), contextualAgenda);
   assert.notEqual(lib.storeBlueprintDraft(custom), token);
   assert.throws(() => lib.readBlueprintDraft("not-a-token"));
   map.clear();

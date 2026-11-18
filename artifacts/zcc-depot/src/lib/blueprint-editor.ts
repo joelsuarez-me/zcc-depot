@@ -3,7 +3,7 @@ import { EMPTY_AGENDA, type AgendaFields } from "@/data/agenda-template";
 
 export const BLUEPRINT_STORAGE_KEY = "zcc-depot:blueprint:v1";
 const DRAFT_PREFIX = "zcc-depot:blueprint-agenda:";
-export type BlueprintSettings = { length: SessionLength; edits: BlueprintEdit[] };
+export type BlueprintSettings = { length: SessionLength; edits: BlueprintEdit[]; painPoints: string; businessOutcomes: string };
 
 export function validateBlueprint(value: unknown): BlueprintSettings {
   const input = value as BlueprintSettings | null;
@@ -18,11 +18,19 @@ export function validateBlueprint(value: unknown): BlueprintSettings {
     }
     return { id: stage.id, title: edit.title.trim(), minutes: edit.minutes };
   });
-  return { length: input.length, edits };
+  // Older browser-saved blueprints do not contain customer context.
+  const context = (key: "painPoints" | "businessOutcomes") => {
+    const text = input[key] ?? "";
+    if (typeof text !== "string" || text.length > 10000) {
+      throw new Error("Pain points and business outcomes must each be text of 10,000 characters or fewer.");
+    }
+    return text;
+  };
+  return { length: input.length, edits, painPoints: context("painPoints"), businessOutcomes: context("businessOutcomes") };
 }
 
 export function blueprintDefaults(length: SessionLength): BlueprintSettings {
-  return { length, edits: BLUEPRINT_STAGES.map(stage => ({ id: stage.id, title: stage.title, minutes: stage.minutes[length] })) };
+  return { length, edits: BLUEPRINT_STAGES.map(stage => ({ id: stage.id, title: stage.title, minutes: stage.minutes[length] })), painPoints: "", businessOutcomes: "" };
 }
 
 export function blueprintToAgenda(settings: BlueprintSettings): AgendaFields {
@@ -33,7 +41,8 @@ export function blueprintToAgenda(settings: BlueprintSettings): AgendaFields {
     ...EMPTY_AGENDA,
     description: `Zendesk Contact Center demonstration · ${total} minutes`,
     conversation: stages.map(stage => `${stage.number}. ${stage.title} (${stage.durationSeconds / 60} min)`).join("\n"),
-    outcomes: "Agree on the customer's success measures, validate the demonstrated capabilities, and confirm next steps.",
+    problems: valid.painPoints.trim() ? `Pain points to validate:\n${valid.painPoints.trim()}` : "",
+    outcomes: valid.businessOutcomes.trim() || "Agree on the customer's success measures, validate the demonstrated capabilities, and confirm next steps.",
   };
 }
 

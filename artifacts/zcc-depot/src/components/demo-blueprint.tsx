@@ -25,13 +25,15 @@ export function DemoBlueprint() {
   });
   const [length, setLength] = useState<SessionLength>(initial.settings.length);
   const [edits, setEdits] = useState(initial.settings.edits);
+  const [painPoints, setPainPoints] = useState(initial.settings.painPoints);
+  const [businessOutcomes, setBusinessOutcomes] = useState(initial.settings.businessOutcomes);
   const [saved, setSaved] = useState(JSON.stringify(initial.settings));
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(initial.error);
   const [index, setIndex] = useState(0);
   const [cues, setCues] = useState(true);
-  const settings = { length, edits };
+  const settings = { length, edits, painPoints, businessOutcomes };
   const dirty = JSON.stringify(settings) !== saved;
   useUnsavedShortlist(dirty, false, "This blueprint has unsaved edits. Leave without saving the blueprint in this browser?");
   const stages = useMemo(() => buildBlueprintTimeline(length, edits.map(edit => ({
@@ -91,6 +93,24 @@ export function DemoBlueprint() {
       </div>
       {error && <p role="alert" className="mb-3 text-sm text-red-800">{error}</p>}
       {message && <p role="status" className="mb-3 text-sm text-[#203524]">{message}</p>}
+      <fieldset className="mb-4 min-w-0 rounded-2xl border border-[#203524]/20 bg-[#FBFBF8] p-4">
+        <legend className="px-2 text-sm font-semibold">Customer priorities · optional</legend>
+        <p id="blueprint-context-help" className="mb-3 text-xs text-[#11110D]/65">Enter one item per line. These details save with your Blueprint and carry into the editable agenda when you select Convert to Agenda.</p>
+        <div className="grid min-w-0 gap-3 md:grid-cols-2">
+          <label className="min-w-0 text-sm font-semibold">Pain points
+            <textarea value={painPoints} maxLength={10000} rows={3} aria-describedby="blueprint-context-help" data-testid="blueprint-pain-points"
+              placeholder={"Long customer wait times\nAgents switching between tools"}
+              onChange={event => { setPainPoints(event.target.value); setMessage(""); }}
+              className="mt-1 w-full resize-y rounded-lg border border-[#203524]/25 bg-white px-3 py-2 text-base font-normal" />
+          </label>
+          <label className="min-w-0 text-sm font-semibold">Business outcomes
+            <textarea value={businessOutcomes} maxLength={10000} rows={3} aria-describedby="blueprint-context-help" data-testid="blueprint-business-outcomes"
+              placeholder={"Reduce customer wait times\nGive agents a connected workspace"}
+              onChange={event => { setBusinessOutcomes(event.target.value); setMessage(""); }}
+              className="mt-1 w-full resize-y rounded-lg border border-[#203524]/25 bg-white px-3 py-2 text-base font-normal" />
+          </label>
+        </div>
+      </fieldset>
       {editing && <fieldset id="blueprint-topic-editor" className="mb-4 grid gap-3 rounded-2xl border border-[#203524]/20 bg-[#FBFBF8] p-4">
         <legend className="px-2 text-sm font-semibold">Customize all seven stages</legend>
         {edits.map((edit, i) => <div key={edit.id} className="grid grid-cols-[minmax(0,1fr)_6rem] items-end gap-3">
