@@ -17,9 +17,9 @@ try {
   for (const length of [30, 45, 60]) {
     const settings = lib.blueprintDefaults(length);
     assert.equal(settings.edits.length, 7);
-    assert.match(settings.painPoints, /Inconsistent speed-to-lead/);
-    assert.match(settings.businessOutcomes, /qualified showing appointments/);
-    assert.match(settings.useCases, /Spanish-language/);
+    assert.equal(settings.painPoints, "");
+    assert.equal(settings.businessOutcomes, "");
+    assert.equal(settings.useCases, "");
     assert.deepEqual(lib.validateBlueprint(JSON.parse(JSON.stringify(settings))), settings);
     const stages = lib.buildBlueprintTimeline(length, settings.edits);
     assert.equal(stages.at(-1).endSeconds, length * 60);
@@ -27,13 +27,14 @@ try {
   const custom = lib.blueprintDefaults(45);
   assert.deepEqual(custom.edits.map(edit => edit.minutes), [4, 6, 10, 7, 6, 4, 8]);
   assert.deepEqual(custom.edits.map(edit => edit.title), [
-    "Align on outcomes", "Customer entry & AI handoff", "Intelligent lead routing & agent context",
-    "Voice Copilot & lead follow-up", "Supervisor analytics & operational control",
-    "Architecture & technical confidence", "Business value & next steps",
+    "Align on outcomes", "Customer entry & handoff", "Agent workspace & context",
+    "Voice Copilot & wrap-up", "Voice QA & operational control",
+    "Architecture & confidence", "Business value & next step",
   ]);
   for (const stage of lib.buildBlueprintTimeline(45)) {
     assert.ok(stage.value && stage.presenterCue && stage.proof && stage.transition && stage.links.length);
     assert.ok(stage.links.every(link => !link.href.includes("utm_source")));
+    assert.doesNotMatch(JSON.stringify(stage), /navigate-2|Navigate 2\.0|Zillow/);
   }
   custom.useCases = "";
   custom.edits[0] = { ...custom.edits[0], title: "Customer priorities", minutes: 9 };

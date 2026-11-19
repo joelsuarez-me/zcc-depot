@@ -50,3 +50,9 @@ Keep the Demo Agenda Print PDF controls easy to discover on phones as well as de
 **Why:** The user repeated the Print PDF request after being unable to find the controls in the published phone view.
 
 **How to apply:** Communicate save-first requirements visibly rather than hiding export controls, and explicitly distinguish Preview changes from what is currently published.
+
+Keep Demo Blueprint independent from Navigate 2.0.
+
+**Why:** The user requested removing any links between Demo Blueprint and Navigate 2.0.
+
+**How to apply:** Do not reintroduce Navigate-specific defaults, import actions, or cross-links into Demo Blueprint. Preserve user-saved edits.

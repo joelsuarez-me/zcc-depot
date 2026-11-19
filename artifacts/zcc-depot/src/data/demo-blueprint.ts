@@ -1,5 +1,4 @@
 import { DEMO_URL, LINKS, RESOURCES } from "./content.ts";
-import { NAVIGATE_STAGE_CONTENT } from "./navigate-blueprint-content";
 
 export const SESSION_LENGTHS = [30, 45, 60] as const;
 export type SessionLength = (typeof SESSION_LENGTHS)[number];
@@ -20,7 +19,7 @@ export type BlueprintStage = {
   productNotes?: readonly { label: string; description: string }[];
 };
 
-export const BLUEPRINT_DESCRIPTION = "Navigate 2.0: a real estate lead journey—from buyer inquiry and routing to agent engagement, follow-up, and a measurable technical pilot.";
+export const BLUEPRINT_DESCRIPTION = "Plan a customer-focused demonstration with editable topics, timings, pain points, use cases, and business outcomes.";
 export const BLUEPRINT_TIMING_NOTE = "Times are elapsed from the session start. Transitions and closing questions are included.";
 export const BLUEPRINT_DISCLAIMER = "Demonstrate capabilities enabled in your environment. Availability, licensing, and configuration vary; confirm current scope with Zendesk.";
 
@@ -127,10 +126,7 @@ const BASE_BLUEPRINT_STAGES: readonly BlueprintStage[] = [
 ];
 
 // Preserve stable stage identifiers and the established 30/45/60-minute timing.
-export const BLUEPRINT_STAGES: readonly BlueprintStage[] = BASE_BLUEPRINT_STAGES.map(stage => ({
-  ...stage,
-  ...NAVIGATE_STAGE_CONTENT[stage.id],
-}));
+export const BLUEPRINT_STAGES: readonly BlueprintStage[] = BASE_BLUEPRINT_STAGES;
 
 export type TimedBeat = BlueprintBeat & { startSeconds: number; endSeconds: number; durationSeconds: number };
 export type TimedStage = BlueprintStage & {
