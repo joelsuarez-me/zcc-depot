@@ -182,10 +182,10 @@ function Breadcrumbs() {
       <ol className="flex min-w-0 items-center gap-1 text-sm">
         {trail.map((t, i) => {
           const last = i === trail.length - 1;
-          const linkable = !last && t.href !== "/rooms";
+          const linkable = t.href === "/" || (!last && t.href !== "/rooms");
           return (
             <li key={t.href} className={`flex min-w-0 items-center gap-1 ${!last ? "hidden md:flex" : ""}`}>
-              {linkable ? <Link href={t.href} className="truncate text-[#11110D]/55 hover:text-[#11110D]" data-testid={`link-crumb-${i}`}>{t.label}</Link>
+              {linkable ? <Link href={t.href} className={`truncate hover:text-[#11110D] ${last ? "font-semibold text-[#11110D]" : "text-[#11110D]/55"}`} aria-current={last ? "page" : undefined} data-testid={`link-crumb-${i}`}>{t.label}</Link>
                 : <span className={`truncate ${last ? "font-semibold text-[#11110D]" : "text-[#11110D]/55"}`} aria-current={last ? "page" : undefined}>{t.label}</span>}
               {!last && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#11110D]/30" aria-hidden />}
             </li>
