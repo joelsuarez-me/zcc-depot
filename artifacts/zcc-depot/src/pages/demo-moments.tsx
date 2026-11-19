@@ -58,11 +58,11 @@ export default function DemoMoments() {
           <path className="dm-path-base" d="M20 170 C80 170 60 70 140 70 S205 170 260 170 S330 80 380 80 S455 170 500 170 S580 90 630 90 S700 170 750 170 S830 90 870 90 S940 170 980 170" />
           <path className="dm-path-progress" pathLength="100" style={{ strokeDasharray: "100", strokeDashoffset: 100 - (step / (journey.moments.length - 1)) * 100 }} d="M20 170 C80 170 60 70 140 70 S205 170 260 170 S330 80 380 80 S455 170 500 170 S580 90 630 90 S700 170 750 170 S830 90 870 90 S940 170 980 170" />
         </svg>
-        {journey.moments.map((moment, i) => <button key={i} aria-label={`Go to moment ${i+1}: ${replaceTokens(moment.title)}`} aria-current={i === step ? "step" : undefined} className={`dm-node dm-node-${i} ${i <= step ? "is-past" : ""} ${i === step ? "is-active" : ""} ${i >= 5 ? "dm-node-caption-left" : ""}`} style={{ left: `${2 + i * 12}%`, top: ["68%","28%","68%","30%","68%","32%","68%","32%","68%"][i] }} onClick={() => { setStep(i); setPlaying(false); }}><span>{String(i+1).padStart(2,"0")}</span>{i === step && <strong key={step} className="dm-node-caption" aria-hidden="true"><small>{moment.tag.replace(/^\d+\s*·\s*/, "")}</small>{replaceTokens(moment.title)}</strong>}</button>)}
+        {journey.moments.map((moment, i) => <button key={i} aria-label={`Go to moment ${i+1}: ${replaceTokens(moment.title)}`} aria-current={i === step ? "step" : undefined} className={`dm-node dm-node-${i} ${i <= step ? "is-past" : ""} ${i === step ? "is-active" : ""}`} style={{ left: `${2 + i * 12}%`, top: ["68%","28%","68%","30%","68%","32%","68%","32%","68%"][i] }} onClick={() => { setStep(i); setPlaying(false); }}><span>{String(i+1).padStart(2,"0")}</span></button>)}
         <div className="dm-image-caption"><span>LIVE JOURNEY MAP</span><b>AI-powered service · human when it matters</b></div>
         <button className="dm-zoom-launch" onClick={() => { setZoom(1); setZoomOpen(true); }} aria-label="Open and zoom the journey map"><Maximize2 size={17}/><span>Expand journey</span></button>
       </div>
-      <div className="dm-story-card" aria-live="polite"><div className="dm-story-copy"><span className="dm-story-tag">{active?.tag}</span><h3>{replaceTokens(active?.title ?? "")}</h3><p>{replaceTokens(active?.detail ?? "")}</p></div><div className="dm-story-meta"><span>JOURNEY PROGRESS</span><b>{progress}</b><div className="dm-progress"><i style={{ width: progress }} /></div></div></div>
+      <div className="dm-story-card" aria-live={zoomOpen ? "off" : "polite"}><div className="dm-story-copy"><span className="dm-callout-number" aria-hidden="true">{String(step+1).padStart(2,"0")}</span><div><span className="dm-story-tag">{active?.tag}</span><h3>{replaceTokens(active?.title ?? "")}</h3><p>{replaceTokens(active?.detail ?? "")}</p></div></div><div className="dm-story-meta"><span>JOURNEY PROGRESS</span><b>{progress}</b><div className="dm-progress"><i style={{ width: progress }} /></div></div></div>
       <ol className="dm-print-moments">{journey.moments.map((moment,i)=><li key={i}><span>{String(i+1).padStart(2,"0")} · {replaceTokens(moment.tag.replace(/^\d+\s*·\s*/,""))}</span><h3>{replaceTokens(moment.title)}</h3><p>{replaceTokens(moment.detail)}</p></li>)}</ol>
     </section>
 
@@ -85,8 +85,12 @@ export default function DemoMoments() {
             <path className="dm-path-base" d="M20 170 C80 170 60 70 140 70 S205 170 260 170 S330 80 380 80 S455 170 500 170 S580 90 630 90 S700 170 750 170 S830 90 870 90 S940 170 980 170"/>
             <path className="dm-path-progress" pathLength="100" style={{strokeDasharray:"100",strokeDashoffset:100-(step/(journey.moments.length-1))*100}} d="M20 170 C80 170 60 70 140 70 S205 170 260 170 S330 80 380 80 S455 170 500 170 S580 90 630 90 S700 170 750 170 S830 90 870 90 S940 170 980 170"/>
           </svg>
-          {journey.moments.map((moment,i)=><button key={i} className={`dm-zoom-node ${i<=step?"is-past":""} ${i===step?"is-active":""}`} style={{left:`${2+i*12}%`,top:["68%","28%","68%","30%","68%","32%","68%","32%","68%"][i]}} onClick={()=>{setStep(i);setPlaying(false);}} aria-current={i===step?"step":undefined} aria-label={`Moment ${i+1}: ${replaceTokens(moment.title)}`}><b>{String(i+1).padStart(2,"0")}</b>{i===step && <span>{replaceTokens(moment.title)}</span>}</button>)}
+          {journey.moments.map((moment,i)=><button key={i} className={`dm-zoom-node ${i<=step?"is-past":""} ${i===step?"is-active":""}`} style={{left:`${2+i*12}%`,top:["68%","28%","68%","30%","68%","32%","68%","32%","68%"][i]}} onClick={()=>{setStep(i);setPlaying(false);}} aria-current={i===step?"step":undefined} aria-label={`Moment ${i+1}: ${replaceTokens(moment.title)}`}><b>{String(i+1).padStart(2,"0")}</b></button>)}
         </div>
+      </div>
+      <div className="dm-expanded-callout" aria-live="polite">
+        <span className="dm-callout-number" aria-hidden="true">{String(step+1).padStart(2,"0")}</span>
+        <div><small>{active?.tag}</small><strong>{replaceTokens(active?.title ?? "")}</strong></div>
       </div>
       <div className="dm-zoom-footer"><span>Select any moment · Zoom in for detail</span><div>
         <button disabled={step===0} onClick={()=>{setStep(s=>Math.max(0,s-1));setPlaying(false);}} aria-label="Previous moment"><ArrowLeft/>Previous</button>
