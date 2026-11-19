@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { ArrowDown, ArrowRight, ArrowUp, Check, Pause, Play, Minus } from "lucide-react";
 import { PageHero, Ext } from "@/components/kit";
 import { RoomSection, SourceNote, StatusTag } from "@/components/room-kit";
-import { SectionSourceReview, SourceReviewRegister } from "@/components/how-it-works-review";
+import { SectionSourceReview } from "@/components/how-it-works-review";
 import { LINKS } from "@/data/content";
 import {
   SLIDES, CHAPTERS, EVOLUTION, LAYERS, AWS_SERVICES, ANATOMY, SYSFLOW, ROUTE_STEPS,
@@ -101,12 +101,10 @@ export default function ResourceHowItWorks() {
     <div className={`hiw ${paused ? "hiw-paused" : ""}`}>
       <PageHero eyebrow="Overview · How it works (Detailed)" title="How Zendesk Contact Center works" lede="Amazon Connect telephony and routing, the Zendesk Resolution Platform on top: 22 sections converted from the November 2025 reference deck.">
         <a href="#contents" className="room-chip" data-testid="link-hero-contents">Guide contents<ArrowDown className="h-3.5 w-3.5" aria-hidden /></a>
-        <a href="#source-review-register" className="room-chip" data-testid="link-hero-source-reviews">Current source reviews<ArrowDown className="h-3.5 w-3.5" aria-hidden /></a>
         <Link href="/architecture/system-overview" className="room-chip" data-testid="link-hero-system-overview">Detailed system overview<ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>
       </PageHero>
 
       <div className="mx-auto max-w-7xl px-5 pb-16 md:px-8">
-        <SourceReviewRegister />
         <div className="hiw-bar" role="region" aria-label="Guide controls">
           <div className="flex min-w-0 items-center gap-2 text-sm">
             <span className="hiw-src" data-testid="text-current-slide">Slide {activeSlide.n} / 22</span>

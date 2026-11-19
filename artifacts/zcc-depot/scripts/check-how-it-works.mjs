@@ -43,7 +43,6 @@ for(const slide of SLIDES){
  ok(text(find("source-review-"+slide.id)).includes(review.difference),"visible difference note "+slide.id);
  ok(text(find("source-review-"+slide.id)).includes(review.humanReview.status==="pending"?"Human review pending":"Human reviewed by"),"visible approval state "+slide.id);
  ok(find("review-details-"+slide.id).props.open!==true,"evidence starts collapsed "+slide.id);
- ok(tree.root.findAllByType("a").some(a=>a.props.href==="#review-"+slide.id),"review-register permalink "+slide.id);
  for(const c of review.capabilities){
   ok(c.capability.length>0&&c.note.length>30&&c.sources.length>0,"capability-level evidence "+slide.id);
   for(const key of c.sources){
@@ -57,8 +56,8 @@ for(const slide of SLIDES){
  }
 }
 ok(usedSources.size===Object.keys(REVIEW_SOURCES).length,"no uncited source records");
-ok(text(find("source-review-register")).includes("not a current feature inventory"),"historical guide labeled clearly");
-ok(text(find("text-human-review-status")).includes(Object.values(SECTION_REVIEWS).filter(r=>r.humanReview.status==="approved").length+" of 22"),"source checks do not count as human approvals");
+ok(tree.root.findAllByProps({"data-testid":"source-review-register"}).length===0,"introductory source-review notice removed");
+ok(tree.root.findAllByType("a").every(a=>a.props.href!=="#source-review-register"),"no dangling source-review register link");
 ok(text(find("source-review-basic-voice-call")).includes("not confirmed as available"),"Voice AI conflict is visible");
 ok(text(find("source-review-zendesk-knowledge")).includes("specifically names help-center"),"knowledge source scope correction visible");
 ok(tree.root.findAll(n=>n.props["data-slide"]).length===22,"22 source-slide wrappers");
