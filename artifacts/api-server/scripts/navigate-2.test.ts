@@ -201,6 +201,12 @@ test("signed-in presenter receives all eight validated scene briefings", async (
   assert.equal(response.status, 200);
   const data = GetPresenterContentResponse.parse(await response.json());
   assert.equal(data.rooms.filter(r => /^navigate-2-scene-[1-8]$/.test(r.id)).length, 8);
+  for (let i = 2; i <= 8; i++) {
+    const scene = data.rooms.find(r => r.id === `navigate-2-scene-${i}`)!;
+    assert.equal(scene.speakerNotes.length, 2, "each active scene has a cue and transition");
+    assert(scene.speakerNotes[0].trim().split(/\s+/).length <= 45, "spoken cue stays concise");
+    assert(scene.speakerNotes[1].trim().split(/\s+/).length <= 30, "transition stays concise");
+  }
   const briefing = data.rooms.find(r => r.id === "navigate-2")!;
   assert.equal(briefing.discoveryQuestions.length, 10);
   assert.equal(briefing.objections.length, 4);

@@ -83,15 +83,19 @@ function SceneNotesBody({ roomId }: { roomId: string }) {
   const { data, isLoading, isError, refetch } = usePresenterContent();
   const room = data?.rooms?.find(r => r.id === roomId);
   return (
-    <details className="mt-4 rounded-2xl border border-[#203524]/25 bg-[#203524] p-4 text-[#F5F5F2] on-dark" data-testid={`notes-${roomId}`}>
-      <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#D1F470]"><LockKeyhole className="h-4 w-4" aria-hidden />Presenter guidance (signed-in only)</summary>
+    <details open className="mt-4 rounded-2xl border border-[#203524]/25 bg-[#203524] p-4 text-[#F5F5F2] on-dark" data-testid={`notes-${roomId}`}>
+      <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#D1F470]"><LockKeyhole className="h-4 w-4" aria-hidden />Presenter cue (signed-in only)</summary>
       <div className="mt-3 text-sm">
         {isLoading ? <div className="space-y-2" aria-busy="true">{[80, 60, 70].map(w => <div key={w} className="h-3 rounded-full bg-[#F5F5F2]/10" style={{ width: `${w}%` }} />)}</div>
           : isError ? <div><p className="text-[#F5F5F2]/75">Presenter guidance could not be loaded. Your account may not have access.</p><button type="button" className="depot-btn depot-btn-lime mt-2" onClick={() => void refetch()} data-testid={`button-retry-${roomId}`}>Retry</button></div>
           : !room ? <p className="text-[#F5F5F2]/60">No guidance has been published for this scene yet.</p>
           : (
-            <div className="grid gap-4 md:grid-cols-2">
-              <NoteList title="Talk track" items={room.speakerNotes} />
+            <div className="space-y-3">
+              <p className="max-w-3xl leading-relaxed" data-testid={`cue-${roomId}`}>{room.speakerNotes[0]}</p>
+              {room.speakerNotes[1] && <p className="max-w-3xl border-l-2 border-[#D1F470] pl-3 leading-relaxed text-[#D1F470]" data-testid={`transition-${roomId}`}><strong>Transition: </strong>{room.speakerNotes[1]}</p>}
+              <details>
+                <summary className="cursor-pointer text-xs text-[#F5F5F2]/70">Technical notes and discovery</summary>
+                <div className="mt-3 grid gap-4 md:grid-cols-2">
               <NoteList title="Technical notes" items={room.technicalPoints} />
               {room.discoveryQuestions?.length > 0 && <NoteList title="Discovery" items={room.discoveryQuestions} />}
               {room.objections?.length > 0 && (
@@ -99,6 +103,8 @@ function SceneNotesBody({ roomId }: { roomId: string }) {
                   <dl className="space-y-2">{room.objections.map((o, i) => <div key={i} className="rounded-xl bg-[#F5F5F2]/6 p-2.5"><dt className="font-semibold text-[#D1F470]">{o.question}</dt><dd className="mt-1 text-[#F5F5F2]/80">{o.answer}</dd></div>)}</dl>
                 </div>
               )}
+                </div>
+              </details>
             </div>
           )}
       </div>
