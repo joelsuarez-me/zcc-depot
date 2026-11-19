@@ -39,9 +39,7 @@ export default function Home() {
       </Section>
 
       <Section tone="white">
-        <SectionHead id="features" num="03" eyebrow="Features" title="Explore the power of Zendesk Contact Center"
-          lede="Discover how intelligent routing, AI-powered automation, unified agent experiences, workforce optimization, and enterprise-grade architecture come together to transform customer service." />
-        <p className="mb-4"><span className="fx-label" data-testid="text-features-label">An interactive guide to the capabilities behind modern customer experiences.</span></p>
+        <SectionHead id="features" num="03" eyebrow="Features" title="Explore the power of Zendesk Contact Center" showBriefActions={false} />
         <FeatureExplorer />
 
         <Note>Descriptions are qualified the way the linked Zendesk and AWS documentation qualifies them. Interactive demos are simulations with fictional data. Confirm availability, entitlements and pricing with current documentation.</Note>

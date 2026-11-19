@@ -52,7 +52,7 @@ export function Reveal({ children, delay = 0, className = "" }: { children: Reac
 }
 
 // Legacy num props are accepted but never rendered; section names are unnumbered.
-export function SectionHead({ id, permalinkId, eyebrow, title, lede, dark = false }: { id?: string; permalinkId?: string; num?: string; eyebrow: string; title: ReactNode; lede?: ReactNode; dark?: boolean }) {
+export function SectionHead({ id, permalinkId, eyebrow, title, lede, dark = false, showBriefActions = true }: { id?: string; permalinkId?: string; num?: string; eyebrow: string; title: ReactNode; lede?: ReactNode; dark?: boolean; showBriefActions?: boolean }) {
   return (
     <Reveal className="section-heading mb-5 grid gap-3 md:grid-cols-12 md:items-end">
       <div className="md:col-span-7" id={id} data-section-nav>
@@ -62,7 +62,7 @@ export function SectionHead({ id, permalinkId, eyebrow, title, lede, dark = fals
         <h2 className={`text-[2rem] leading-[1.05] font-semibold tracking-tight md:text-5xl ${dark ? "text-[#F5F5F2]" : "text-[#11110D]"}`}>{title}</h2>
       </div>
       {lede && <p className={`md:col-span-5 text-base leading-relaxed ${dark ? "text-[#F5F5F2]/70" : "text-[#11110D]/65"}`}>{lede}</p>}
-      {(id || permalinkId) && <div className="md:col-span-12"><SectionBriefActions sectionId={id || permalinkId} dark={dark} /></div>}
+      {showBriefActions && (id || permalinkId) && <div className="md:col-span-12"><SectionBriefActions sectionId={id || permalinkId} dark={dark} /></div>}
     </Reveal>
   );
 }
