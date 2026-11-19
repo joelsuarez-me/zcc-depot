@@ -70,6 +70,7 @@ export const ROUTE_LABELS: Record<string, { label: string; parent?: string }> = 
   "/demos": { label: "Demos" },
   "/navigate-2": { label: "Demo Now", parent: "/demos" },
   "/demos/journey": { label: "Demo Journey", parent: "/demos" },
+  "/demos/moments": { label: "Demo Moments", parent: "/demos" },
   "/demos/instance-details": { label: "Instance details", parent: "/demos" },
   "/demos/brief": { label: "Demo Research", parent: "/demos" },
   "/demos/nuggets": { label: "Demo Nuggets", parent: "/demos" },

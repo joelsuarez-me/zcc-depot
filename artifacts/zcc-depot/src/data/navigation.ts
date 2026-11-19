@@ -60,7 +60,7 @@ export const NAV: NavItem[] = [
   },
   {
     href: "/demos", label: "Demo", children: [
-      { label: "Demo Moments", href: "/#features" },
+      { label: "Demo Moments", href: "/demos/moments" },
       { label: "Demo Blueprint", href: "/demos#agenda" },
       { label: "Demo Environment", href: "/demos/instance-details" },
       { label: "Demo Research", href: "/demos/brief" },

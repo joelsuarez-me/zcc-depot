@@ -7,7 +7,7 @@ type Choice = { key: string; label: string; sub: string; href: string; color: st
 const S = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 const choices: Choice[] = [
-  { key: "moments", label: "Demo Moments", sub: "Feature highlights", href: "/#features", color: "#D1F470", art: (
+  { key: "moments", label: "Demo Moments", sub: "Connected call journey", href: "/demos/moments", color: "#D1F470", art: (
     <svg viewBox="0 0 64 64" aria-hidden><rect x="10" y="16" width="30" height="22" rx="4" className="dl-plane" /><rect x="22" y="26" width="30" height="22" rx="4" className="dl-face" /><path {...S} d="M28 37l6 4 10-9" className="dl-trace" /><circle cx="48" cy="18" r="3" className="dl-dot" /><path {...S} d="M48 10v3M48 23v3M40 18h3M53 18h3" /></svg>) },
   { key: "blueprint", label: "Demo Blueprint", sub: "Seven-stage plan", href: "/demos#agenda", color: "#8DE2D8", art: (
     <svg viewBox="0 0 64 64" aria-hidden><rect x="10" y="12" width="44" height="40" rx="5" className="dl-plane" /><path {...S} d="M10 24h44M22 24v28" opacity=".5" /><path {...S} d="M28 32h18M28 39h12M28 46h16" className="dl-trace" /><circle cx="16" cy="32" r="2.2" className="dl-dot" /><circle cx="16" cy="40" r="2.2" /><circle cx="16" cy="47" r="2.2" /></svg>) },

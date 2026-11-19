@@ -18,6 +18,7 @@ export const SITE_MAP_SECTIONS: Record<string, string[]> = {
   "/architecture/components": ["map", "sign-in"],
   "/architecture/system-overview": ["system-diagram"],
   "/demos": ["agenda", "guided-demo"],
+  "/demos/moments": ["journey"],
   "/navigate-2": ["overview", "zip-routing", "allocation", "broadcast", "follow-up", "workspace", "analytics", "deal-closer", "modernize", "architecture", "sources"],
   "/resources/compete/five9": ["overview", "differentiators", "objections", "discovery", "sources"],
   "/resources/objection-handling": ["playbook", "library", "sources"],
