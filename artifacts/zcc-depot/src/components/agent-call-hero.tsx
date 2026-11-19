@@ -1,3 +1,4 @@
+import { useId } from "react";
 import "./contact-center-hero.css";
 
 const BASE = import.meta.env.BASE_URL;
@@ -7,24 +8,27 @@ const NODES: Array<[number, number, number]> = [[150, 585, 0], [395, 455, 1], [5
 
 /** User-supplied connected-service artwork with an animated service route and product name. */
 export function AgentCallHero() {
+  const id = useId().replaceAll(":", "");
+  const trailId = `zcc-trail-${id}`;
+  const blurId = `zcc-blur-${id}`;
   return (
     <figure className="zcc-visual" data-testid="agent-call-hero">
       <div className="zcc-visual-frame">
         <img className="zcc-visual-image" src={`${BASE}brand/zcc-connected-service-journey.webp`}
           alt="Illustration of a connected service journey: a telephone, voice waveform, AI brain, routing connections, and a headset-wearing agent on green glass platforms."
           width={1024} height={671} fetchPriority="high" decoding="async" />
-        <svg className="zcc-route" viewBox="0 0 1024 671" preserveAspectRatio="none" aria-hidden="true" data-testid="hero-route-animation">
+        <svg className="zcc-route" viewBox="0 0 1024 671" preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-testid="hero-route-animation">
           <defs>
-            <linearGradient id="zcc-trail" x1="0" x2="1" y1="0" y2="0">
+            <linearGradient id={trailId} x1="0" x2="1" y1="0" y2="0">
               <stop offset="0" stopColor="#d1f470" stopOpacity="0" />
               <stop offset=".6" stopColor="#e6ff9a" stopOpacity=".9" />
               <stop offset="1" stopColor="#ffffff" stopOpacity="1" />
             </linearGradient>
-            <filter id="zcc-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" /></filter>
+            <filter id={blurId} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" /></filter>
           </defs>
           <path className="zcc-route-base" d={ROUTE} pathLength={1000} />
-          <path className="zcc-route-glow" d={ROUTE} pathLength={1000} filter="url(#zcc-blur)" />
-          <path className="zcc-route-trail" d={ROUTE} pathLength={1000} stroke="url(#zcc-trail)" />
+          <path className="zcc-route-glow" d={ROUTE} pathLength={1000} filter={`url(#${blurId})`} />
+          <path className="zcc-route-trail" d={ROUTE} pathLength={1000} stroke={`url(#${trailId})`} />
           <path className="zcc-route-trail zcc-route-trail-b" d={ROUTE} pathLength={1000} />
           <path className="zcc-route-dots" d={ROUTE} pathLength={1000} />
           {NODES.map(([x, y, i]) => (

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Maximize2, Minus, Pause, Play, Plus, Printer, RotateCcw, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { PageHero } from "@/components/kit";
+import { AgentCallHero } from "@/components/agent-call-hero";
 import "./demo-moments.css";
 import "./demo-moments-layout.css";
 
@@ -52,7 +53,7 @@ export default function DemoMoments() {
       <div className="dm-stage-intro"><h2>One conversation. <em>Every moment connected.</em></h2><div className="dm-stage-index"><b>{String(step + 1).padStart(2,"0")}</b><span>/ {String(journey.moments.length).padStart(2,"0")}</span></div></div>
       <div className="dm-controls" aria-label="Journey playback controls"><div className="dm-transport"><button aria-label="Previous moment" disabled={step === 0} onClick={() => {setPlaying(false);setStep(s => Math.max(0,s-1));}}><ArrowLeft/><span>Previous</span></button><button className="dm-play" aria-label={playing ? "Pause journey" : "Play journey"} onClick={() => { if (step === journey.moments.length - 1) setStep(0); setPlaying(v => !v); }}>{playing ? <Pause fill="currentColor"/> : <Play fill="currentColor"/>}<span>{playing ? "Pause" : "Play journey"}</span></button><button aria-label="Next moment" disabled={step === journey.moments.length - 1} onClick={() => {setPlaying(false);setStep(s => Math.min(journey.moments.length-1,s+1));}}><span>Next</span><ArrowRight/></button><button aria-label="Restart journey" title="Restart" onClick={() => {setPlaying(false);setStep(0);}}><RotateCcw/></button></div><label className="dm-speed">Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value="0.7">0.7×</option><option value="1">1×</option><option value="1.4">1.4×</option></select></label></div>
       <div className="dm-visual">
-        <img src={`${import.meta.env.BASE_URL}brand/zcc-connected-service-journey.webp`} alt="Abstract connected service journey with customer, AI, routing and agent symbols" />
+        <div className="dm-landing-artwork"><AgentCallHero /></div>
         <div className="dm-visual-shade" />
         <svg className="dm-route" viewBox="0 0 1000 250" role="img" aria-label="Animated path connecting the nine customer journey moments" preserveAspectRatio="none">
           <path className="dm-path-base" d="M20 170 C80 170 60 70 140 70 S205 170 260 170 S330 80 380 80 S455 170 500 170 S580 90 630 90 S700 170 750 170 S830 90 870 90 S940 170 980 170" />
@@ -79,7 +80,7 @@ export default function DemoMoments() {
       </div>
       <div className="dm-zoom-viewport">
         <div className="dm-zoom-canvas" style={{width:`${zoom*100}%`, height:`${zoom*100}%`}}>
-          <img src={`${import.meta.env.BASE_URL}brand/zcc-connected-service-journey.webp`} alt="Connected service journey visual"/>
+          <div className="dm-landing-artwork"><AgentCallHero /></div>
           <div className="dm-zoom-shade"/>
           <svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">
             <path className="dm-path-base" d="M20 170 C80 170 60 70 140 70 S205 170 260 170 S330 80 380 80 S455 170 500 170 S580 90 630 90 S700 170 750 170 S830 90 870 90 S940 170 980 170"/>

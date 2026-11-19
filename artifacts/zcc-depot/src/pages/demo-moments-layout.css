@@ -1,3 +1,16 @@
+/* Reuse the landing artwork without cropping its subject or moving map controls. */
+.dm-landing-artwork { position: absolute; inset: 0; pointer-events: none; }
+.dm-landing-artwork .zcc-visual { width: 100%; height: 100%; max-width: none; }
+.dm-landing-artwork .zcc-visual-frame {
+  height: 100%; aspect-ratio: auto; border: 0; border-radius: inherit;
+  animation: none; box-shadow: none;
+}
+.dm-landing-artwork .zcc-visual-image { object-fit: contain; }
+.dm-landing-artwork .zcc-visual-title { top: 5%; left: 3%; font-size: clamp(.8rem, 2vw, 1.3rem); }
+.dm-landing-artwork .zcc-visual-glint { opacity: .65; }
+.dm-landing-artwork + .dm-visual-shade,
+.dm-landing-artwork + .dm-zoom-shade { background: linear-gradient(0deg, #07191080, transparent 55%); }
+.dm-image-caption { pointer-events: none; }
 /* Compact presentation layout, scoped to Demo Moments. */
 @media screen {
   .depot-main .demo-moments-page .zhero-wrap {
