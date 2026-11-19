@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { Ext, Note, Section, SectionHead } from "@/components/kit";
-import { FAQ, FAQ_ROUTING_SOURCES, LINKS } from "@/data/content";
+import { FAQ, FAQ_CALL_ALERT, FAQ_ROUTING_SOURCES, LINKS } from "@/data/content";
 
 export function ResourceFaq() {
   return (
@@ -12,7 +12,12 @@ export function ResourceFaq() {
             <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium hover:text-[#203524]">
               {question}<span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#11110D]/15 transition-transform group-open:rotate-45 group-open:bg-[#D1F470]"><Plus className="h-4 w-4" aria-hidden /></span>
             </summary>
-            <p className="pb-6 pr-12 leading-relaxed text-[#11110D]/70">{answer}</p>
+            <p className="whitespace-pre-line pb-6 pr-4 leading-relaxed text-[#11110D]/70 sm:pr-12">{answer}</p>
+            {question === FAQ_CALL_ALERT.question && <p className="pb-6 text-sm leading-relaxed text-[#11110D]/60">
+              Official references: {FAQ_CALL_ALERT.sources.map((source, sourceIndex) => <span key={source.href}>
+                {sourceIndex > 0 && " · "}<Ext href={source.href} className="underline">{source.label}</Ext>
+              </span>)}
+            </p>}
             {index < 4 && <p className="pb-6 text-sm leading-relaxed text-[#11110D]/60">
               AWS references: {FAQ_ROUTING_SOURCES.map((source, sourceIndex) => <span key={source.href}>
                 {sourceIndex > 0 && " · "}<Ext href={source.href} className="underline">{source.label}</Ext>
