@@ -1,4 +1,5 @@
-import { DemoButton, PageHero, Reveal, Section } from "@/components/kit";
+import { DemoLauncher } from "@/components/demo-launcher";
+import { PageHero, Reveal, Section } from "@/components/kit";
 import { DemoBlueprint } from "@/components/demo-blueprint";
 
 export default function Demos() {
@@ -6,9 +7,7 @@ export default function Demos() {
     <>
       <PageHero eyebrow="Demos · Guided access" title={<>One journey. <span className="serif italic text-[#D1F470]">Seven connected stages.</span></>}
         lede="Guide your audience from the customer's first interaction through the agent experience, the architecture behind it, and the business impact. Then hand them the walkthrough.">
-        <DemoButton />
-        <a href="#agenda" className="inline-flex items-center gap-2 rounded-full border border-[#F5F5F2]/25 px-5 py-3 text-sm font-semibold hover:border-[#D1F470] hover:text-[#D1F470]" data-testid="link-agenda">Demo Blueprint</a>
-        <a href="#guided-demo" className="inline-flex items-center gap-2 rounded-full border border-[#F5F5F2]/25 px-5 py-3 text-sm font-semibold hover:border-[#D1F470] hover:text-[#D1F470]" data-testid="link-guided-walkthrough">Guided Walkthrough <span aria-hidden="true">↓</span></a>
+        <DemoLauncher />
       </PageHero>
 
       <DemoBlueprint />

@@ -119,7 +119,9 @@ test("QA product boundaries and conditional demonstration scope remain explicit"
 test("Demos keeps the Blueprint anchor and existing guided walkthrough", () => {
   const demos = readFileSync(new URL("../src/pages/demos.tsx", import.meta.url), "utf8");
   assert.match(demos, /<DemoBlueprint\s*\/>/);
-  assert.match(demos, /href="#agenda"/);
+  const launcher = readFileSync(new URL("../src/components/demo-launcher.tsx", import.meta.url), "utf8");
+  assert.match(demos, /<DemoLauncher\s*\/>/);
+  assert.match(launcher, /href: "\/demos#agenda"/);
   assert.match(demos, /id="guided-demo"/);
   assert.match(demos, /data-testid="iframe-guided-demo"/);
   assert.match(demos, /title="Zendesk Contact Center interactive Storylane demo"/);
