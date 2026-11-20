@@ -16,11 +16,13 @@ const destinations = [
 
 export function HeroMenuLinks() {
   return <nav className="hh-menu-links" aria-label="Explore the depot" data-testid="hero-menu-links">
+    <div className="hh-menu-grid">
     {destinations.map(({ label, href, icon: Icon, color }, i) => (
       <Link key={href} href={href} className="hh-menu-link" style={{ "--menu-accent": color, "--menu-delay": `${i * -.43}s` } as CSSProperties}>
         <span className="hh-menu-icon" aria-hidden="true"><Icon size={23} strokeWidth={1.65} /></span>
         <span className="hh-menu-label">{label}</span>
       </Link>
     ))}
+    </div>
   </nav>;
 }
