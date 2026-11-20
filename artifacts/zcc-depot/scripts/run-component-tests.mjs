@@ -13,6 +13,7 @@ const voiceOutput = resolve(temporary, "voice-controls.test.cjs");
 const researchOutput = resolve(temporary, "research-library.test.cjs");
 const playlistOutput = resolve(temporary, "playlist.test.cjs");
 const draftOutput = resolve(temporary, "research-agenda-picker.test.cjs");
+const failureOutput = resolve(temporary, "research-failure-notice.test.cjs");
 try {
   await build({
     entryPoints: [entry], outfile: output, bundle: true, platform: "node", format: "cjs",
@@ -83,8 +84,13 @@ export const convertResearchReportToAgenda=(...a)=>globalThis.__researchApi.conv
       }));
     } }], logLevel: "warning",
   });
+  await build({
+    entryPoints: [resolve(packageDir, "scripts/research-failure-notice.test.mjs")],
+    outfile: failureOutput, bundle: true, platform: "node", format: "cjs", jsx: "automatic",
+    external: ["react", "react/*", "react-test-renderer"], logLevel: "warning",
+  });
   const result = spawnSync(process.execPath, [
-    "--test", output, voiceOutput, researchOutput, playlistOutput, draftOutput, resolve(packageDir, "scripts/voice-preview.test.mjs"),
+    "--test", output, voiceOutput, researchOutput, playlistOutput, draftOutput, failureOutput, resolve(packageDir, "scripts/voice-preview.test.mjs"),
     resolve(packageDir, "scripts/contact-center-components.test.mjs"),
   ], { cwd: packageDir, stdio: "inherit" });
   if (result.error) throw result.error;

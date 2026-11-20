@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ResearchFailureNotice } from "@/components/research-failure-notice";
 import {
   AlertTriangle, Building2, CircleSlash, Download, ExternalLink, FileSearch, Globe2, ImageOff,
   Loader2, Lock, LogIn, RefreshCw, RotateCcw, Search, Sparkles, Square, Users,
@@ -498,15 +499,7 @@ function ReportArea({ report, headRef, pdf, onExport, onRetry, onLogin, signedIn
         </div>
       )}
       {report.kind === "failed" && (
-        <div role="alert" className="flex flex-wrap items-start gap-3 border-b border-[#9a4b2a]/20 bg-[#f6e9e2] px-6 py-4 text-sm text-[#7a3a1f] md:px-8" data-testid="status-research-error">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <div className="min-w-0 flex-1"><p className="font-semibold">Research didn't finish</p><p className="mt-0.5">{report.msg}{report.text && " The partial draft below is incomplete and can't be exported."}</p></div>
-          {report.status === 401 ? (
-            <button type="button" onClick={onLogin} className="rounded-full bg-[#7a3a1f] px-4 py-1.5 text-xs font-semibold text-[#F5F5F2]" data-testid="button-error-sign-in">Sign in again</button>
-          ) : report.status !== 429 && (
-            <button type="button" onClick={onRetry} className="inline-flex items-center gap-1.5 rounded-full bg-[#7a3a1f] px-4 py-1.5 text-xs font-semibold text-[#F5F5F2]" data-testid="button-retry-research"><RefreshCw className="h-3 w-3" aria-hidden />Try again</button>
-          )}
-        </div>
+        <ResearchFailureNotice message={report.msg} hasDraft={!!report.text} status={report.status} onLogin={onLogin} onRetry={onRetry} />
       )}
       {report.kind === "canceled" && (
         <div className="flex items-center gap-3 border-b border-[#11110D]/10 bg-[#ecebe4] px-6 py-3 text-sm text-[#11110D]/75 md:px-8" data-testid="status-research-canceled">

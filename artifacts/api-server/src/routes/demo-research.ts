@@ -6,6 +6,7 @@ import {
 import { getCompanyLogo, resolveCompany } from "../lib/demo-research/company";
 import { generateReport } from "../lib/demo-research/report";
 import { publicUrl } from "../lib/demo-research/public-web";
+import { describeResearchFailure } from "../lib/demo-research/report-errors";
 
 type Services = { company: typeof resolveCompany; report: typeof generateReport };
 const windows = new Map<string, { count: number; until: number }>();
@@ -113,11 +114,12 @@ export function createResearchRouter(services: Services = { company: resolveComp
         if (streaming) { send({ type: "complete", report }); res.end(); }
         else res.json(report);
       }
-    } catch {
+    } catch (error) {
+      const failure = describeResearchFailure(error, signal.aborted);
+      req.log?.warn({ researchFailureCode: failure.code, aborted: signal.aborted }, "Demo research did not complete");
       if (!res.destroyed) {
-        const message = signal.aborted ? "Research was canceled or timed out. Any draft is incomplete; please retry." : "Live research could not produce a complete, cited report. Please retry. The displayed draft is not a completed report.";
-        if (streaming) { send({ type: "error", message }); res.end(); }
-        else res.status(502).json({ error: message });
+        if (streaming) { send({ type: "error", message: failure.message }); res.end(); }
+        else res.status(502).json({ error: failure.message });
       }
     } finally {
       if (heartbeat) clearInterval(heartbeat);

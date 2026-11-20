@@ -31,6 +31,20 @@ test("canonical formatting preserves inline citations and the authoritative Sour
   assert.match(normalized, /\[1\]\(https:\/\/example\.com\/\)/);
   assert.match(normalized, /## Sources/);
 });
+test("equivalent bold labels, wrapped guidance and numbered headings normalize without inventing content", () => {
+  const equivalent = draft
+    .replaceAll("**Zendesk setup:** Guidance to validate.", "**zendesk setup**:\n**1. Prepare the test agent**\nGuidance to validate.")
+    .replaceAll("**Amazon Connect setup:** Guidance to validate.", "**Amazon Connect setup:**\n\n- Guidance to validate.")
+    .replaceAll("### 2.", "### 2)");
+  const normalized = canonicalizeReportHeadings(equivalent);
+  assert.doesNotThrow(() => validateReportOutline(normalized));
+  assert.match(normalized, /\*\*Zendesk setup:\*\*/);
+  assert.match(normalized, /### 2\./);
+  assert.match(normalized, /1\. Prepare the test agent/);
+  assert.throws(() => validateReportOutline(canonicalizeReportHeadings(draft.replace("**Zendesk setup:** Guidance to validate.", "**Zendesk setup:**\n"))), /Zendesk setup/);
+  assert.throws(() => validateReportOutline(canonicalizeReportHeadings(draft.replace("### 3.", "### 4."))), /exactly three/);
+  assert.throws(() => validateReportOutline(canonicalizeReportHeadings(draft.replace("**Zendesk setup:**", "**Other:**"))), /Zendesk setup/);
+});
 test("prompt requires current evidence, unknowns, safe product boundaries and no fabricated sources", () => {
   const prompt = buildResearchPrompt({ companyName: "Example", audience: "Architects" }, "2026-11-12");
   for (const title of REPORT_HEADINGS) assert.ok(prompt.includes(`## ${title}`));

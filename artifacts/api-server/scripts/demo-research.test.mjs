@@ -7,6 +7,7 @@ import { createResearchRouter } from "../src/routes/demo-research.ts";
 import { publicUrl, isPublicAddress } from "../src/lib/demo-research/public-web.ts";
 import { normalizeLogo, logoCandidates } from "../src/lib/demo-research/company.ts";
 import { groundReport } from "../src/lib/demo-research/report.ts";
+import { ResearchFailure, describeResearchFailure } from "../src/lib/demo-research/report-errors.ts";
 import { REPORT_HEADINGS } from "../src/lib/demo-research/report-format.ts";
 
 const input = { companyName: "Acme", companyWebsite: "https://example.com/", region: "North America", audience: "Platform architects" };
@@ -79,6 +80,26 @@ test("a failed stream never emits a completed or exportable report", async () =>
     const body = await response.text();
     assert.match(body, /"type":"delta"/);
     assert.match(body, /"type":"error"/);
+    assert.doesNotMatch(body, /"type":"complete"/);
+  });
+});
+test("research failures distinguish safe causes without exposing provider errors", () => {
+  for (const code of ["response_limit", "response_incomplete", "report_format", "sources_missing"]) {
+    const failure = describeResearchFailure(new ResearchFailure(code), false);
+    assert.equal(failure.code, code);
+    assert.ok(failure.message.length > 20);
+  }
+  assert.equal(describeResearchFailure(new Error("private provider payload"), true).code, "timeout");
+  assert.equal(describeResearchFailure({ status: 429, message: "private provider payload" }, false).code, "provider_busy");
+  assert.doesNotMatch(describeResearchFailure(new Error("private provider payload"), false).message, /private provider payload/);
+});
+test("a typed formatting failure returns a specific error and never a completed report", async () => {
+  await withRouter(true, { ...services, report: async (_data, _signal, delta) => {
+    delta("Incomplete draft"); throw new ResearchFailure("report_format");
+  } }, async base => {
+    const response = await fetch(base + "/demo-research/report", post(input));
+    const body = await response.text();
+    assert.match(body, /missing required sections or use-case guidance/);
     assert.doesNotMatch(body, /"type":"complete"/);
   });
 });

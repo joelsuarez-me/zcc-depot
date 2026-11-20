@@ -3,6 +3,7 @@ import { batchProcess } from "@workspace/integrations-gemini-ai/batch";
 import type { ResearchReport, ResearchReportInput, ResearchSource } from "@workspace/api-zod";
 import { publicUrl, fetchPublic } from "./public-web";
 import { buildResearchPrompt, canonicalizeReportHeadings, validateReportOutline } from "./report-format";
+import { ResearchFailure } from "./report-errors";
 
 const escapeLabel = (value: string) => value.replace(/[\\[\]<>]/g, "\\$&").replace(/[\r\n]+/g, " ");
 const linkUrl = (value: string) => value.replace(/[()]/g, char => encodeURIComponent(char));
@@ -88,9 +89,14 @@ export async function generateReport(
     }
     if (text.length > 100_000) throw new Error("The research response exceeded the report size limit.");
   }
-  if (!text.trim() || (finishReason && finishReason !== "STOP")) throw new Error("Research ended before the report was complete. Please retry.");
-  validateReportOutline(text);
-  const grounded = groundReport(text, metadata, researchedAt);
+  if (finishReason === "MAX_TOKENS") throw new ResearchFailure("response_limit");
+  if (!text.trim() || (finishReason && finishReason !== "STOP")) throw new ResearchFailure("response_incomplete");
+  // Validate a normalized copy; original text must retain provider citation offsets.
+  try { validateReportOutline(canonicalizeReportHeadings(text)); }
+  catch { throw new ResearchFailure("report_format"); }
+  let grounded: ReturnType<typeof groundReport>;
+  try { grounded = groundReport(text, metadata, researchedAt); }
+  catch { throw new ResearchFailure("sources_missing"); }
   // Prefer direct publisher URLs over Google's long attribution redirects. If a
   // redirect cannot be resolved promptly, keep the original verified source link.
   const sourceSignal = AbortSignal.any([signal, AbortSignal.timeout(8000)]);

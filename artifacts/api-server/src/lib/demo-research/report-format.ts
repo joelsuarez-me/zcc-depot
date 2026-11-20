@@ -8,6 +8,8 @@ export const REPORT_HEADINGS = [
 ] as const;
 
 const normalizeHeading = (value: string) => value.trim().replace(/’/g, "'").toLowerCase();
+const USE_CASE_FIELDS = ["Customer fit", "Demo Moments", "Zendesk setup", "Amazon Connect setup", "Agentic CX designer", "Prerequisites and fallback", "Success check"];
+const NEXT_USE_CASE_FIELD = new RegExp(`^[ \\t]*(?:[-*][ \\t]+)?\\*\\*(?:${USE_CASE_FIELDS.join("|")}):\\*\\*`, "m");
 
 export function validateReportOutline(markdown: string, allowLegacy = false): void {
   const matches = [...markdown.matchAll(/^##[ \t]+(.+?)[ \t]*#*[ \t]*$/gm)];
@@ -31,8 +33,10 @@ export function validateReportOutline(markdown: string, allowLegacy = false): vo
     }
     cases.forEach((item, i) => {
       const body = useCases.slice(item.index! + item[0].length, cases[i + 1]?.index ?? useCases.length);
-      for (const field of ["Customer fit", "Demo Moments", "Zendesk setup", "Amazon Connect setup", "Agentic CX designer", "Prerequisites and fallback", "Success check"]) {
-        if (!body.includes(`**${field}:**`) || !body.split(`**${field}:**`)[1]?.split(/\n/)[0].trim()) {
+      for (const field of USE_CASE_FIELDS) {
+        const after = body.split(`**${field}:**`)[1] ?? "";
+        const guidance = after.split(NEXT_USE_CASE_FIELD)[0].trim();
+        if (!guidance) {
           throw new Error(`A use case is missing its ${field} guidance. Please retry.`);
         }
       }
@@ -40,12 +44,24 @@ export function validateReportOutline(markdown: string, allowLegacy = false): vo
   }
 }
 
-/** Apply after grounding so provider citation offsets remain valid. */
+/** Normalize copies for validation; only alter emitted text after applying grounding offsets. */
 export function canonicalizeReportHeadings(markdown: string): string {
-  return markdown.replace(/^##[ \t]+(.+?)[ \t]*#*[ \t]*$/gm, (match, heading: string) => {
+  let normalized = markdown.replace(/^##[ \t]+(.+?)[ \t]*#*[ \t]*$/gm, (match, heading: string) => {
     const canonical = REPORT_HEADINGS.find(title => normalizeHeading(title) === normalizeHeading(heading));
     return canonical ? `## ${canonical}` : match;
   });
+  // Equivalent Markdown is not missing content. Never invent text or missing fields.
+  const useCasesAt = normalized.indexOf("## TOP 3 Use Cases\n");
+  if (useCasesAt < 0) return normalized;
+  const sourcesAt = normalized.indexOf("\n## Sources", useCasesAt);
+  let useCases = normalized.slice(useCasesAt, sourcesAt < 0 ? undefined : sourcesAt);
+  useCases = useCases.replace(/^###[ \t]+([123])\)[ \t]+/gm, "### $1. ");
+  for (const field of USE_CASE_FIELDS) {
+    const label = new RegExp(`^([ \\t]*(?:[-*][ \\t]+)?)\\*\\*${field}:?\\*\\*:?[ \\t]*`, "gim");
+    useCases = useCases.replace(label, `$1**${field}:** `);
+  }
+  normalized = normalized.slice(0, useCasesAt) + useCases + (sourcesAt < 0 ? "" : normalized.slice(sourcesAt));
+  return normalized;
 }
 
 export function buildResearchPrompt(context: object, researchedAt: string): string {
