@@ -3,6 +3,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { executiveReport } from "./fixtures/executive-research.mjs";
+import { useCaseReport, overflowingUseCaseReport } from "./fixtures/use-case-research.mjs";
 
 // Generated output is excluded from Git and deployment by both ignore files.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,6 +23,8 @@ try {
   const samples = [
     ["executive-sample.pdf", executiveReport, logo],
     ["executive-no-logo.pdf", executiveReport],
+    ["executive-three-long-use-cases.pdf", useCaseReport],
+    ["executive-overflowing-use-cases.pdf", overflowingUseCaseReport],
     ["executive-pagination-stress.pdf", {
       ...executiveReport,
       markdown: executiveReport.markdown.replace("## Current platforms", `## Current platforms\n| Evaluation topic | Evidence and validation |\n| --- | --- |\n${

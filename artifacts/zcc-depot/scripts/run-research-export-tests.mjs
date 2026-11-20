@@ -8,7 +8,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const temp = await mkdtemp(resolve(root, "node_modules/.research-export-tests-"));
 try {
   const outputs = [];
-  for (const file of ["research-export.test.mjs", "research-agenda.test.mjs", "agenda-pdf.test.mjs"]) {
+  // The use-case PDF checks require Poppler's pdftotext on PATH and fail
+  // explicitly if unavailable. They make no network or paid research requests.
+  for (const file of ["research-export.test.mjs", "research-use-case-pdf.test.mjs", "research-agenda.test.mjs", "agenda-pdf.test.mjs"]) {
     const entry = resolve(root, "scripts", file), output = resolve(temp, file);
     await build({ entryPoints: [entry], outfile: output, bundle: true, platform: "node", format: "esm",
       external: ["jspdf", "react", "@tanstack/react-query"],
@@ -32,6 +34,6 @@ try {
     }], logLevel: "warning",
   });
   outputs.push(actionOutput);
-  const result = spawnSync(process.execPath, ["--test", ...outputs], { cwd: root, stdio: "inherit" });
+  const result = spawnSync(process.execPath, ["--test", ...process.argv.slice(2), ...outputs], { cwd: root, stdio: "inherit" });
   process.exitCode = result.status ?? 1;
 } finally { await rm(temp, { recursive: true, force: true }); }
