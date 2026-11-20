@@ -74,3 +74,9 @@ requested the supplied Zendesk template, individual section heroes and shorter t
 **How to apply:** Preserve evidence links, unknowns, configuration caveats and
 practical setup/fallback guidance while removing repetition. Do not copy marketing
 metrics from the visual template into customer research as established outcomes.
+
+Research-to-journey preparation must preserve the original proposal separately from editable prepared values. Do not infer real queue, agent, or integration configuration from research prose.
+
+**Why:** Customer research describes proposed demonstrations, not verified deployment configuration; converting that prose into apparent live settings would overstate what has been prepared.
+
+**How to apply:** Retain customer fit, citations, setup guidance, fallback and success criteria verbatim alongside the editable journey. Label generated values as prepared placeholders, require preview and explicit application, and confirm before replacing local edits. Never auto-configure AWS or Zendesk.

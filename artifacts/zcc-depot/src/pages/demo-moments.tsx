@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "wouter";
 import { ArrowLeft, ArrowRight, Maximize2, Minus, Pause, Play, Plus, Printer, RotateCcw, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { PageHero } from "@/components/kit";
 import { AgentCallHero } from "@/components/agent-call-hero";
+import { ResearchMarkdown } from "@/components/research-markdown";
+import { ResearchMomentsPreview } from "@/components/research-moments-preview";
+import { journeySchema, journeyStorageKey as storageKey, researchMomentsKey, readResearchProposal, renderJourneyText, needsJourneyReplacementConfirmation, type Journey, type Moment, type ResearchMomentProposal } from "@/lib/research-moments";
 import "./demo-moments.css";
 import "./demo-moments-layout.css";
 
-type Moment = { title: string; detail: string; tag: string };
-type Journey = { queue: string; intent: string; tasks: string; destination: string; agent: string; moments: Moment[] };
 const starter: Journey = {
   queue: "Customer Care", intent: "Create a purchase order bill", tasks: "Verify the order, create the bill, and confirm next steps", destination: "Billing Support", agent: "Alex Morgan",
   moments: [
@@ -21,10 +23,13 @@ const starter: Journey = {
     { tag: "09 · AGENT EXPERIENCE", title: "Alex Morgan receives the call in Zendesk", detail: "The live agent answers in the Zendesk workspace with the available conversation details at hand." },
   ],
 };
-const storageKey = "zcc-demo-moments-v1";
+
+// Retain unsaved edits across client-side visits to Researcher without persisting or replacing the saved copy.
+let unsavedJourney: Journey | null = null;
 
 export default function DemoMoments() {
-  const [journey, setJourney] = useState<Journey>(starter);
+  const [journey, setJourney] = useState<Journey>(() => unsavedJourney ?? starter);
+  const [, navigate] = useLocation();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -32,20 +37,72 @@ export default function DemoMoments() {
   const [saved, setSaved] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
-  useEffect(() => { try { const raw = localStorage.getItem(storageKey); if (raw) setJourney({ ...starter, ...JSON.parse(raw) }); } catch { /* Use the sample journey when saved data is unavailable. */ } }, []);
+  const [proposal, setProposal] = useState<ResearchMomentProposal | null>(null);
+  const [storageError, setStorageError] = useState("");
+  const [hasStoredJourney, setHasStoredJourney] = useState(false);
+  const [dirty, setDirty] = useState(() => !!unsavedJourney);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) { setHasStoredJourney(true); const stored = journeySchema.parse(JSON.parse(raw)); if (!unsavedJourney) setJourney(stored); }
+    } catch { setHasStoredJourney(true); setStorageError("Your saved journey could not be loaded. It has not been changed. The sample is shown instead."); }
+    if (new URLSearchParams(window.location.search).get("researchPreview") === "1") {
+      try {
+        const raw = sessionStorage.getItem(researchMomentsKey);
+        if (!raw) throw new Error("Missing preview");
+        setProposal(readResearchProposal(raw));
+      } catch { setStorageError("The research preview is missing or invalid. Return to the report and choose Preview in Demo Moments again. Your saved journey is unchanged."); }
+    }
+  }, []);
+  useEffect(() => { unsavedJourney = dirty ? journey : null; }, [dirty, journey]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   useEffect(() => { if (!playing) return; const timer = window.setInterval(() => setStep(current => { if (current >= journey.moments.length - 1) { setPlaying(false); return current; } return current + 1; }), 3600 / speed); return () => window.clearInterval(timer); }, [playing, speed, journey.moments.length]);
   useEffect(() => { if (!zoomOpen) return; const prior = document.body.style.overflow; document.body.style.overflow = "hidden"; const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setZoomOpen(false); }; window.addEventListener("keydown", closeOnEscape); return () => { document.body.style.overflow = prior; window.removeEventListener("keydown", closeOnEscape); }; }, [zoomOpen]);
   const active = journey.moments[step];
-  const save = () => { localStorage.setItem(storageKey, JSON.stringify(journey)); setSaved(true); window.setTimeout(() => setSaved(false), 2200); };
-  const update = (key: keyof Journey, value: string) => setJourney(old => ({ ...old, [key]: value }));
-  const updateMoment = (index: number, key: keyof Moment, value: string) => setJourney(old => ({ ...old, moments: old.moments.map((moment, i) => i === index ? { ...moment, [key]: value } : moment) }));
-  const replaceTokens = (value: string) => value.replaceAll("Customer Care", journey.queue).replaceAll("purchase order bill", journey.intent.toLowerCase()).replaceAll("Create a purchase order bill", journey.intent).replaceAll("Verify the order, create the bill, and confirm next steps", journey.tasks).replaceAll("Billing Support", journey.destination).replaceAll("Alex Morgan", journey.agent);
+  const save = () => {
+    try { localStorage.setItem(storageKey, JSON.stringify(journey)); setHasStoredJourney(true); setDirty(false); setStorageError(""); setSaved(true); window.setTimeout(() => setSaved(false), 2200); }
+    catch { setStorageError("This browser could not save your journey. Keep this page open and allow browser storage before trying again."); }
+  };
+  const update = (key: "queue" | "intent" | "tasks" | "destination" | "agent", value: string) => { setDirty(true); setSaved(false); setJourney(old => ({ ...old, [key]: value })); };
+  const updateMoment = (index: number, key: keyof Moment, value: string) => { setDirty(true); setSaved(false); setJourney(old => ({ ...old, moments: old.moments.map((moment, i) => i === index ? { ...moment, [key]: value } : moment) })); };
+  const replaceTokens = (value: string) => journey.research ? renderJourneyText(value, journey) : value.replaceAll("Customer Care", journey.queue).replaceAll("purchase order bill", journey.intent.toLowerCase()).replaceAll("Create a purchase order bill", journey.intent).replaceAll("Verify the order, create the bill, and confirm next steps", journey.tasks).replaceAll("Billing Support", journey.destination).replaceAll("Alex Morgan", journey.agent);
+  const dismissPreview = () => {
+    setProposal(null);
+    try { sessionStorage.removeItem(researchMomentsKey); } catch { /* The preview is already dismissed in memory. */ }
+    navigate("/demos/moments", { replace: true });
+  };
+  const restoreSample = () => {
+    if ((dirty || hasStoredJourney || journey.research) && !window.confirm("Restore the sample? This discards your current edits and removes the journey saved in this browser.")) return;
+    try { localStorage.removeItem(storageKey); }
+    catch { setStorageError("The saved journey could not be removed. Your current journey is unchanged."); return; }
+    setJourney(starter); setStep(0); setPlaying(false); setDirty(false); setHasStoredJourney(false); setSaved(false); setStorageError("");
+  };
   const progress = useMemo(() => `${Math.round((step / (journey.moments.length - 1)) * 100)}%`, [step, journey.moments.length]);
   return <main className="demo-moments-page">
     <PageHero eyebrow="Demo · Customer journey" title={<>Demo <span className="serif italic text-[#D1F470]">Moments.</span></>} lede="A guided, editable story of how AI can understand a customer, take action, and bring a live agent in with context.">
       <button className="dm-hero-button" onClick={() => window.print()}><Printer size={16}/> Print / Save PDF</button>
       <a className="dm-hero-link" href="/demos">Back to Demo</a>
     </PageHero>
+    <ResearchMomentsPreview proposal={proposal} onCancel={dismissPreview}
+      needsConfirmation={() => {
+        let stored = hasStoredJourney;
+        try { stored = stored || !!localStorage.getItem(storageKey); } catch { stored = true; }
+        return needsJourneyReplacementConfirmation(journey, starter, stored);
+      }}
+      onApply={prepared => { setJourney(prepared); setStep(0); setPlaying(false); setEditing(true); setDirty(true); setSaved(false); dismissPreview(); }} />
+    {storageError && <p role="alert" className="mx-auto my-4 max-w-5xl rounded-xl border bg-[#fff0dd] p-4 text-[#723e31]" data-testid="error-demo-moments-storage">{storageError}</p>}
+    {journey.research && <section className="mx-auto my-5 max-w-5xl break-words rounded-2xl border border-[#abc36e] bg-[#f3f7e9] p-5 text-[#203a2c]" aria-label="Prepared research scenario" data-testid="panel-prepared-research">
+      <p className="font-semibold" data-testid="status-prepared-research">PREPARED DATA · {dirty ? "Unsaved journey" : "Saved in this browser"}</p>
+      <h2 className="mt-2 text-xl font-semibold">{journey.research.companyName} — {journey.research.title}</h2>
+      <p className="mt-2 text-sm">Illustrative proposal, not a verified customer requirement. Queue, team and agent values are prepared placeholders. Validate prerequisites and moment coverage before presenting. No AWS or Zendesk configuration or live transaction is performed.</p>
+      <details className="mt-4"><summary data-testid="toggle-applied-research">Original customer fit, moment mapping and setup guidance</summary><ResearchMarkdown markdown={journey.research.markdown} /></details>
+      {journey.research.sources && <details className="mt-3"><summary data-testid="toggle-applied-research-sources">Research sources</summary><ResearchMarkdown markdown={journey.research.sources} /></details>}
+    </section>}
 
     <section id="journey" className="dm-stage" aria-label="Interactive call journey">
       <div className="dm-stage-backdrop" aria-hidden="true" />
@@ -67,7 +124,7 @@ export default function DemoMoments() {
       <ol className="dm-print-moments">{journey.moments.map((moment,i)=><li key={i}><span>{String(i+1).padStart(2,"0")} · {replaceTokens(moment.tag.replace(/^\d+\s*·\s*/,""))}</span><h3>{replaceTokens(moment.title)}</h3><p>{replaceTokens(moment.detail)}</p></li>)}</ol>
     </section>
 
-    {editing && <section id="editor" className="dm-editor" aria-label="Edit demo journey"><div className="dm-editor-head"><div><span className="dm-kicker">PRESENTER WORKSPACE</span><h2>Make this story yours.</h2><p>Personalize the scenario for the audience. Changes are saved in this browser.</p></div><div className="dm-editor-actions"><button onClick={save} className="dm-save">{saved ? "Saved" : "Save changes"}</button><button onClick={() => {setJourney(starter);setStep(0);localStorage.removeItem(storageKey);}}>Restore sample</button></div></div><div className="dm-fields">{([["queue","Entry queue"],["intent","Customer intent"],["tasks","AI agent tasks"],["destination","Agent destination"],["agent","Example agent name"]] as const).map(([key,label])=><label key={key}>{label}<input value={journey[key]} onChange={e=>update(key,e.target.value)}/></label>)}</div><details className="dm-moment-editor"><summary>Edit the nine moment captions</summary><div className="dm-moment-fields">{journey.moments.map((moment,i)=><fieldset key={i}><legend>Moment {String(i+1).padStart(2,"0")}</legend><label>Label<input value={moment.tag} onChange={e=>updateMoment(i,"tag",e.target.value)}/></label><label>Headline<input value={moment.title} onChange={e=>updateMoment(i,"title",e.target.value)}/></label><label>Description<textarea rows={2} value={moment.detail} onChange={e=>updateMoment(i,"detail",e.target.value)}/></label></fieldset>)}</div><button className="dm-save" onClick={save}>{saved ? "Saved" : "Save captions"}</button></details></section>}
+    {editing && <section id="editor" className="dm-editor" aria-label="Edit demo journey"><div className="dm-editor-head"><div><span className="dm-kicker">PRESENTER WORKSPACE</span><h2>Make this story yours.</h2><p>Personalize the scenario for the audience. Select Save changes to keep edits in this browser.</p></div><div className="dm-editor-actions"><button onClick={save} className="dm-save" data-testid="button-save-journey">{saved ? "Saved" : "Save changes"}</button><button onClick={restoreSample} data-testid="button-restore-sample">Restore sample</button></div></div><div className="dm-fields">{([["queue","Entry queue"],["intent","Customer intent"],["tasks","AI agent tasks"],["destination","Agent destination"],["agent","Example agent name"]] as const).map(([key,label])=><label key={key}>{label}<input data-testid={`input-journey-${key}`} value={journey[key]} onChange={e=>update(key,e.target.value)}/></label>)}</div><details className="dm-moment-editor"><summary>Edit the nine moment captions</summary><div className="dm-moment-fields">{journey.moments.map((moment,i)=><fieldset key={i}><legend>Moment {String(i+1).padStart(2,"0")}</legend><label>Label<input value={moment.tag} onChange={e=>updateMoment(i,"tag",e.target.value)}/></label><label>Headline<input value={moment.title} onChange={e=>updateMoment(i,"title",e.target.value)}/></label><label>Description<textarea rows={2} value={moment.detail} onChange={e=>updateMoment(i,"detail",e.target.value)}/></label></fieldset>)}</div><button className="dm-save" onClick={save}>{saved ? "Saved" : "Save captions"}</button></details></section>}
     <footer className="dm-footnote">Illustrative customer journey. Capabilities, routing behavior, and available context depend on product configuration and customer environment.</footer>
     {zoomOpen && <div className="dm-zoom-overlay" role="dialog" aria-modal="true" aria-label="Expanded Demo Moments journey map" onMouseDown={event => { if (event.target === event.currentTarget) setZoomOpen(false); }}>
       <div className="dm-zoom-toolbar">

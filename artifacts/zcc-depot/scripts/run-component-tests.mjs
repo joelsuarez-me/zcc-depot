@@ -14,7 +14,23 @@ const researchOutput = resolve(temporary, "research-library.test.cjs");
 const playlistOutput = resolve(temporary, "playlist.test.cjs");
 const draftOutput = resolve(temporary, "research-agenda-picker.test.cjs");
 const failureOutput = resolve(temporary, "research-failure-notice.test.cjs");
+const momentsOutput = resolve(temporary, "research-moments.test.cjs");
 try {
+  await build({
+    entryPoints: [resolve(packageDir, "scripts/research-moments.test.mjs")],
+    outfile: momentsOutput, bundle: true, platform: "node", format: "cjs", jsx: "automatic",
+    loader: { ".css": "empty" }, external: ["react", "react/*", "react-test-renderer"],
+    plugins: [{ name: "research-moments-context", setup(builder) {
+      builder.onResolve({ filter: /^wouter$/ }, () => ({ path: "router", namespace: "moments-fixture" }));
+      builder.onResolve({ filter: /^@\/components\/(ui\/dialog|research-markdown|kit|agent-call-hero|art)$/ }, args => ({ path: args.path, namespace: "moments-fixture" }));
+      builder.onLoad({ filter: /.*/, namespace: "moments-fixture" }, args => ({
+        contents: args.path === "router"
+          ? `export const useLocation=()=>["/demos/moments",(...args)=>globalThis.__momentsNavigations.push(args)];`
+          : `import React from "react"; export const Dialog=({open,children})=>open?React.createElement("div",null,children):null; export const DialogContent=({children,...props})=>React.createElement("div",props,children); export const DialogHeader=DialogContent; export const DialogTitle=DialogContent; export const DialogDescription=DialogContent; export const ResearchMarkdown=({markdown})=>React.createElement("div",null,markdown); export const PageHero=({children})=>React.createElement("div",null,children); export const AgentCallHero=()=>null; export const SectionGlyph=()=>null;`,
+        loader: "js",
+      }));
+    } }], logLevel: "warning",
+  });
   await build({
     entryPoints: [entry], outfile: output, bundle: true, platform: "node", format: "cjs",
     jsx: "automatic", loader: { ".css": "empty" },
@@ -90,7 +106,7 @@ export const convertResearchReportToAgenda=(...a)=>globalThis.__researchApi.conv
     external: ["react", "react/*", "react-test-renderer"], logLevel: "warning",
   });
   const result = spawnSync(process.execPath, [
-    "--test", output, voiceOutput, researchOutput, playlistOutput, draftOutput, failureOutput, resolve(packageDir, "scripts/voice-preview.test.mjs"),
+    "--test", output, voiceOutput, researchOutput, playlistOutput, draftOutput, failureOutput, momentsOutput, resolve(packageDir, "scripts/voice-preview.test.mjs"),
     resolve(packageDir, "scripts/contact-center-components.test.mjs"),
   ], { cwd: packageDir, stdio: "inherit" });
   if (result.error) throw result.error;
