@@ -9,6 +9,629 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Shared internal ZCC-AWS draft and peer comments; never customer content
+ */
+export const GetZccAwsReviewHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const getZccAwsReviewResponseDraftOneDocumentPageHeroEyebrowMax = 300;
+
+export const getZccAwsReviewResponseDraftOneDocumentPageHeroTitleMax = 200;
+
+export const getZccAwsReviewResponseDraftOneDocumentPageHeroLedeMax = 2000;
+
+export const getZccAwsReviewResponseDraftOneDocumentPagePrimaryLabelMax = 120;
+
+export const getZccAwsReviewResponseDraftOneDocumentPageSecondaryLabelMax = 120;
+
+export const getZccAwsReviewResponseDraftOneDocumentPageIndexEyebrowMax = 300;
+
+export const getZccAwsReviewResponseDraftOneDocumentPageIndexTitleMax = 200;
+
+export const getZccAwsReviewResponseDraftOneDocumentPageIndexLedeMax = 2000;
+
+export const getZccAwsReviewResponseDraftOneDocumentPageFooterNoteMax = 4000;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemIdMax = 80;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNumMax = 20;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemTitleMax = 200;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemKickerMax = 400;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemSummaryMax = 3000;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemPointsItemMax = 3000;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemPointsMax = 30;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemCautionMax = 4000;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemIdRegExp = new RegExp('^[a-zA-Z0-9_-]{1,60}$');
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemCMin = 0;
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemCMax = 4;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemRMin = 0;
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemRMax = 8;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemTMax = 120;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemDMax = 300;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesMax = 32;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemLabelMax = 180;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemC0Min = 0;
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemC0Max = 4;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemC1Min = 0;
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemC1Max = 4;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemR0Min = 0;
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemR0Max = 8;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemR1Min = 0;
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemR1Max = 8;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesMax = 16;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemEdgesItemIdMax = 130;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemEdgesItemFromMax = 60;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemEdgesItemToMax = 60;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemEdgesMax = 80;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsItemTMax = 200;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsItemCMax = 3000;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsItemOnMax = 32;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsItemEdgeMax = 130;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsMax = 24;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemRefsItemLabelMax = 300;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemRefsItemHrefMax = 2000;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemRefsItemNoteMax = 2000;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemRefsMax = 30;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsItemArtifactCopyMaxOne = 8000;
+
+export const getZccAwsReviewResponseDraftOneDocumentTopicsMin = 12;
+export const getZccAwsReviewResponseDraftOneDocumentTopicsMax = 12;
+
+
+
+export const GetZccAwsReviewResponse = zod.object({
+  "draft": zod.union([zod.object({
+  "document": zod.object({
+  "page": zod.object({
+  "heroEyebrow": zod.string().max(getZccAwsReviewResponseDraftOneDocumentPageHeroEyebrowMax),
+  "heroTitle": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentPageHeroTitleMax),
+  "heroLede": zod.string().max(getZccAwsReviewResponseDraftOneDocumentPageHeroLedeMax),
+  "primaryLabel": zod.string().max(getZccAwsReviewResponseDraftOneDocumentPagePrimaryLabelMax),
+  "secondaryLabel": zod.string().max(getZccAwsReviewResponseDraftOneDocumentPageSecondaryLabelMax),
+  "indexEyebrow": zod.string().max(getZccAwsReviewResponseDraftOneDocumentPageIndexEyebrowMax),
+  "indexTitle": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentPageIndexTitleMax),
+  "indexLede": zod.string().max(getZccAwsReviewResponseDraftOneDocumentPageIndexLedeMax),
+  "footerNote": zod.string().max(getZccAwsReviewResponseDraftOneDocumentPageFooterNoteMax)
+}),
+  "topics": zod.array(zod.object({
+  "id": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemIdMax),
+  "num": zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemNumMax),
+  "title": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemTitleMax),
+  "kicker": zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemKickerMax),
+  "summary": zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemSummaryMax),
+  "color": zod.string().regex(getZccAwsReviewResponseDraftOneDocumentTopicsItemColorRegExp),
+  "points": zod.array(zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemPointsItemMax)).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemPointsMax),
+  "caution": zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemCautionMax),
+  "nodes": zod.array(zod.object({
+  "id": zod.string().regex(getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemIdRegExp),
+  "c": zod.number().min(getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemCMin).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemCMax),
+  "r": zod.number().min(getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemRMin).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemRMax),
+  "t": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemTMax),
+  "d": zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemDMax).optional(),
+  "i": zod.enum(['phone', 'cloud', 'ticket', 'user', 'shield', 'key', 'stack', 'flow', 'queue', 'wave', 'stream', 'fn', 'bell', 'bus', 'db', 'spark', 'book', 'bot', 'globe', 'chart', 'lock', 'check', 'eye']),
+  "color": zod.string().regex(getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesItemColorRegExp),
+  "dashed": zod.boolean().optional()
+})).min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemNodesMax),
+  "zones": zod.array(zod.object({
+  "label": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemLabelMax),
+  "c0": zod.number().min(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemC0Min).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemC0Max),
+  "c1": zod.number().min(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemC1Min).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemC1Max),
+  "r0": zod.number().min(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemR0Min).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemR0Max),
+  "r1": zod.number().min(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemR1Min).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemR1Max),
+  "color": zod.string().regex(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesItemColorRegExp)
+})).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemZonesMax).optional(),
+  "edges": zod.array(zod.object({
+  "id": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemEdgesItemIdMax),
+  "from": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemEdgesItemFromMax),
+  "to": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemEdgesItemToMax),
+  "dashed": zod.boolean().optional()
+})).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemEdgesMax),
+  "steps": zod.array(zod.object({
+  "t": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsItemTMax),
+  "c": zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsItemCMax),
+  "on": zod.array(zod.string()).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsItemOnMax),
+  "edge": zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsItemEdgeMax).optional()
+})).min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemStepsMax),
+  "refs": zod.array(zod.object({
+  "label": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemRefsItemLabelMax),
+  "href": zod.string().min(1).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemRefsItemHrefMax),
+  "note": zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemRefsItemNoteMax).optional()
+})).max(getZccAwsReviewResponseDraftOneDocumentTopicsItemRefsMax),
+  "artifactCopy": zod.record(zod.string(), zod.string().max(getZccAwsReviewResponseDraftOneDocumentTopicsItemArtifactCopyMaxOne)).optional()
+})).min(getZccAwsReviewResponseDraftOneDocumentTopicsMin).max(getZccAwsReviewResponseDraftOneDocumentTopicsMax)
+}),
+  "version": zod.number().int(),
+  "updatedAt": zod.coerce.date(),
+  "updatedBy": zod.string()
+}),zod.null()]),
+  "comments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "target": zod.string(),
+  "label": zod.string(),
+  "quote": zod.string(),
+  "body": zod.string(),
+  "author": zod.string(),
+  "isOwn": zod.boolean(),
+  "resolved": zod.boolean(),
+  "version": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Save a review draft without changing the customer-facing page
+ */
+export const SaveZccAwsReviewDraftHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const saveZccAwsReviewDraftBodyExpectedVersionMin = 0;
+export const saveZccAwsReviewDraftBodyExpectedVersionMax = 2147483646;
+
+export const saveZccAwsReviewDraftBodyDocumentPageHeroEyebrowMax = 300;
+
+export const saveZccAwsReviewDraftBodyDocumentPageHeroTitleMax = 200;
+
+export const saveZccAwsReviewDraftBodyDocumentPageHeroLedeMax = 2000;
+
+export const saveZccAwsReviewDraftBodyDocumentPagePrimaryLabelMax = 120;
+
+export const saveZccAwsReviewDraftBodyDocumentPageSecondaryLabelMax = 120;
+
+export const saveZccAwsReviewDraftBodyDocumentPageIndexEyebrowMax = 300;
+
+export const saveZccAwsReviewDraftBodyDocumentPageIndexTitleMax = 200;
+
+export const saveZccAwsReviewDraftBodyDocumentPageIndexLedeMax = 2000;
+
+export const saveZccAwsReviewDraftBodyDocumentPageFooterNoteMax = 4000;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemIdMax = 80;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNumMax = 20;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemTitleMax = 200;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemKickerMax = 400;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemSummaryMax = 3000;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemPointsItemMax = 3000;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemPointsMax = 30;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemCautionMax = 4000;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemIdRegExp = new RegExp('^[a-zA-Z0-9_-]{1,60}$');
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemCMin = 0;
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemCMax = 4;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemRMin = 0;
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemRMax = 8;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemTMax = 120;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemDMax = 300;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemNodesMax = 32;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemLabelMax = 180;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemC0Min = 0;
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemC0Max = 4;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemC1Min = 0;
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemC1Max = 4;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemR0Min = 0;
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemR0Max = 8;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemR1Min = 0;
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemR1Max = 8;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemZonesMax = 16;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemEdgesItemIdMax = 130;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemEdgesItemFromMax = 60;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemEdgesItemToMax = 60;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemEdgesMax = 80;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemStepsItemTMax = 200;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemStepsItemCMax = 3000;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemStepsItemOnMax = 32;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemStepsItemEdgeMax = 130;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemStepsMax = 24;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemRefsItemLabelMax = 300;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemRefsItemHrefMax = 2000;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemRefsItemNoteMax = 2000;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemRefsMax = 30;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsItemArtifactCopyMaxOne = 8000;
+
+export const saveZccAwsReviewDraftBodyDocumentTopicsMin = 12;
+export const saveZccAwsReviewDraftBodyDocumentTopicsMax = 12;
+
+
+
+export const SaveZccAwsReviewDraftBody = zod.object({
+  "expectedVersion": zod.number().int().min(saveZccAwsReviewDraftBodyExpectedVersionMin).max(saveZccAwsReviewDraftBodyExpectedVersionMax),
+  "document": zod.object({
+  "page": zod.object({
+  "heroEyebrow": zod.string().max(saveZccAwsReviewDraftBodyDocumentPageHeroEyebrowMax),
+  "heroTitle": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentPageHeroTitleMax),
+  "heroLede": zod.string().max(saveZccAwsReviewDraftBodyDocumentPageHeroLedeMax),
+  "primaryLabel": zod.string().max(saveZccAwsReviewDraftBodyDocumentPagePrimaryLabelMax),
+  "secondaryLabel": zod.string().max(saveZccAwsReviewDraftBodyDocumentPageSecondaryLabelMax),
+  "indexEyebrow": zod.string().max(saveZccAwsReviewDraftBodyDocumentPageIndexEyebrowMax),
+  "indexTitle": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentPageIndexTitleMax),
+  "indexLede": zod.string().max(saveZccAwsReviewDraftBodyDocumentPageIndexLedeMax),
+  "footerNote": zod.string().max(saveZccAwsReviewDraftBodyDocumentPageFooterNoteMax)
+}),
+  "topics": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemIdMax),
+  "num": zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemNumMax),
+  "title": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemTitleMax),
+  "kicker": zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemKickerMax),
+  "summary": zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemSummaryMax),
+  "color": zod.string().regex(saveZccAwsReviewDraftBodyDocumentTopicsItemColorRegExp),
+  "points": zod.array(zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemPointsItemMax)).max(saveZccAwsReviewDraftBodyDocumentTopicsItemPointsMax),
+  "caution": zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemCautionMax),
+  "nodes": zod.array(zod.object({
+  "id": zod.string().regex(saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemIdRegExp),
+  "c": zod.number().min(saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemCMin).max(saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemCMax),
+  "r": zod.number().min(saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemRMin).max(saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemRMax),
+  "t": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemTMax),
+  "d": zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemDMax).optional(),
+  "i": zod.enum(['phone', 'cloud', 'ticket', 'user', 'shield', 'key', 'stack', 'flow', 'queue', 'wave', 'stream', 'fn', 'bell', 'bus', 'db', 'spark', 'book', 'bot', 'globe', 'chart', 'lock', 'check', 'eye']),
+  "color": zod.string().regex(saveZccAwsReviewDraftBodyDocumentTopicsItemNodesItemColorRegExp),
+  "dashed": zod.boolean().optional()
+})).min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemNodesMax),
+  "zones": zod.array(zod.object({
+  "label": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemLabelMax),
+  "c0": zod.number().min(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemC0Min).max(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemC0Max),
+  "c1": zod.number().min(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemC1Min).max(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemC1Max),
+  "r0": zod.number().min(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemR0Min).max(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemR0Max),
+  "r1": zod.number().min(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemR1Min).max(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemR1Max),
+  "color": zod.string().regex(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesItemColorRegExp)
+})).max(saveZccAwsReviewDraftBodyDocumentTopicsItemZonesMax).optional(),
+  "edges": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemEdgesItemIdMax),
+  "from": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemEdgesItemFromMax),
+  "to": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemEdgesItemToMax),
+  "dashed": zod.boolean().optional()
+})).max(saveZccAwsReviewDraftBodyDocumentTopicsItemEdgesMax),
+  "steps": zod.array(zod.object({
+  "t": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemStepsItemTMax),
+  "c": zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemStepsItemCMax),
+  "on": zod.array(zod.string()).max(saveZccAwsReviewDraftBodyDocumentTopicsItemStepsItemOnMax),
+  "edge": zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemStepsItemEdgeMax).optional()
+})).min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemStepsMax),
+  "refs": zod.array(zod.object({
+  "label": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemRefsItemLabelMax),
+  "href": zod.string().min(1).max(saveZccAwsReviewDraftBodyDocumentTopicsItemRefsItemHrefMax),
+  "note": zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemRefsItemNoteMax).optional()
+})).max(saveZccAwsReviewDraftBodyDocumentTopicsItemRefsMax),
+  "artifactCopy": zod.record(zod.string(), zod.string().max(saveZccAwsReviewDraftBodyDocumentTopicsItemArtifactCopyMaxOne)).optional()
+})).min(saveZccAwsReviewDraftBodyDocumentTopicsMin).max(saveZccAwsReviewDraftBodyDocumentTopicsMax)
+})
+})
+
+export const saveZccAwsReviewDraftResponseDocumentPageHeroEyebrowMax = 300;
+
+export const saveZccAwsReviewDraftResponseDocumentPageHeroTitleMax = 200;
+
+export const saveZccAwsReviewDraftResponseDocumentPageHeroLedeMax = 2000;
+
+export const saveZccAwsReviewDraftResponseDocumentPagePrimaryLabelMax = 120;
+
+export const saveZccAwsReviewDraftResponseDocumentPageSecondaryLabelMax = 120;
+
+export const saveZccAwsReviewDraftResponseDocumentPageIndexEyebrowMax = 300;
+
+export const saveZccAwsReviewDraftResponseDocumentPageIndexTitleMax = 200;
+
+export const saveZccAwsReviewDraftResponseDocumentPageIndexLedeMax = 2000;
+
+export const saveZccAwsReviewDraftResponseDocumentPageFooterNoteMax = 4000;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemIdMax = 80;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNumMax = 20;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemTitleMax = 200;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemKickerMax = 400;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemSummaryMax = 3000;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemPointsItemMax = 3000;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemPointsMax = 30;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemCautionMax = 4000;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemIdRegExp = new RegExp('^[a-zA-Z0-9_-]{1,60}$');
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemCMin = 0;
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemCMax = 4;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemRMin = 0;
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemRMax = 8;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemTMax = 120;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemDMax = 300;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemNodesMax = 32;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemLabelMax = 180;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemC0Min = 0;
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemC0Max = 4;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemC1Min = 0;
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemC1Max = 4;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemR0Min = 0;
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemR0Max = 8;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemR1Min = 0;
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemR1Max = 8;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemZonesMax = 16;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemEdgesItemIdMax = 130;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemEdgesItemFromMax = 60;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemEdgesItemToMax = 60;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemEdgesMax = 80;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemStepsItemTMax = 200;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemStepsItemCMax = 3000;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemStepsItemOnMax = 32;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemStepsItemEdgeMax = 130;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemStepsMax = 24;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemRefsItemLabelMax = 300;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemRefsItemHrefMax = 2000;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemRefsItemNoteMax = 2000;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemRefsMax = 30;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsItemArtifactCopyMaxOne = 8000;
+
+export const saveZccAwsReviewDraftResponseDocumentTopicsMin = 12;
+export const saveZccAwsReviewDraftResponseDocumentTopicsMax = 12;
+
+
+
+export const SaveZccAwsReviewDraftResponse = zod.object({
+  "document": zod.object({
+  "page": zod.object({
+  "heroEyebrow": zod.string().max(saveZccAwsReviewDraftResponseDocumentPageHeroEyebrowMax),
+  "heroTitle": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentPageHeroTitleMax),
+  "heroLede": zod.string().max(saveZccAwsReviewDraftResponseDocumentPageHeroLedeMax),
+  "primaryLabel": zod.string().max(saveZccAwsReviewDraftResponseDocumentPagePrimaryLabelMax),
+  "secondaryLabel": zod.string().max(saveZccAwsReviewDraftResponseDocumentPageSecondaryLabelMax),
+  "indexEyebrow": zod.string().max(saveZccAwsReviewDraftResponseDocumentPageIndexEyebrowMax),
+  "indexTitle": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentPageIndexTitleMax),
+  "indexLede": zod.string().max(saveZccAwsReviewDraftResponseDocumentPageIndexLedeMax),
+  "footerNote": zod.string().max(saveZccAwsReviewDraftResponseDocumentPageFooterNoteMax)
+}),
+  "topics": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemIdMax),
+  "num": zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemNumMax),
+  "title": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemTitleMax),
+  "kicker": zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemKickerMax),
+  "summary": zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemSummaryMax),
+  "color": zod.string().regex(saveZccAwsReviewDraftResponseDocumentTopicsItemColorRegExp),
+  "points": zod.array(zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemPointsItemMax)).max(saveZccAwsReviewDraftResponseDocumentTopicsItemPointsMax),
+  "caution": zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemCautionMax),
+  "nodes": zod.array(zod.object({
+  "id": zod.string().regex(saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemIdRegExp),
+  "c": zod.number().min(saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemCMin).max(saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemCMax),
+  "r": zod.number().min(saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemRMin).max(saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemRMax),
+  "t": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemTMax),
+  "d": zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemDMax).optional(),
+  "i": zod.enum(['phone', 'cloud', 'ticket', 'user', 'shield', 'key', 'stack', 'flow', 'queue', 'wave', 'stream', 'fn', 'bell', 'bus', 'db', 'spark', 'book', 'bot', 'globe', 'chart', 'lock', 'check', 'eye']),
+  "color": zod.string().regex(saveZccAwsReviewDraftResponseDocumentTopicsItemNodesItemColorRegExp),
+  "dashed": zod.boolean().optional()
+})).min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemNodesMax),
+  "zones": zod.array(zod.object({
+  "label": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemLabelMax),
+  "c0": zod.number().min(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemC0Min).max(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemC0Max),
+  "c1": zod.number().min(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemC1Min).max(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemC1Max),
+  "r0": zod.number().min(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemR0Min).max(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemR0Max),
+  "r1": zod.number().min(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemR1Min).max(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemR1Max),
+  "color": zod.string().regex(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesItemColorRegExp)
+})).max(saveZccAwsReviewDraftResponseDocumentTopicsItemZonesMax).optional(),
+  "edges": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemEdgesItemIdMax),
+  "from": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemEdgesItemFromMax),
+  "to": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemEdgesItemToMax),
+  "dashed": zod.boolean().optional()
+})).max(saveZccAwsReviewDraftResponseDocumentTopicsItemEdgesMax),
+  "steps": zod.array(zod.object({
+  "t": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemStepsItemTMax),
+  "c": zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemStepsItemCMax),
+  "on": zod.array(zod.string()).max(saveZccAwsReviewDraftResponseDocumentTopicsItemStepsItemOnMax),
+  "edge": zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemStepsItemEdgeMax).optional()
+})).min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemStepsMax),
+  "refs": zod.array(zod.object({
+  "label": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemRefsItemLabelMax),
+  "href": zod.string().min(1).max(saveZccAwsReviewDraftResponseDocumentTopicsItemRefsItemHrefMax),
+  "note": zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemRefsItemNoteMax).optional()
+})).max(saveZccAwsReviewDraftResponseDocumentTopicsItemRefsMax),
+  "artifactCopy": zod.record(zod.string(), zod.string().max(saveZccAwsReviewDraftResponseDocumentTopicsItemArtifactCopyMaxOne)).optional()
+})).min(saveZccAwsReviewDraftResponseDocumentTopicsMin).max(saveZccAwsReviewDraftResponseDocumentTopicsMax)
+}),
+  "version": zod.number().int(),
+  "updatedAt": zod.coerce.date(),
+  "updatedBy": zod.string()
+})
+
+
+/**
+ * @summary Add an internal peer comment with its original field context
+ */
+export const CreateZccAwsReviewCommentHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const createZccAwsReviewCommentBodyTargetMax = 500;
+
+export const createZccAwsReviewCommentBodyLabelMax = 300;
+
+export const createZccAwsReviewCommentBodyQuoteMax = 2000;
+
+export const createZccAwsReviewCommentBodyBodyMax = 4000;
+
+
+
+export const CreateZccAwsReviewCommentBody = zod.object({
+  "target": zod.string().min(1).max(createZccAwsReviewCommentBodyTargetMax),
+  "label": zod.string().min(1).max(createZccAwsReviewCommentBodyLabelMax),
+  "quote": zod.string().max(createZccAwsReviewCommentBodyQuoteMax),
+  "body": zod.string().min(1).max(createZccAwsReviewCommentBodyBodyMax)
+})
+
+export const CreateZccAwsReviewCommentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "target": zod.string(),
+  "label": zod.string(),
+  "quote": zod.string(),
+  "body": zod.string(),
+  "author": zod.string(),
+  "isOwn": zod.boolean(),
+  "resolved": zod.boolean(),
+  "version": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Edit your comment or resolve/reopen a peer comment with conflict protection
+ */
+export const UpdateZccAwsReviewCommentParams = zod.object({
+  "commentId": zod.coerce.string().uuid()
+})
+
+export const UpdateZccAwsReviewCommentHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const updateZccAwsReviewCommentBodyExpectedVersionMax = 2147483646;
+
+export const updateZccAwsReviewCommentBodyBodyMax = 4000;
+
+
+
+export const UpdateZccAwsReviewCommentBody = zod.object({
+  "expectedVersion": zod.number().int().min(1).max(updateZccAwsReviewCommentBodyExpectedVersionMax),
+  "body": zod.string().min(1).max(updateZccAwsReviewCommentBodyBodyMax).optional(),
+  "resolved": zod.boolean().optional()
+})
+
+export const UpdateZccAwsReviewCommentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "target": zod.string(),
+  "label": zod.string(),
+  "quote": zod.string(),
+  "body": zod.string(),
+  "author": zod.string(),
+  "isOwn": zod.boolean(),
+  "resolved": zod.boolean(),
+  "version": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete your own review comment
+ */
+export const DeleteZccAwsReviewCommentParams = zod.object({
+  "commentId": zod.coerce.string().uuid()
+})
+
+export const DeleteZccAwsReviewCommentHeader = zod.object({
+  "X-Depot-Mode": zod.enum(['presenter'])
+})
+
+export const deleteZccAwsReviewCommentBodyExpectedVersionMax = 2147483646;
+
+
+
+export const DeleteZccAwsReviewCommentBody = zod.object({
+  "expectedVersion": zod.number().int().min(1).max(deleteZccAwsReviewCommentBodyExpectedVersionMax)
+})
+
+export const DeleteZccAwsReviewCommentResponse = zod.void()
+
+
+/**
  * @summary Read the disabled Community Monitor setup status (signed-in presenters only)
  */
 export const GetCommunityMonitorStatusHeader = zod.object({

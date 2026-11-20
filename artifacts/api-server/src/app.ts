@@ -29,6 +29,9 @@ app.use(
 );
 app.use(cors({ credentials: true, origin: true }));
 app.use(cookieParser());
+// Diagram review documents include all twelve topics and illustrative panels.
+// Keep this larger JSON allowance scoped to the private review API.
+app.use("/api/zcc-aws/review", express.json({ limit: "1100kb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(authMiddleware);

@@ -58,7 +58,14 @@ import type {
   UseCaseShortlistInput,
   UseCaseShortlistRemoval,
   UseCaseShortlistUpdate,
-  VoiceComparisonGuide
+  VoiceComparisonGuide,
+  ZccAwsComment,
+  ZccAwsCommentDeleteInput,
+  ZccAwsCommentInput,
+  ZccAwsCommentUpdate,
+  ZccAwsDraft,
+  ZccAwsDraftInput,
+  ZccAwsReview
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -87,6 +94,437 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetZccAwsReviewUrl = () => {
+
+
+
+
+  return `/api/zcc-aws/review`
+}
+
+/**
+ * @summary Shared internal ZCC-AWS draft and peer comments; never customer content
+ */
+export const getZccAwsReview = async ( options?: Parameters<typeof customFetch>[1]): Promise<ZccAwsReview> => {
+
+  return customFetch<ZccAwsReview>(getGetZccAwsReviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetZccAwsReviewQueryKey = () => {
+    return [
+    `/api/zcc-aws/review`
+    ] as const;
+    }
+
+
+export const getGetZccAwsReviewQueryOptions = <TData = Awaited<ReturnType<typeof getZccAwsReview>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getZccAwsReview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetZccAwsReviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getZccAwsReview>>> = ({ signal }) => getZccAwsReview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getZccAwsReview>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetZccAwsReviewQueryResult = NonNullable<Awaited<ReturnType<typeof getZccAwsReview>>>
+export type GetZccAwsReviewQueryError = ErrorType<void>
+
+
+/**
+ * @summary Shared internal ZCC-AWS draft and peer comments; never customer content
+ */
+
+export function useGetZccAwsReview<TData = Awaited<ReturnType<typeof getZccAwsReview>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getZccAwsReview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetZccAwsReviewQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveZccAwsReviewDraftUrl = () => {
+
+
+
+
+  return `/api/zcc-aws/review/draft`
+}
+
+/**
+ * @summary Save a review draft without changing the customer-facing page
+ */
+export const saveZccAwsReviewDraft = async (zccAwsDraftInput: ZccAwsDraftInput, options?: Parameters<typeof customFetch>[1]): Promise<ZccAwsDraft> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ZccAwsDraft>(getSaveZccAwsReviewDraftUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(zccAwsDraftInput)
+  }
+);}
+
+
+
+
+
+export const getSaveZccAwsReviewDraftMutationKey = () => ['saveZccAwsReviewDraft'] as const;
+
+export const getSaveZccAwsReviewDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveZccAwsReviewDraft>>, TError,SaveZccAwsReviewDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveZccAwsReviewDraft>>, TError,SaveZccAwsReviewDraftMutationVariables, TContext> => {
+
+const mutationKey = getSaveZccAwsReviewDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveZccAwsReviewDraft>>, SaveZccAwsReviewDraftMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveZccAwsReviewDraft(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveZccAwsReviewDraftMutationResult = NonNullable<Awaited<ReturnType<typeof saveZccAwsReviewDraft>>>
+    export type SaveZccAwsReviewDraftMutationBody = BodyType<ZccAwsDraftInput>
+    export type SaveZccAwsReviewDraftMutationError = ErrorType<void>
+    export type SaveZccAwsReviewDraftMutationVariables = {data: BodyType<ZccAwsDraftInput>}
+
+    /**
+ * @summary Save a review draft without changing the customer-facing page
+ */
+export const useSaveZccAwsReviewDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveZccAwsReviewDraft>>, TError,SaveZccAwsReviewDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveZccAwsReviewDraft>>,
+        TError,
+        SaveZccAwsReviewDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveZccAwsReviewDraftMutationOptions(options));
+    }
+
+export const getCreateZccAwsReviewCommentUrl = () => {
+
+
+
+
+  return `/api/zcc-aws/review/comments`
+}
+
+/**
+ * @summary Add an internal peer comment with its original field context
+ */
+export const createZccAwsReviewComment = async (zccAwsCommentInput: ZccAwsCommentInput, options?: Parameters<typeof customFetch>[1]): Promise<ZccAwsComment> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ZccAwsComment>(getCreateZccAwsReviewCommentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(zccAwsCommentInput)
+  }
+);}
+
+
+
+
+
+export const getCreateZccAwsReviewCommentMutationKey = () => ['createZccAwsReviewComment'] as const;
+
+export const getCreateZccAwsReviewCommentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createZccAwsReviewComment>>, TError,CreateZccAwsReviewCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createZccAwsReviewComment>>, TError,CreateZccAwsReviewCommentMutationVariables, TContext> => {
+
+const mutationKey = getCreateZccAwsReviewCommentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createZccAwsReviewComment>>, CreateZccAwsReviewCommentMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createZccAwsReviewComment(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateZccAwsReviewCommentMutationResult = NonNullable<Awaited<ReturnType<typeof createZccAwsReviewComment>>>
+    export type CreateZccAwsReviewCommentMutationBody = BodyType<ZccAwsCommentInput>
+    export type CreateZccAwsReviewCommentMutationError = ErrorType<void>
+    export type CreateZccAwsReviewCommentMutationVariables = {data: BodyType<ZccAwsCommentInput>}
+
+    /**
+ * @summary Add an internal peer comment with its original field context
+ */
+export const useCreateZccAwsReviewComment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createZccAwsReviewComment>>, TError,CreateZccAwsReviewCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createZccAwsReviewComment>>,
+        TError,
+        CreateZccAwsReviewCommentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateZccAwsReviewCommentMutationOptions(options));
+    }
+
+export const getUpdateZccAwsReviewCommentUrl = (commentId: string,) => {
+
+
+
+
+  return `/api/zcc-aws/review/comments/${commentId}`
+}
+
+/**
+ * @summary Edit your comment or resolve/reopen a peer comment with conflict protection
+ */
+export const updateZccAwsReviewComment = async (commentId: string,
+    zccAwsCommentUpdate: ZccAwsCommentUpdate, options?: Parameters<typeof customFetch>[1]): Promise<ZccAwsComment> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ZccAwsComment>(getUpdateZccAwsReviewCommentUrl(commentId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(zccAwsCommentUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateZccAwsReviewCommentMutationKey = () => ['updateZccAwsReviewComment'] as const;
+
+export const getUpdateZccAwsReviewCommentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateZccAwsReviewComment>>, TError,UpdateZccAwsReviewCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateZccAwsReviewComment>>, TError,UpdateZccAwsReviewCommentMutationVariables, TContext> => {
+
+const mutationKey = getUpdateZccAwsReviewCommentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateZccAwsReviewComment>>, UpdateZccAwsReviewCommentMutationVariables> = (props) => {
+          const {commentId,data} = props ?? {};
+
+          return  updateZccAwsReviewComment(commentId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateZccAwsReviewCommentMutationResult = NonNullable<Awaited<ReturnType<typeof updateZccAwsReviewComment>>>
+    export type UpdateZccAwsReviewCommentMutationBody = BodyType<ZccAwsCommentUpdate>
+    export type UpdateZccAwsReviewCommentMutationError = ErrorType<void>
+    export type UpdateZccAwsReviewCommentMutationVariables = {commentId: string;data: BodyType<ZccAwsCommentUpdate>}
+
+    /**
+ * @summary Edit your comment or resolve/reopen a peer comment with conflict protection
+ */
+export const useUpdateZccAwsReviewComment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateZccAwsReviewComment>>, TError,UpdateZccAwsReviewCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateZccAwsReviewComment>>,
+        TError,
+        UpdateZccAwsReviewCommentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateZccAwsReviewCommentMutationOptions(options));
+    }
+
+export const getDeleteZccAwsReviewCommentUrl = (commentId: string,) => {
+
+
+
+
+  return `/api/zcc-aws/review/comments/${commentId}`
+}
+
+/**
+ * @summary Delete your own review comment
+ */
+export const deleteZccAwsReviewComment = async (commentId: string,
+    zccAwsCommentDeleteInput: ZccAwsCommentDeleteInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getDeleteZccAwsReviewCommentUrl(commentId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(zccAwsCommentDeleteInput)
+  }
+);}
+
+
+
+
+
+export const getDeleteZccAwsReviewCommentMutationKey = () => ['deleteZccAwsReviewComment'] as const;
+
+export const getDeleteZccAwsReviewCommentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteZccAwsReviewComment>>, TError,DeleteZccAwsReviewCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteZccAwsReviewComment>>, TError,DeleteZccAwsReviewCommentMutationVariables, TContext> => {
+
+const mutationKey = getDeleteZccAwsReviewCommentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteZccAwsReviewComment>>, DeleteZccAwsReviewCommentMutationVariables> = (props) => {
+          const {commentId,data} = props ?? {};
+
+          return  deleteZccAwsReviewComment(commentId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteZccAwsReviewCommentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteZccAwsReviewComment>>>
+    export type DeleteZccAwsReviewCommentMutationBody = BodyType<ZccAwsCommentDeleteInput>
+    export type DeleteZccAwsReviewCommentMutationError = ErrorType<void>
+    export type DeleteZccAwsReviewCommentMutationVariables = {commentId: string;data: BodyType<ZccAwsCommentDeleteInput>}
+
+    /**
+ * @summary Delete your own review comment
+ */
+export const useDeleteZccAwsReviewComment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteZccAwsReviewComment>>, TError,DeleteZccAwsReviewCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteZccAwsReviewComment>>,
+        TError,
+        DeleteZccAwsReviewCommentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteZccAwsReviewCommentMutationOptions(options));
+    }
 
 export const getGetCommunityMonitorStatusUrl = () => {
 

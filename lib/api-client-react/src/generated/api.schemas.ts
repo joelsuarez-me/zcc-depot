@@ -5,6 +5,299 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface ZccAwsPageCopy {
+  /** @maxLength 300 */
+  heroEyebrow: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  heroTitle: string;
+  /** @maxLength 2000 */
+  heroLede: string;
+  /** @maxLength 120 */
+  primaryLabel: string;
+  /** @maxLength 120 */
+  secondaryLabel: string;
+  /** @maxLength 300 */
+  indexEyebrow: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  indexTitle: string;
+  /** @maxLength 2000 */
+  indexLede: string;
+  /** @maxLength 4000 */
+  footerNote: string;
+}
+
+export type ZccAwsNodeI = typeof ZccAwsNodeI[keyof typeof ZccAwsNodeI];
+
+
+export const ZccAwsNodeI = {
+  phone: 'phone',
+  cloud: 'cloud',
+  ticket: 'ticket',
+  user: 'user',
+  shield: 'shield',
+  key: 'key',
+  stack: 'stack',
+  flow: 'flow',
+  queue: 'queue',
+  wave: 'wave',
+  stream: 'stream',
+  fn: 'fn',
+  bell: 'bell',
+  bus: 'bus',
+  db: 'db',
+  spark: 'spark',
+  book: 'book',
+  bot: 'bot',
+  globe: 'globe',
+  chart: 'chart',
+  lock: 'lock',
+  check: 'check',
+  eye: 'eye',
+} as const;
+
+export interface ZccAwsNode {
+  /** @pattern ^[a-zA-Z0-9_-]{1,60}$ */
+  id: string;
+  /**
+     * @minimum 0
+     * @maximum 4
+     */
+  c: number;
+  /**
+     * @minimum 0
+     * @maximum 8
+     */
+  r: number;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  t: string;
+  /** @maxLength 300 */
+  d?: string;
+  i: ZccAwsNodeI;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  dashed?: boolean;
+}
+
+export interface ZccAwsEdge {
+  /**
+     * @minLength 1
+     * @maxLength 130
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  from: string;
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  to: string;
+  dashed?: boolean;
+}
+
+export interface ZccAwsZone {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  label: string;
+  /**
+     * @minimum 0
+     * @maximum 4
+     */
+  c0: number;
+  /**
+     * @minimum 0
+     * @maximum 4
+     */
+  c1: number;
+  /**
+     * @minimum 0
+     * @maximum 8
+     */
+  r0: number;
+  /**
+     * @minimum 0
+     * @maximum 8
+     */
+  r1: number;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+}
+
+export interface ZccAwsStep {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  t: string;
+  /** @maxLength 3000 */
+  c: string;
+  /** @maxItems 32 */
+  on: string[];
+  /** @maxLength 130 */
+  edge?: string;
+}
+
+export interface ZccAwsReference {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  label: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  href: string;
+  /** @maxLength 2000 */
+  note?: string;
+}
+
+export type ZccAwsTopicArtifactCopy = {[key: string]: string};
+
+export interface ZccAwsTopic {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  id: string;
+  /** @maxLength 20 */
+  num: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 400 */
+  kicker: string;
+  /** @maxLength 3000 */
+  summary: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  /**
+     * @maxItems 30
+     * @items.maxLength 3000
+     */
+  points: string[];
+  /** @maxLength 4000 */
+  caution: string;
+  /**
+     * @minItems 1
+     * @maxItems 32
+     */
+  nodes: ZccAwsNode[];
+  /** @maxItems 16 */
+  zones?: ZccAwsZone[];
+  /** @maxItems 80 */
+  edges: ZccAwsEdge[];
+  /**
+     * @minItems 1
+     * @maxItems 24
+     */
+  steps: ZccAwsStep[];
+  /** @maxItems 30 */
+  refs: ZccAwsReference[];
+  artifactCopy?: ZccAwsTopicArtifactCopy;
+}
+
+export interface ZccAwsDocument {
+  page: ZccAwsPageCopy;
+  /**
+     * @minItems 12
+     * @maxItems 12
+     */
+  topics: ZccAwsTopic[];
+}
+
+export interface ZccAwsDraftInput {
+  /**
+     * @minimum 0
+     * @maximum 2147483646
+     */
+  expectedVersion: number;
+  document: ZccAwsDocument;
+}
+
+export interface ZccAwsDraft {
+  document: ZccAwsDocument;
+  version: number;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface ZccAwsCommentInput {
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  target: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  label: string;
+  /** @maxLength 2000 */
+  quote: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  body: string;
+}
+
+export interface ZccAwsCommentUpdate {
+  /**
+     * @minimum 1
+     * @maximum 2147483646
+     */
+  expectedVersion: number;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  body?: string;
+  resolved?: boolean;
+}
+
+export interface ZccAwsCommentDeleteInput {
+  /**
+     * @minimum 1
+     * @maximum 2147483646
+     */
+  expectedVersion: number;
+}
+
+export interface ZccAwsComment {
+  id: string;
+  target: string;
+  label: string;
+  quote: string;
+  body: string;
+  author: string;
+  isOwn: boolean;
+  resolved: boolean;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ZccAwsReview {
+  draft: ZccAwsDraft | null;
+  comments: ZccAwsComment[];
+}
+
 export interface CommunityMonitorPost {
   id: string;
   author: string;

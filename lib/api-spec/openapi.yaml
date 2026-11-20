@@ -17,6 +17,101 @@ tags:
   - name: Storage
     description: Object storage upload and serving endpoints.
 paths:
+  /zcc-aws/review:
+    parameters:
+      - $ref: "#/components/parameters/PresenterMode"
+    get:
+      operationId: getZccAwsReview
+      summary: Shared internal ZCC-AWS draft and peer comments; never customer content
+      responses:
+        "200":
+          description: Latest shared draft and comments
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZccAwsReview" }
+        "401": { description: Sign-in required }
+        "403": { description: Presenter mode required }
+  /zcc-aws/review/draft:
+    parameters:
+      - $ref: "#/components/parameters/PresenterMode"
+    put:
+      operationId: saveZccAwsReviewDraft
+      summary: Save a review draft without changing the customer-facing page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZccAwsDraftInput" }
+      responses:
+        "200":
+          description: Saved version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZccAwsDraft" }
+        "400": { description: Invalid document or unsafe links }
+        "401": { description: Sign-in required }
+        "403": { description: Presenter mode required }
+        "409": { description: A newer version exists; local changes were not saved }
+  /zcc-aws/review/comments:
+    parameters:
+      - $ref: "#/components/parameters/PresenterMode"
+    post:
+      operationId: createZccAwsReviewComment
+      summary: Add an internal peer comment with its original field context
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZccAwsCommentInput" }
+      responses:
+        "201":
+          description: Comment created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZccAwsComment" }
+        "400": { description: Invalid comment }
+        "401": { description: Sign-in required }
+        "403": { description: Presenter mode required }
+  /zcc-aws/review/comments/{commentId}:
+    parameters:
+      - $ref: "#/components/parameters/PresenterMode"
+      - name: commentId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateZccAwsReviewComment
+      summary: Edit your comment or resolve/reopen a peer comment with conflict protection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZccAwsCommentUpdate" }
+      responses:
+        "200":
+          description: Updated comment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZccAwsComment" }
+        "400": { description: Invalid comment }
+        "401": { description: Sign-in required }
+        "403": { description: Presenter mode or comment ownership required }
+        "404": { description: Comment not found }
+        "409": { description: Newer comment version exists }
+    delete:
+      operationId: deleteZccAwsReviewComment
+      summary: Delete your own review comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZccAwsCommentDeleteInput" }
+      responses:
+        "204": { description: Deleted }
+        "401": { description: Sign-in required }
+        "403": { description: Presenter mode or comment ownership required }
+        "404": { description: Comment not found }
+        "409": { description: Newer comment version exists }
   /community-monitor/status:
     parameters:
       - $ref: "#/components/parameters/PresenterMode"
@@ -984,6 +1079,148 @@ components:
       schema:
         type: string
   schemas:
+    ZccAwsPageCopy:
+      type: object
+      required: [heroEyebrow, heroTitle, heroLede, primaryLabel, secondaryLabel, indexEyebrow, indexTitle, indexLede, footerNote]
+      properties:
+        heroEyebrow: { type: string, maxLength: 300 }
+        heroTitle: { type: string, minLength: 1, maxLength: 200 }
+        heroLede: { type: string, maxLength: 2000 }
+        primaryLabel: { type: string, maxLength: 120 }
+        secondaryLabel: { type: string, maxLength: 120 }
+        indexEyebrow: { type: string, maxLength: 300 }
+        indexTitle: { type: string, minLength: 1, maxLength: 200 }
+        indexLede: { type: string, maxLength: 2000 }
+        footerNote: { type: string, maxLength: 4000 }
+    ZccAwsNode:
+      type: object
+      required: [id, c, r, t, i, color]
+      properties:
+        id: { type: string, pattern: "^[a-zA-Z0-9_-]{1,60}$" }
+        c: { type: number, minimum: 0, maximum: 4 }
+        r: { type: number, minimum: 0, maximum: 8 }
+        t: { type: string, minLength: 1, maxLength: 120 }
+        d: { type: string, maxLength: 300 }
+        i: { type: string, enum: [phone, cloud, ticket, user, shield, key, stack, flow, queue, wave, stream, fn, bell, bus, db, spark, book, bot, globe, chart, lock, check, eye] }
+        color: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+        dashed: { type: boolean }
+    ZccAwsEdge:
+      type: object
+      required: [id, from, to]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 130 }
+        from: { type: string, minLength: 1, maxLength: 60 }
+        to: { type: string, minLength: 1, maxLength: 60 }
+        dashed: { type: boolean }
+    ZccAwsZone:
+      type: object
+      required: [label, c0, c1, r0, r1, color]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 180 }
+        c0: { type: number, minimum: 0, maximum: 4 }
+        c1: { type: number, minimum: 0, maximum: 4 }
+        r0: { type: number, minimum: 0, maximum: 8 }
+        r1: { type: number, minimum: 0, maximum: 8 }
+        color: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+    ZccAwsStep:
+      type: object
+      required: [t, c, on]
+      properties:
+        t: { type: string, minLength: 1, maxLength: 200 }
+        c: { type: string, maxLength: 3000 }
+        on: { type: array, maxItems: 32, items: { type: string } }
+        edge: { type: string, maxLength: 130 }
+    ZccAwsReference:
+      type: object
+      required: [label, href]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 300 }
+        href: { type: string, minLength: 1, maxLength: 2000 }
+        note: { type: string, maxLength: 2000 }
+    ZccAwsTopic:
+      type: object
+      required: [id, num, title, kicker, summary, color, points, caution, nodes, edges, steps, refs]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 80 }
+        num: { type: string, maxLength: 20 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        kicker: { type: string, maxLength: 400 }
+        summary: { type: string, maxLength: 3000 }
+        color: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+        points: { type: array, maxItems: 30, items: { type: string, maxLength: 3000 } }
+        caution: { type: string, maxLength: 4000 }
+        nodes: { type: array, minItems: 1, maxItems: 32, items: { $ref: "#/components/schemas/ZccAwsNode" } }
+        zones: { type: array, maxItems: 16, items: { $ref: "#/components/schemas/ZccAwsZone" } }
+        edges: { type: array, maxItems: 80, items: { $ref: "#/components/schemas/ZccAwsEdge" } }
+        steps: { type: array, minItems: 1, maxItems: 24, items: { $ref: "#/components/schemas/ZccAwsStep" } }
+        refs: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/ZccAwsReference" } }
+        artifactCopy:
+          type: object
+          additionalProperties: { type: string, maxLength: 8000 }
+    ZccAwsDocument:
+      type: object
+      required: [page, topics]
+      properties:
+        page: { $ref: "#/components/schemas/ZccAwsPageCopy" }
+        topics: { type: array, minItems: 12, maxItems: 12, items: { $ref: "#/components/schemas/ZccAwsTopic" } }
+    ZccAwsDraftInput:
+      type: object
+      required: [expectedVersion, document]
+      properties:
+        expectedVersion: { type: integer, minimum: 0, maximum: 2147483646 }
+        document: { $ref: "#/components/schemas/ZccAwsDocument" }
+    ZccAwsDraft:
+      type: object
+      required: [document, version, updatedAt, updatedBy]
+      properties:
+        document: { $ref: "#/components/schemas/ZccAwsDocument" }
+        version: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        updatedBy: { type: string }
+    ZccAwsCommentInput:
+      type: object
+      required: [target, label, quote, body]
+      properties:
+        target: { type: string, minLength: 1, maxLength: 500 }
+        label: { type: string, minLength: 1, maxLength: 300 }
+        quote: { type: string, maxLength: 2000 }
+        body: { type: string, minLength: 1, maxLength: 4000 }
+    ZccAwsCommentUpdate:
+      type: object
+      required: [expectedVersion]
+      properties:
+        expectedVersion: { type: integer, minimum: 1, maximum: 2147483646 }
+        body: { type: string, minLength: 1, maxLength: 4000 }
+        resolved: { type: boolean }
+    ZccAwsCommentDeleteInput:
+      type: object
+      required: [expectedVersion]
+      properties:
+        expectedVersion: { type: integer, minimum: 1, maximum: 2147483646 }
+    ZccAwsComment:
+      type: object
+      required: [id, target, label, quote, body, author, isOwn, resolved, version, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        target: { type: string }
+        label: { type: string }
+        quote: { type: string }
+        body: { type: string }
+        author: { type: string }
+        isOwn: { type: boolean }
+        resolved: { type: boolean }
+        version: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ZccAwsReview:
+      type: object
+      required: [draft, comments]
+      properties:
+        draft:
+          anyOf:
+            - { $ref: "#/components/schemas/ZccAwsDraft" }
+            - { type: "null" }
+        comments: { type: array, items: { $ref: "#/components/schemas/ZccAwsComment" } }
     CommunityMonitorPost:
       type: object
       required: [id, author, excerpt, url, receivedAt, summary, status]

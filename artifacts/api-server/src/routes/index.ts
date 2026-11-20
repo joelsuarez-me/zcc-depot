@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
 import communityMonitorRouter from "./community-monitor";
+import zccAwsReviewRouter from "./zcc-aws-review";
 import authRouter from "./auth";
 import agendaRouter from "./agendas";
 import storageRouter from "./storage";
@@ -21,6 +22,7 @@ const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(communityMonitorRouter);
+router.use(zccAwsReviewRouter);
 router.use(authRouter);
 router.use(agendaRouter);
 router.use(storageRouter);

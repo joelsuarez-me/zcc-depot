@@ -15,6 +15,7 @@
     "review:industry": "node scripts/review-industry-claims.mjs",
     "test:industry-review": "node scripts/run-industry-review-tests.mjs",
     "test:shortlists": "node scripts/run-shortlist-tests.mjs",
+    "test:zcc-aws-review": "node scripts/run-zcc-aws-review-tests.mjs",
     "check:resource-links": "node scripts/check-resource-links.mjs",
     "test:resource-links": "node --test scripts/resource-links.test.mjs",
     "test:how-it-works": "node scripts/check-how-it-works.mjs",

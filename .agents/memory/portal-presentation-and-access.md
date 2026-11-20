@@ -80,3 +80,11 @@ Saved demo research reports are shared with all signed-in portal users.
 **Why:** The user selected shared signed-in access for the saved-report library.
 
 **How to apply:** Keep report storage, loading and conversion into agendas behind server-side sign-in checks; do not make saved reports public or owner-only.
+
+ZCC-AWS peer-review edits belong to a shared internal draft, not the customer-facing page.
+Comments remain internal and are available to signed-in presenters.
+
+**Why:** The user selected “Shared review draft” so peers can edit and comment without changing customer content.
+
+**How to apply:** Keep public content separate from review storage. Any future action
+to apply approved copy must be explicit; saving a review draft must never apply it publicly.

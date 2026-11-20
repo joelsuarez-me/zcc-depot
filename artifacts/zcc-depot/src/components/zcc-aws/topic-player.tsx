@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react"
 import type { ZccTopic } from "@/data/zcc-aws";
 import { SimStage } from "./sim-stage";
 import { ARTIFACTS } from "./artifacts";
+import { useArtCopy } from "./review-copy";
 import { useSimulationVoice } from "@/hooks/use-simulation-voice";
 import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 
@@ -13,15 +14,32 @@ const SPEEDS = [0.5, 1, 1.5] as const;
 
 export function TopicPlayer({ topic }: { topic: ZccTopic }) {
   const { active, setActive } = useContext(ActivePlayerCtx);
-  const [step, setStep] = useState(0);
+  const [rawStep, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<number>(1);
   const [playKey, setPlayKey] = useState(0);
   const [resetKey, setResetKey] = useState(0);
   const [scenario, setScenario] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
-  const last = topic.steps.length - 1;
   const Art = ARTIFACTS[topic.id];
+  const copy = useArtCopy(topic.id);
+  const displayTopic: ZccTopic = topic.id === "agentic-ai" && scenario === "fail" ? {
+    ...topic, steps: topic.steps.map((s, i) => i < 2 ? s : {
+      t: i === 2 ? copy("scenario.unverified.step3.title") : copy("scenario.unverified.laterTitle"),
+      c: copy("scenario.unverified.caption"),
+      on: ["gr", "hand"], edge: "gr>hand",
+    }),
+  } : topic.id === "knowledge-assist" && scenario === "cp" ? {
+    ...topic, steps: [
+      { t: copy("scenario.copilot.step1.title"), c: copy("scenario.copilot.step1.caption"), on: ["hc"] },
+      { t: copy("scenario.copilot.step2.title"), c: copy("scenario.copilot.step2.caption"), on: ["tr"] },
+      { t: copy("scenario.copilot.step3.title"), c: copy("scenario.copilot.step3.caption"), on: ["tr", "cp"], edge: "tr>cp" },
+      { t: copy("scenario.copilot.step4.title"), c: copy("scenario.copilot.step4.caption"), on: ["cp", "ag"], edge: "cp>ag" },
+    ].map((x) => ({ ...x, on: x.on.filter((id) => topic.nodes.some((n) => n.id === id)), edge: x.edge && topic.edges.some((e) => e.id === x.edge) ? x.edge : undefined })),
+  } : topic;
+  const last = Math.max(0, displayTopic.steps.length - 1);
+  // A shrinking step list during review editing must never leave the player out of range.
+  const step = Math.min(rawStep, last);
 
   // Only one player runs at a time.
   useEffect(() => { if (active !== topic.id) setPlaying(false); }, [active, topic.id]);
@@ -40,20 +58,6 @@ export function TopicPlayer({ topic }: { topic: ZccTopic }) {
     setActive(topic.id); setPlaying(true); setPlayKey((k) => k + 1);
   };
   const reset = () => { setPlaying(false); go(0); setResetKey(k => k + 1); setScenario(""); voice.reset(); };
-  const displayTopic = topic.id === "agentic-ai" && scenario === "fail" ? {
-    ...topic, steps: topic.steps.map((s, i) => i < 2 ? s : {
-      t: i === 2 ? "Verification failed" : "Human handoff",
-      c: "Identity has not been verified. No tool runs and no account change is made; the configured flow escalates to a human for verification.",
-      on: ["gr", "hand"], edge: "gr>hand",
-    }),
-  } : topic.id === "knowledge-assist" && scenario === "cp" ? {
-    ...topic, steps: [
-      { t: "Approved knowledge", c: "Copilot uses the approved Zendesk help center rather than the Amazon Q synced copy.", on: ["hc"] },
-      { t: "Live transcript", c: "The configured live transcript provides conversation context.", on: ["tr"] },
-      { t: "Agent requests help", c: "The agent requests Copilot knowledge suggestions; licensing and deployment requirements apply.", on: ["tr", "cp"], edge: "tr>cp" },
-      { t: "Answer suggested", c: "Copilot returns a help-center-grounded answer for the agent to review.", on: ["cp", "ag"], edge: "cp>ag" },
-    ],
-  } : topic;
   const s = displayTopic.steps[step];
   const tid = topic.id;
   const voice = useSimulationVoice({
@@ -61,6 +65,16 @@ export function TopicPlayer({ topic }: { topic: ZccTopic }) {
     onEnded: () => { if (step >= last) setPlaying(false); else go(step + 1); },
     onPause: () => setPlaying(false),
   });
+
+  // Review edits change the topic: stop playback (and any narration) and let the reviewer press play explicitly.
+  const signature = JSON.stringify(displayTopic);
+  const lastSignature = useRef(signature);
+  const voiceRef = useRef(voice); voiceRef.current = voice;
+  useEffect(() => {
+    if (lastSignature.current === signature) return;
+    lastSignature.current = signature;
+    setPlaying(false); voiceRef.current.reset(); setStep((x) => Math.min(x, last)); setPlayKey((k) => k + 1);
+  }, [signature, last]);
 
   // With narration enabled, audio completion advances the diagram, including the last step.
   useEffect(() => {
