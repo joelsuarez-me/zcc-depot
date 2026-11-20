@@ -39,6 +39,14 @@ export default function Resources() {
 
       <Section id="library">
         <SectionHead permalinkId="library" num="01" eyebrow="Resource library" title="Find the guidance you need" />
+        <Link href="/resources/zcc-aws" className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#203524]/20 bg-[#EAF2DB] p-5 transition hover:border-[#203524] md:p-6" data-testid="link-resources-zcc-aws">
+          <span>
+            <span className="eyebrow text-[#203524]">Interactive integration explorer</span>
+            <span className="mt-1 block text-2xl font-semibold tracking-tight text-[#11110D]">ZCC-AWS</span>
+            <span className="mt-1 block text-sm text-[#203524]">Trace Zendesk and Amazon Connect integrations through animated diagrams, from Contact Lens to ticket writeback and agent assistance.</span>
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#203524] px-4 py-2 text-sm font-semibold text-[#D1F470]">Explore integrations<ArrowUpRight className="h-4 w-4" aria-hidden /></span>
+        </Link>
         <Link href="/resources/how-it-works" className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#203524]/20 bg-[#EAF2DB] p-5 transition hover:border-[#203524] md:p-6" data-testid="link-resources-how-it-works">
           <span>
             <span className="eyebrow text-[#203524]">Interactive resource guide</span>

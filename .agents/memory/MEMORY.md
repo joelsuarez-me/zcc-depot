@@ -15,3 +15,4 @@
 - [Responsive overlay behavior](responsive-css-priority.md) — check cascade priority, transformed containing blocks and explicit focus containment in native and fallback fullscreen.
 - [AWS endpoint embedding](aws-endpoint-embedding.md) — omit autoRun rather than passing false; the hosted utility treats any nonempty value as enabled.
 - [Demo catalog source and safety](demo-catalog-source.md) — mirror demo readiness, not product entitlements; never expose workbook credentials or unreviewed new tabs.
+- [Development JSX instrumentation](dev-jsx-instrumentation.md) — explicit JSX generic arguments can break the dev metadata transform even when TypeScript and production builds pass.

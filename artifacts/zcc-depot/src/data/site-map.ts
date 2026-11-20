@@ -4,6 +4,7 @@ import { SEARCH_INDEX } from "./search";
 import { SLIDES } from "./how-it-works";
 import { getFeatureById } from "./feature-registry";
 import { destinationAccess } from "./access-policy";
+import { ZCC_AWS_TOPICS } from "./zcc-aws";
 
 export type SiteAccess = "public" | "presenter";
 export type SiteDestination = { title: string; href: string; description: string; keywords: string; access: SiteAccess; external?: boolean };
@@ -29,6 +30,7 @@ export const SITE_MAP_SECTIONS: Record<string, string[]> = {
   "/sales/contact-center-vs-voice": ["summary", "capabilities", "fit", "discovery", "migration", "faq", "sources"],
   "/pricing": ["bundle", "byoa", "team", "costs", "commercial-notes", "pricing-sources"],
   "/resources": ["library", "tools", "pitch-deck", "faq", "roadmap"],
+  "/resources/zcc-aws": ["zcc-aws-index", ...ZCC_AWS_TOPICS.map(topic => topic.id)],
   "/resources/tools/amazon-connect-endpoint-test": ["overview", "utility", "how-it-works", "manager-value", "results", "sources"],
   "/resources/resporg-number-porting": ["overview", "process", "resporg", "loa", "downloads"],
   "/resources/stir-shaken": ["overview", "attestation", "registration", "limits", "sources"],

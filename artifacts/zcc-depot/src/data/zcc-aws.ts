@@ -1,0 +1,243 @@
+// ZCC-AWS enablement hub. All diagram data, payloads and examples are synthetic and illustrative.
+export type IconKey = "phone" | "cloud" | "ticket" | "user" | "shield" | "key" | "stack" | "flow" | "queue" | "wave" | "stream" | "fn" | "bell" | "bus" | "db" | "spark" | "book" | "bot" | "globe" | "chart" | "lock" | "check" | "eye";
+export type SimNode = { id: string; c: number; r: number; t: string; d?: string; i: IconKey; color: string; dashed?: boolean };
+export type SimZone = { label: string; c0: number; c1: number; r0: number; r1: number; color: string };
+export type SimEdge = { id: string; from: string; to: string; dashed?: boolean };
+export type SimStep = { t: string; c: string; on: string[]; edge?: string };
+export type Ref = { label: string; href: string; note?: string };
+export type ZccTopic = {
+  id: string; num: string; title: string; kicker: string; summary: string; color: string;
+  points: string[]; caution: string;
+  nodes: SimNode[]; zones?: SimZone[]; edges: SimEdge[]; steps: SimStep[]; refs: Ref[];
+};
+
+export const C = { lime: "#7FB42A", cyan: "#2FA5B5", violet: "#7E62D6", amber: "#C98A22", sage: "#3F8F6C", rust: "#B5452F", forest: "#203524" };
+
+const D = {
+  components: { label: "Zendesk Contact Center components", href: "https://support.zendesk.com/hc/en-us/articles/9829206009242", note: "Reviewed Nov 20, 2026: runtime Lambda descriptions and IdP" },
+  models: { label: "AWS deployment models", href: "https://support.zendesk.com/hc/en-us/articles/10342463822746" },
+  customAws: { label: "Customer-managed AWS setup", href: "https://support.zendesk.com/hc/en-us/articles/9907359706650" },
+  native: { label: "Native Contact Center setup", href: "https://support.zendesk.com/hc/en-us/articles/10876544456346" },
+  attributes: { label: "Contact attributes to ticket fields", href: "https://support.zendesk.com/hc/en-us/articles/10880620037914", note: "Reviewed Nov 20, 2026" },
+  lensSettings: { label: "Contact Lens settings in Zendesk", href: "https://support.zendesk.com/hc/en-us/articles/9459045766170" },
+  lensAws: { label: "Enable Contact Lens analytics (AWS)", href: "https://docs.aws.amazon.com/connect/latest/adminguide/enable-analytics.html" },
+  qa: { label: "Zendesk QA for voice (separate product)", href: "https://support.zendesk.com/hc/en-us/articles/9475134529050" },
+  liveApp: { label: "Setting up Contact Center for live voice call transcription (app)", href: "https://support.zendesk.com/hc/en-us/articles/9696174623770" },
+  stream: { label: "Contact analysis segment streams (AWS)", href: "https://docs.aws.amazon.com/connect/latest/adminguide/contact-analysis-segment-streams.html" },
+  rules: { label: "Build Contact Lens rules (AWS)", href: "https://docs.aws.amazon.com/connect/latest/adminguide/build-rules-for-contact-lens.html" },
+  rulePattern: { label: "Real-time guidance pattern (Zendesk)", href: "https://support.zendesk.com/hc/en-us/articles/9790997024282" },
+  event: { label: "Contact Lens rules EventBridge event (AWS)", href: "https://docs.aws.amazon.com/connect/latest/adminguide/contact-lens-rules-eventbridge-event.html" },
+  writeback: { label: "Post-call data to tickets", href: "https://support.zendesk.com/hc/en-us/articles/9696142065306" },
+  lensSummary: { label: "Generative AI contact summaries (AWS)", href: "https://docs.aws.amazon.com/connect/latest/adminguide/view-generative-ai-contact-summaries.html" },
+  ticketSummary: { label: "Ticket summaries (Zendesk Copilot)", href: "https://support.zendesk.com/hc/en-us/articles/8037565521946" },
+  q: { label: "Amazon Q in Connect with Zendesk", href: "https://support.zendesk.com/hc/en-us/articles/9696127391002" },
+  qSetup: { label: "AI agent initial setup (AWS)", href: "https://docs.aws.amazon.com/connect/latest/adminguide/ai-agent-initial-setup.html" },
+  copilot: { label: "Copilot for Contact Center", href: "https://support.zendesk.com/hc/en-us/articles/10143999626394" },
+  agentic: { label: "Agentic CX designer (AWS)", href: "https://docs.aws.amazon.com/connect/latest/adminguide/acxd.html" },
+  voice: { label: "Zendesk AI agents for voice", href: "https://www.zendesk.com/service/ai/ai-agents/voice/" },
+  translation: { label: "Voice support across languages announcement", href: "https://www.zendesk.com/newsroom/articles/zendesk-expands-contact-center-voice-support-across-languages/", note: "Reviewed Nov 20, 2026: closed early access, native-eligible, no GA date commitment" },
+  dashboards: { label: "Contact Center dashboards", href: "https://support.zendesk.com/hc/en-us/articles/9459010766362" },
+  billing: { label: "Contact Center billing", href: "https://support.zendesk.com/hc/en-us/articles/10263112119066" },
+} satisfies Record<string, Ref>;
+
+const n = (id: string, c: number, r: number, t: string, d: string, i: IconKey, color: string, dashed = false): SimNode => ({ id, c, r, t, d, i, color, dashed });
+const e = (from: string, to: string, dashed = false): SimEdge => ({ id: `${from}>${to}`, from, to, dashed });
+
+export const ZCC_AWS_TOPICS: ZccTopic[] = [
+  {
+    id: "platform-deployment", num: "01", title: "Platform and deployment", kicker: "Two systems, one agent workspace", color: C.lime,
+    summary: "Zendesk owns the agent workspace and tickets; an Amazon Connect instance carries voice and routing. A CloudFormation stack wires the integration, and SAML through Zendesk with a corporate IdP governs sign-in.",
+    points: ["Zendesk-managed and customer-managed AWS models differ in who owns the account, stack and service settings.", "Plan one Zendesk environment per Connect instance.", "Native and supported legacy app setup instructions differ; follow the guide for your deployment."],
+    caution: "Ticket writeback deliberately places selected call data in Zendesk, so 'data never leaves AWS' is not an accurate summary.",
+    zones: [{ label: "ZENDESK", c0: 0, c1: 1, r0: 0, r1: 1, color: C.sage }, { label: "AWS ACCOUNT (MODEL-DEPENDENT)", c0: 2, c1: 4, r0: 0, r1: 1, color: C.amber }],
+    nodes: [n("ws", 0, 0, "Agent workspace", "tickets + voice UI", "ticket", C.sage), n("idp", 0, 1, "Corporate IdP", "SAML via Zendesk", "key", C.violet), n("cf", 2, 0, "CloudFormation", "integration stack", "stack", C.amber), n("res", 3, 0, "Lambda + IAM", "Cognito + streams", "fn", C.amber), n("ac", 3, 1, "Connect instance", "voice + routing", "cloud", C.lime), n("role", 1, 1, "Roles", "authorize access", "shield", C.violet)],
+    edges: [e("cf", "res"), e("res", "ac"), e("idp", "role"), e("role", "ws"), e("ac", "ws")],
+    steps: [
+      { t: "Choose the model", c: "Decide whether Zendesk manages the AWS account or the customer brings one. Ownership of settings and costs follows that choice.", on: ["ac"] },
+      { t: "Deploy the stack", c: "A CloudFormation stack creates integration resources: runtime Lambdas, IAM roles, Cognito and data streams.", on: ["cf", "res"], edge: "cf>res" },
+      { t: "Bind to the instance", c: "Integration resources attach to one customer-specific Connect instance, paired with one Zendesk environment.", on: ["res", "ac"], edge: "res>ac" },
+      { t: "Sign in with SAML", c: "Agents authenticate through Zendesk with the corporate IdP; assigned roles decide what each person can reach.", on: ["idp", "role"], edge: "idp>role" },
+      { t: "Workspace goes live", c: "Voice from Connect surfaces inside the Zendesk agent workspace, next to the ticket.", on: ["ac", "ws"], edge: "ac>ws" },
+    ],
+    refs: [D.components, D.models, D.customAws, D.native],
+  },
+  {
+    id: "telephony-routing", num: "02", title: "Telephony and routing", kicker: "Attributes become ticket fields", color: C.cyan,
+    summary: "A caller enters a Connect flow and queue, then lands in the Zendesk agent workspace with a ticket. User-defined contact attributes such as reason=billing can map into Zendesk ticket fields.",
+    points: ["Attribute keys and value types must match the mapped ticket field.", "Mapping requires the right permissions in both systems.", "A caller number match helps find a profile; it is not authentication."],
+    caution: "Treat ANI matches as a lookup hint. Verify identity separately before sensitive actions.",
+    nodes: [n("caller", 0, 0, "Caller", "+1 555 0142", "phone", C.amber), n("flow", 1, 0, "Contact flow", "sets reason=billing", "flow", C.cyan), n("queue", 2, 0, "Queue", "Billing", "queue", C.lime), n("ws", 3, 0, "Agent workspace", "call + ticket", "ticket", C.sage), n("field", 4, 0, "Ticket field", "Contact reason", "check", C.sage), n("look", 1, 1, "Number lookup", "profile hint only", "eye", C.rust, true)],
+    edges: [e("caller", "flow"), e("flow", "queue"), e("queue", "ws"), e("ws", "field"), e("flow", "look", true)],
+    steps: [
+      { t: "Caller dials in", c: "The call reaches a claimed number and starts the associated contact flow.", on: ["caller", "flow"], edge: "caller>flow" },
+      { t: "Flow sets an attribute", c: "A Set contact attributes block writes the user-defined key reason with value billing.", on: ["flow"] },
+      { t: "Number lookup", c: "The caller number can suggest a matching profile. It is a hint, not proof of identity.", on: ["look"], edge: "flow>look" },
+      { t: "Route to queue", c: "The flow transfers the contact to the Billing queue based on routing profile.", on: ["queue"], edge: "flow>queue" },
+      { t: "Offer to agent", c: "The agent accepts the call in the Zendesk workspace and a ticket opens.", on: ["ws"], edge: "queue>ws" },
+      { t: "Field populated", c: "Because the key and type match the configured mapping, Contact reason shows Billing on the ticket.", on: ["field"], edge: "ws>field" },
+    ],
+    refs: [D.attributes, D.components],
+  },
+  {
+    id: "contact-lens", num: "03", title: "Contact Lens analytics", kicker: "Audio to redacted transcript", color: C.violet,
+    summary: "Recording and Contact Lens analytics are enabled in AWS and in the contact flow. Approved audio produces transcript and sentiment, optional PII redaction applies, then configured output reaches the ticket.",
+    points: ["Contact Lens is distinct from optional Zendesk QA; Zendesk QA can transcribe post-call without Contact Lens.", "Redaction is configurable and detection is probabilistic.", "Output to tickets follows your Zendesk Contact Lens settings."],
+    caution: "Redaction does not guarantee every piece of PII is detected and does not by itself make a deployment compliant.",
+    zones: [{ label: "AWS", c0: 0, c1: 3, r0: 0, r1: 0, color: C.violet }],
+    nodes: [n("rec", 0, 0, "Recording", "flow-enabled", "wave", C.amber), n("lens", 1, 0, "Contact Lens", "transcript + sentiment", "eye", C.violet), n("pii", 2, 0, "PII redaction", "optional", "lock", C.rust, true), n("out", 3, 0, "Configured output", "per settings", "stack", C.cyan), n("tk", 4, 0, "Ticket", "transcript view", "ticket", C.sage), n("qa", 2, 1, "Zendesk QA", "separate product", "check", C.sage, true)],
+    edges: [e("rec", "lens"), e("lens", "pii"), e("pii", "out"), e("out", "tk"), e("rec", "qa", true)],
+    steps: [
+      { t: "Capture audio", c: "Recording and analytics are switched on in the flow. This simulation uses a synthetic sample, not real audio.", on: ["rec"] },
+      { t: "Analyze", c: "Contact Lens produces a transcript with speaker turns and sentiment.", on: ["lens"], edge: "rec>lens" },
+      { t: "Redact", c: "Where configured, detected PII is replaced with entity tags. Toggle the view to compare.", on: ["pii"], edge: "lens>pii" },
+      { t: "Shape output", c: "Only output types enabled in settings move forward.", on: ["out"], edge: "pii>out" },
+      { t: "Ticket view", c: "The configured transcript is available with the call record. Sentiment is an analytics signal; writing it into a ticket field requires an explicit supported mapping or integration.", on: ["tk"], edge: "out>tk" },
+      { t: "QA is separate", c: "Zendesk QA is its own product and can transcribe post-call without Contact Lens.", on: ["qa"], edge: "rec>qa" },
+    ],
+    refs: [D.lensSettings, D.lensAws, D.qa],
+  },
+  {
+    id: "live-transcript", num: "04", title: "Live transcript", kicker: "Segments streamed to live view", color: C.cyan,
+    summary: "Contact Lens real-time analysis publishes segments to a Kinesis analysis segment stream; the ContactLensEvents Lambda forwards them to the Zendesk live view. Infrastructure, flow and permissions must be configured.",
+    points: ["Steps here follow the app-specific instructions in the live voice call transcription (app) article.", "Payloads shown are fictional examples, not captured events.", "Live transcription depends on real-time analytics enabled in the flow."],
+    caution: "Example payload fields are simplified for teaching; check the AWS stream reference for the actual schema.",
+    nodes: [n("call", 0, 0, "Live call", "real-time analytics", "phone", C.amber), n("lens", 1, 0, "Contact Lens", "segments", "eye", C.violet), n("kin", 2, 0, "Kinesis stream", "analysis segments", "stream", C.cyan), n("fn", 3, 0, "ContactLensEvents", "Lambda", "fn", C.amber), n("live", 4, 0, "Live view", "Zendesk workspace", "ticket", C.sage)],
+    edges: [e("call", "lens"), e("lens", "kin"), e("kin", "fn"), e("fn", "live")],
+    steps: [
+      { t: "Speech arrives", c: "The customer speaks; real-time analysis is active for this contact.", on: ["call", "lens"], edge: "call>lens" },
+      { t: "Segment published", c: "An utterance segment is written to the analysis segment stream.", on: ["kin"], edge: "lens>kin" },
+      { t: "Lambda consumes", c: "The ContactLensEvents Lambda reads the record and prepares it for Zendesk.", on: ["fn"], edge: "kin>fn" },
+      { t: "Caption appears", c: "The agent sees the line in the live transcript view inside the workspace.", on: ["live"], edge: "fn>live" },
+      { t: "Next turn", c: "Each new segment repeats the path while the call continues.", on: ["lens", "kin", "fn", "live"], edge: "fn>live" },
+    ],
+    refs: [D.liveApp, D.stream, D.components],
+  },
+  {
+    id: "rules-eventbridge", num: "05", title: "Rules and EventBridge", kicker: "A rule match becomes guidance", color: C.amber,
+    summary: "A Contact Lens rule watches for keywords or sentiment. A match emits an EventBridge event; a custom Lambda calls UpdateContactAttributes, and configured guidance can surface to the agent.",
+    points: ["The label_ / panel_ attribute pattern must be validated in your target UI, native or legacy.", "Rules evaluate new contacts; they do not analyze past calls retroactively.", "Custom wiring and IAM permissions are your responsibility."],
+    caution: "Nothing here is automatic: the Lambda and attribute display are custom components you build and test.",
+    nodes: [n("call", 0, 0, "Live call", "'cancel my plan'", "phone", C.amber), n("rule", 1, 0, "Contact Lens rule", "keyword + sentiment", "bell", C.violet), n("eb", 2, 0, "EventBridge", "rule match event", "bus", C.cyan), n("fn", 3, 0, "Custom Lambda", "UpdateContactAttributes", "fn", C.amber, true), n("ui", 4, 0, "Agent guidance", "validated panel", "spark", C.lime)],
+    edges: [e("call", "rule"), e("rule", "eb"), e("eb", "fn"), e("fn", "ui")],
+    steps: [
+      { t: "Condition watched", c: "The rule checks utterances for retention keywords combined with negative sentiment.", on: ["call", "rule"], edge: "call>rule" },
+      { t: "Match fires", c: "The phrase matches. Contact Lens emits a rule event.", on: ["rule"] },
+      { t: "Event delivered", c: "EventBridge routes the event to the target you configured.", on: ["eb"], edge: "rule>eb" },
+      { t: "Attributes updated", c: "Your Lambda calls UpdateContactAttributes with label_ and panel_ keys.", on: ["fn"], edge: "eb>fn" },
+      { t: "Guidance shown", c: "If validated in your UI, the agent sees the retention guidance card.", on: ["ui"], edge: "fn>ui" },
+    ],
+    refs: [D.rules, D.event, D.rulePattern],
+  },
+  {
+    id: "writeback", num: "06", title: "Post-call writeback", kicker: "Recordings and records land on tickets", color: C.sage,
+    summary: "After a call, the recording in S3 and the contact record via Kinesis trigger ingest Lambdas that write through the Zendesk Voice API onto the ticket. Chat transcripts use a separate path.",
+    points: ["Writeback is asynchronous; triggers must be enabled.", "When migrating, validate the new stack and disable old triggers before you create duplicate consumers.", "TranscriptIngestLambda handles chat transcripts, separate from voice."],
+    caution: "Timing is not guaranteed. Design reviewer workflows around eventual arrival.",
+    nodes: [n("s3", 0, 0, "S3 recording", "post-call", "db", C.amber), n("ctr", 0, 1, "Contact record", "via Kinesis", "stream", C.cyan), n("rl", 1, 0, "RecordingIngest", "Lambda", "fn", C.amber), n("cl", 1, 1, "CTRIngest", "Lambda", "fn", C.cyan), n("api", 2, 0, "Zendesk Voice API", "post-call", "cloud", C.sage), n("tk", 3, 0, "Ticket", "recording + details", "ticket", C.sage), n("chat", 3, 1, "TranscriptIngest", "chat path, separate", "fn", C.violet, true)],
+    edges: [e("s3", "rl"), e("ctr", "cl"), e("rl", "api"), e("cl", "api"), e("api", "tk")],
+    steps: [
+      { t: "Call ends", c: "The recording file is saved to S3 and the contact record is published.", on: ["s3", "ctr"] },
+      { t: "Recording ingest", c: "An S3 trigger invokes RecordingIngestLambda.", on: ["rl"], edge: "s3>rl" },
+      { t: "Record ingest", c: "CTRIngestLambda consumes the contact record from Kinesis.", on: ["cl"], edge: "ctr>cl" },
+      { t: "Post to Zendesk", c: "Both send data to the Zendesk Voice API asynchronously.", on: ["api"], edge: "rl>api" },
+      { t: "Ticket updated", c: "The ticket shows the recording and call details. Chat uses TranscriptIngestLambda instead.", on: ["tk", "chat"], edge: "api>tk" },
+    ],
+    refs: [D.writeback, D.components],
+  },
+  {
+    id: "ai-summaries", num: "07", title: "AI summaries", kicker: "Two different summaries, one reviewer", color: C.violet,
+    summary: "Contact Lens post-contact summaries live in AWS; Copilot ticket summaries live in Zendesk. A structured Bedrock-to-Tickets API pattern is a custom build with human review.",
+    points: ["Contact Lens summary and Copilot ticket summary are distinct features.", "A Bedrock writeback is custom, not standard automatic behavior.", "AI summaries need human review. Check each summary engine’s redaction settings separately; do not assume transcript redaction covers every generated output."],
+    caution: "No guaranteed timing. Treat generated text as a draft until a person approves it.",
+    zones: [{ label: "AWS", c0: 0, c1: 1, r0: 0, r1: 1, color: C.amber }, { label: "ZENDESK", c0: 3, c1: 4, r0: 0, r1: 1, color: C.sage }],
+    nodes: [n("tr", 0, 0, "Transcript", "redaction applied", "wave", C.violet), n("lens", 1, 0, "Lens summary", "post-contact, AWS", "eye", C.violet), n("br", 1, 1, "Bedrock", "custom pattern", "spark", C.amber, true), n("tk", 3, 1, "Tickets API", "custom write", "ticket", C.sage, true), n("cp", 3, 0, "Copilot summary", "ticket, Zendesk", "spark", C.sage), n("rv", 4, 0, "Human review", "approve or edit", "user", C.lime)],
+    edges: [e("tr", "lens"), e("tr", "br", true), e("br", "tk", true), e("cp", "rv"), e("tk", "rv")],
+    steps: [
+      { t: "Redacted transcript", c: "Summaries start from a transcript with configured redaction applied.", on: ["tr"] },
+      { t: "AWS summary", c: "Contact Lens can generate a post-contact summary viewed in AWS.", on: ["lens"], edge: "tr>lens" },
+      { t: "Zendesk summary", c: "Separately, Copilot summarizes the ticket conversation in Zendesk.", on: ["cp"] },
+      { t: "Optional custom path", c: "A team may build Bedrock structured output posted via the Tickets API.", on: ["br", "tk"], edge: "br>tk" },
+      { t: "Review", c: "A person checks the draft against the call before it is relied on.", on: ["rv"], edge: "cp>rv" },
+    ],
+    refs: [D.lensSummary, D.ticketSummary],
+  },
+  {
+    id: "knowledge-assist", num: "08", title: "Knowledge assist", kicker: "Help center to the agent's next answer", color: C.lime,
+    summary: "Help center content can sync into Amazon Q in Connect to power recommendations. Copilot for Contact Center is a separate, on-demand path. Both require licensing and setup.",
+    points: ["Amazon Q in Connect uses a configured sync from the Zendesk help center.", "Copilot draws on transcript and help center on demand.", "UI rendering and article formatting can vary by deployment."],
+    caution: "Review how deleted or restricted articles are handled by the sync before go-live.",
+    nodes: [n("hc", 0, 0, "Help center", "approved articles", "book", C.sage), n("sync", 1, 0, "Configured sync", "Q knowledge base", "stream", C.amber), n("q", 2, 0, "Amazon Q", "in Connect", "spark", C.amber), n("cp", 2, 1, "Copilot", "on-demand", "spark", C.sage), n("tr", 1, 1, "Live transcript", "context", "wave", C.violet), n("ag", 3, 0, "Agent", "recommendation", "user", C.lime)],
+    edges: [e("hc", "sync"), e("sync", "q"), e("q", "ag"), e("tr", "cp"), e("cp", "ag")],
+    steps: [
+      { t: "Source content", c: "Approved help center articles are the knowledge source.", on: ["hc"] },
+      { t: "Sync", c: "A configured sync loads articles into the Amazon Q knowledge base.", on: ["sync"], edge: "hc>sync" },
+      { t: "Detect intent", c: "During the call, Q or Copilot uses conversation context.", on: ["q", "tr"], edge: "sync>q" },
+      { t: "Recommend", c: "A suggested answer and source article reach the agent. Switch paths to compare.", on: ["ag"], edge: "q>ag" },
+    ],
+    refs: [D.q, D.qSetup, D.copilot],
+  },
+  {
+    id: "agentic-ai", num: "09", title: "Agentic AI self-service", kicker: "Guardrails before actions", color: C.rust,
+    summary: "A configured intent passes guardrails before an approved tool runs. A verified result is reviewed or the caller is escalated to a human. Choose one engine per entry point.",
+    points: ["AWS self-service and Zendesk voice AI agents are different engines; pick one per entry point.", "Caller recognition is not authentication.", "Integrations, permissions and sensitive actions need explicit policy."],
+    caution: "Agentic CX designer is optional under AWS; follow its documentation rather than assumed UI steps.",
+    nodes: [n("caller", 0, 0, "Caller", "'move my delivery'", "phone", C.amber), n("int", 1, 0, "Intent", "configured", "bot", C.violet), n("gr", 2, 0, "Guardrails", "policy + identity", "shield", C.rust), n("tool", 3, 0, "Approved tool", "test response", "fn", C.amber), n("ok", 4, 0, "Verified result", "logged for review", "check", C.lime), n("hand", 3, 1, "Human agent", "escalation", "user", C.sage)],
+    edges: [e("caller", "int"), e("int", "gr"), e("gr", "tool"), e("tool", "ok"), e("gr", "hand")],
+    steps: [
+      { t: "Request", c: "The caller states a goal. The entry point is tied to one AI engine.", on: ["caller", "int"], edge: "caller>int" },
+      { t: "Guardrail check", c: "Policy checks scope, identity verification and whether the action is sensitive.", on: ["gr"], edge: "int>gr" },
+      { t: "Approved tool", c: "If allowed, only an approved tool runs. Here it returns a synthetic test response.", on: ["tool"], edge: "gr>tool" },
+      { t: "Verify", c: "The result is checked and logged for human review.", on: ["ok"], edge: "tool>ok" },
+      { t: "Or escalate", c: "If a check fails, the caller is handed to a person with context. Switch the scenario to see it.", on: ["hand"], edge: "gr>hand" },
+    ],
+    refs: [D.agentic, D.voice],
+  },
+  {
+    id: "voice-translation", num: "10", title: "Voice AI and translation", kicker: "Context carried to a human", color: C.cyan,
+    summary: "Zendesk voice AI agents work through a configured broker and context, handing off to a human with available transcript. Two-way voice translation is a separate capability in closed early access.",
+    points: ["Translation was announced Sep 10, 2026 as closed early access for eligible native deployments.", "Languages, queues and setup vary.", "No general availability date is implied here."],
+    caution: "The bilingual card is a conceptual preview, not an actual translation service.",
+    nodes: [n("caller", 0, 0, "Caller", "speaks Spanish", "phone", C.amber), n("ai", 1, 0, "Voice AI agent", "Zendesk", "bot", C.cyan), n("br", 2, 0, "Broker + context", "configured", "stream", C.violet), n("ag", 3, 0, "Human agent", "transcript in hand", "user", C.sage), n("tx", 2, 1, "Two-way translation", "closed early access", "globe", C.rust, true)],
+    edges: [e("caller", "ai"), e("ai", "br"), e("br", "ag"), e("br", "tx", true)],
+    steps: [
+      { t: "AI answers", c: "The voice AI agent greets and gathers the reason for calling.", on: ["caller", "ai"], edge: "caller>ai" },
+      { t: "Context packaged", c: "The broker carries intent and available transcript.", on: ["br"], edge: "ai>br" },
+      { t: "Human handoff", c: "The agent receives the call with context, so the caller does not repeat themselves.", on: ["ag"], edge: "br>ag" },
+      { t: "Translation preview", c: "In closed early access, two-way translation may bridge languages. Shown here as a concept.", on: ["tx"], edge: "br>tx" },
+    ],
+    refs: [D.voice, D.translation],
+  },
+  {
+    id: "reporting", num: "11", title: "Reporting", kicker: "Contact records to dashboards", color: C.amber,
+    summary: "Contact records flow through Kinesis to CTRIngestLambda and into Zendesk dashboards for queues, agent status and resolution codes. Near real-time snapshots differ from raw AWS metrics.",
+    points: ["Zendesk dashboards show near real-time snapshots and recent performance.", "Raw AWS metrics remain available in Connect.", "Optional QA and WFM are separate products with their own configuration."],
+    caution: "Table values are example data, not a live dashboard. Some concept reports on this site are marked coming soon.",
+    nodes: [n("ac", 0, 0, "Connect", "contact records", "cloud", C.lime), n("kin", 1, 0, "Kinesis", "CTR stream", "stream", C.cyan), n("fn", 2, 0, "CTRIngest", "Lambda", "fn", C.amber), n("db", 3, 0, "Zendesk dashboards", "snapshot", "chart", C.sage), n("raw", 1, 1, "Raw AWS metrics", "in Connect", "db", C.violet, true)],
+    edges: [e("ac", "kin"), e("kin", "fn"), e("fn", "db"), e("ac", "raw", true)],
+    steps: [
+      { t: "Contact completes", c: "Connect emits a contact record with queue, agent and timings.", on: ["ac"] },
+      { t: "Stream", c: "Records publish to the Kinesis stream.", on: ["kin"], edge: "ac>kin" },
+      { t: "Ingest", c: "CTRIngestLambda forwards them to Zendesk.", on: ["fn"], edge: "kin>fn" },
+      { t: "Snapshot refresh", c: "Dashboards update queue and agent status rows.", on: ["db"], edge: "fn>db" },
+      { t: "Raw metrics", c: "Detailed AWS metrics stay in Connect for deeper analysis.", on: ["raw"], edge: "ac>raw" },
+    ],
+    refs: [D.dashboards, D.writeback],
+  },
+  {
+    id: "governance", num: "12", title: "Governance and cost", kicker: "Who owns what, and who pays", color: C.forest,
+    summary: "Recordings and transcripts pass through retention, encryption and access policy before approved, redacted writeback and review. Costs split across subscription, AWS usage and AI processing.",
+    points: ["No fixed-price guarantee; AWS usage and AI processing vary.", "Data residency and AI inference routes need review.", "Certifications support but do not automatically confer compliance."],
+    caution: "Use the checklist to assign owners before deployment, not after.",
+    zones: [{ label: "POLICY BOUNDARY", c0: 1, c1: 2, r0: 0, r1: 1, color: C.rust }],
+    nodes: [n("rec", 0, 0, "Recording", "+ transcript", "wave", C.violet), n("ret", 1, 0, "Retention", "per policy", "db", C.amber), n("enc", 2, 0, "Encryption", "keys + access", "lock", C.rust), n("acc", 1, 1, "Access policy", "roles", "shield", C.rust), n("wb", 3, 0, "Approved writeback", "redacted", "ticket", C.sage), n("rv", 4, 0, "Review", "owner signs off", "check", C.lime)],
+    edges: [e("rec", "ret"), e("ret", "enc"), e("enc", "acc"), e("enc", "wb"), e("wb", "rv")],
+    steps: [
+      { t: "Data created", c: "Calls create recordings and transcripts that carry personal data.", on: ["rec"] },
+      { t: "Retention", c: "Retention periods are set per data type and region.", on: ["ret"], edge: "rec>ret" },
+      { t: "Encrypt + restrict", c: "Encryption keys and role-based access limit who can read data.", on: ["enc", "acc"], edge: "enc>acc" },
+      { t: "Writeback", c: "Only approved, redacted fields write back to tickets.", on: ["wb"], edge: "enc>wb" },
+      { t: "Review", c: "Named owners review cost, residency and AI routes on a schedule.", on: ["rv"], edge: "wb>rv" },
+    ],
+    refs: [D.billing, D.models, D.components],
+  },
+];

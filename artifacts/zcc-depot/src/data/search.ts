@@ -7,6 +7,7 @@ import { COMPARISON_PATH, COMPARISON_TITLE } from "@/data/voice-comparison";
 import { navigationLabel } from "./navigation";
 import { destinationAccess, maySearchDestination } from "./access-policy";
 import { REPORTS as REALTIME_REPORTS } from "@/lib/realtime-reports";
+import { ZCC_AWS_TOPICS } from "@/data/zcc-aws";
 
 export type SearchGroup = "Pages" | "Sections" | "Features" | "Use cases" | "FAQ" | "Video highlights" | "Resources";
 export type SearchEntry = { id: string; group: SearchGroup; title: string; description: string; keywords?: string; href: string; external?: boolean; access?: "public" | "presenter" };
@@ -15,6 +16,7 @@ const page = (id: string, title: string, href: string, description: string, keyw
 const sec = (id: string, title: string, href: string, description: string, keywords = ""): SearchEntry => ({ id: `section-${id}`, group: "Sections", title, href, description, keywords });
 
 const PAGES: SearchEntry[] = [
+  page("zcc-aws", "ZCC-AWS", "/resources/zcc-aws", "Interactive Zendesk and Amazon Connect integration diagrams: Contact Lens, streams, rules, ticket writeback, AI, knowledge, reporting and governance.", "AWS Lambda Kinesis EventBridge SAML Cognito CloudFormation simulations architecture"),
   page("site-map", "Site Map", "/site-map", "Search a visual directory of every page, demo room and detailed guide section.", "navigation sitemap map find browse directory all pages content"),
   page("contact-center-vs-voice", COMPARISON_TITLE, COMPARISON_PATH, "Compare solution fit, routing, AI, operations, costs and migration considerations. Includes an interactive discovery guide and a printable executive PDF brief.", "Zendesk Talk Voice versus vs CCaaS comparison qualification migration print brief PDF download summary"),
   page("home", "Overview", "/", "Zendesk Contact Center platform story, how it works, and features. Print or download individual content sections as executive-style PDF briefs.", "home start platform print brief PDF download section summary"),
@@ -45,6 +47,7 @@ const PAGES: SearchEntry[] = [
 ];
 
 const SECTIONS: SearchEntry[] = [
+  ...ZCC_AWS_TOPICS.map(topic => sec(`zcc-aws-${topic.id}`, `ZCC-AWS · ${topic.title}`, `/resources/zcc-aws#${topic.id}`, topic.summary, "Zendesk AWS integration simulation")),
   sec("catalog-feature-availability", "Feature Availability", "/resources/tools/feature-matrix-asset-catalog#feature-availability", "Internal workbook section. Presenter Mode and sign-in required.", "feature matrix readiness"),
   sec("catalog-asset-catalog", "Asset Catalog", "/resources/tools/feature-matrix-asset-catalog#asset-catalog", "Internal workbook section. Presenter Mode and sign-in required.", "assets library"),
   sec("catalog-external-logins", "External Logins · credentials excluded", "/resources/tools/feature-matrix-asset-catalog#external-logins", "Internal system directory. Presenter Mode and sign-in required; no credentials are served.", "external systems access"),

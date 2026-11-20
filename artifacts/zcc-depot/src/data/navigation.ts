@@ -74,6 +74,7 @@ export const NAV: NavItem[] = [
       { label: "Community Monitor", href: "/resources/community-monitor" },
       { label: "Reference Library", href: "/resources#library" },
       { label: "Operational Guides", href: "/resources#library" },
+      { label: "ZCC-AWS", href: "/resources/zcc-aws" },
       { label: "Tools", href: "/resources#tools", children: [
         { label: "Amazon Connect Endpoint Test Utility", href: "/resources/tools/amazon-connect-endpoint-test" },
         { label: "Feature Matrix & Asset Catalog", href: "/resources/tools/feature-matrix-asset-catalog" },
