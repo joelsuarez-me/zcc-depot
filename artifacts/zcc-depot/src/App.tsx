@@ -39,6 +39,7 @@ const ResourcePorting = lazy(() => import('@/pages/resource-resporg-number-porti
 const ResourceStirShaken = lazy(() => import('@/pages/resource-stir-shaken'));
 const ResourceAIAgentVoices = lazy(() => import('@/pages/resource-ai-agent-voices'));
 const ResourceRealtimeDashboards = lazy(() => import('@/pages/resource-realtime-dashboards'));
+const ResourceEvolutionZendesk = lazy(() => import('@/pages/resource-evolution-zendesk'));
 const ResourceEndpointTest = lazy(() => import('@/pages/resource-endpoint-test'));
 const ResourceFeatureCatalog = lazy(() => import('@/pages/resource-feature-catalog'));
 const Agenda = lazy(() => import('@/pages/agenda'));
@@ -123,6 +124,7 @@ function Router() {
             <Route path="/resources/stir-shaken" component={ResourceStirShaken} />
             <Route path="/resources/ai-agent-voices" component={ResourceAIAgentVoices} />
             <Route path="/resources/real-time-dashboards" component={ResourceRealtimeDashboards} />
+            <Route path="/resources/evolution-of-zendesk" component={ResourceEvolutionZendesk} />
             <Route path="/resources/tools/amazon-connect-endpoint-test" component={ResourceEndpointTest} />
             <Route path="/resources/tools/feature-matrix-asset-catalog" component={GatedFeatureCatalog} />
             <Route path="/resources" component={Resources} />

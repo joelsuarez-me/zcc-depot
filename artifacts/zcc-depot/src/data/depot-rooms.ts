@@ -84,6 +84,7 @@ export const ROUTE_LABELS: Record<string, { label: string; parent?: string }> = 
   "/sell-sheet": { label: "Sell Sheet", parent: "/sales" },
   "/sales/use-cases-by-vertical": { label: "Use Cases", parent: "/sales" },
   "/resources": { label: "Resources" },
+  "/resources/evolution-of-zendesk": { label: "Evolution of Zendesk", parent: "/resources" },
   "/resources/zcc-aws": { label: "ZCC-AWS", parent: "/resources" },
   "/resources/compliance": { label: "Compliance Hub", parent: "/resources" },
   "/resources/community-monitor": { label: "Community Monitor", parent: "/resources" },

@@ -16,6 +16,10 @@ const page = (id: string, title: string, href: string, description: string, keyw
 const sec = (id: string, title: string, href: string, description: string, keywords = ""): SearchEntry => ({ id: `section-${id}`, group: "Sections", title, href, description, keywords });
 
 const PAGES: SearchEntry[] = [
+  page("evolution-zendesk", "Evolution of Zendesk", "/resources/evolution-of-zendesk", "Explore Zendesk's evolution from its early SaaS service products through the connected suite and today's AI-powered resolution platform, with interactive milestones and source links.", "history timeline acquisitions product evolution SaaS Zendesk Suite AI agentic resolution platform Zopim BIME Base Smooch Tymeshift Klaus Ultimate Local Measure HyperArc Unleash"),
+  sec("evolution-timeline", "Zendesk evolution timeline", "/resources/evolution-of-zendesk#timeline", "Step through company milestones, product launches and acquisitions from 2007 to 2026."),
+  sec("evolution-eras", "Zendesk platform eras", "/resources/evolution-of-zendesk#eras", "Explore the SaaS foundation, connected suite and AI & resolution eras."),
+  sec("evolution-sources", "Zendesk historical sources", "/resources/evolution-of-zendesk#sources", "Read the source context and original Zendesk announcements."),
   page("compliance", "Compliance Hub", "/resources/compliance", "Explore compliance considerations, shared responsibility, and educational PCI DSS, HIPAA and TCPA scenarios.", "security governance privacy GDPR CCPA CPRA SOC 2 consent recording encryption audit data residency"),
   sec("compliance-frameworks", "Compliance framework explorer", "/resources/compliance#frameworks", "Search twelve compliance and governance topics, safeguards and implementation responsibilities.", "PCI DSS HIPAA TCPA GDPR SOC 2 privacy"),
   sec("compliance-journey", "Compliance journey", "/resources/compliance#journey", "Explore five control checkpoints from caller entry through storage and reporting.", "customer IVR AI agent audit"),

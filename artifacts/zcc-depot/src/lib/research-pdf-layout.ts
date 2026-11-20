@@ -1,14 +1,15 @@
 import type { jsPDF } from "jspdf";
 import { inlineRuns, pdfText, type PdfBlock, type PdfRun } from "./research-pdf-markdown";
 import { drawResearchIllustration } from "./research-pdf-visuals";
+import { installTemplateFonts, TEMPLATE, templatePage } from "./pdf-template";
 
 type Color = [number, number, number];
 type Line = (PdfRun & { width: number })[];
 export const PDF_COLORS = {
-  ink: [25, 39, 32] as Color, forest: [28, 54, 42] as Color,
-  lime: [209, 244, 112] as Color, muted: [86, 104, 94] as Color,
-  paper: [255, 255, 252] as Color, mist: [239, 245, 239] as Color,
-  line: [212, 223, 213] as Color, white: [255, 255, 255] as Color,
+  ink: TEMPLATE.ink, forest: TEMPLATE.teal,
+  lime: TEMPLATE.lime, muted: TEMPLATE.muted,
+  paper: TEMPLATE.white, mist: TEMPLATE.mint,
+  line: TEMPLATE.line, white: TEMPLATE.white,
 };
 
 /** Measured, selectable PDF text with shared page geometry for every report block. */
@@ -19,17 +20,18 @@ export class ResearchPdfLayout {
   readonly contentWidth = 524;
   readonly bottom = 730;
   y = 40;
+  readonly coverPages = new Set<number>();
   private activeSection = "";
   private activeNumber = "";
   constructor(readonly doc: jsPDF, readonly company: string, readonly sources: { id: number; url: string }[], readonly templateStyle = false) {
+    installTemplateFonts(this.doc);
     this.background();
   }
   private background() {
-    this.doc.setFillColor(...PDF_COLORS.paper);
-    this.doc.rect(0, 0, this.width, this.height, "F");
+    templatePage(this.doc);
   }
   font(size: number, bold = false) {
-    this.doc.setFont("helvetica", bold ? "bold" : "normal");
+    this.doc.setFont("DMSans", bold ? "bold" : "normal");
     this.doc.setFontSize(size);
   }
   text(text: string, x: number, y: number, size = 10, bold = false, color = PDF_COLORS.ink) {
@@ -89,60 +91,41 @@ export class ResearchPdfLayout {
   }
   newPage(continued = true) {
     this.doc.addPage(); this.background();
-    this.text("PLATFORM ARCHITECT DEPOT", this.margin, 29, 7, true, PDF_COLORS.muted);
-    const name = pdfText(this.company);
-    this.font(7);
-    const shortened = this.doc.getTextWidth(name) < 220 ? name : `${name.slice(0, 44)}...`;
-    this.doc.setTextColor(...PDF_COLORS.muted);
-    this.doc.text(shortened, this.width - this.margin, 29, { align: "right" });
-    this.doc.setDrawColor(...PDF_COLORS.line);
-    this.doc.setLineWidth(.6);
-    this.doc.line(this.margin, 40, this.width - this.margin, 40);
-    this.y = 58;
+    this.y = 48;
     if (continued && this.activeSection) this.sectionHeading(`${this.activeSection} (continued)`, this.activeNumber, true);
   }
   ensure(height: number) { if (this.y + height > this.bottom) this.newPage(); }
   section(title: string, number: string) {
-    const headingSpace = this.templateStyle
-      ? Math.max(80, this.plainLines(title, this.contentWidth - 144, 19, true).length * 23 + 36) + 50
-      : 78;
+    const headingSpace = this.plainLines(title, this.contentWidth, 21, true).length * 26 + 62;
     if (this.y + headingSpace > this.bottom) this.newPage(false);
     this.activeSection = title; this.activeNumber = number;
     this.sectionHeading(title, number);
   }
   private sectionHeading(title: string, number: string, continued = false) {
-    if (this.templateStyle) {
-      const lines = this.plainLines(title, this.contentWidth - 144, continued ? 15 : 19, true);
-      const height = Math.max(80, lines.length * 23 + 36);
-      this.doc.setFillColor(242, 244, 238);
-      this.doc.roundedRect(this.margin, this.y, this.contentWidth, height, 10, 10, "F");
-      this.doc.setFillColor(...PDF_COLORS.lime);
-      this.doc.roundedRect(this.margin, this.y, 8, height, 4, 4, "F");
-      this.text(`${number}  /  DEMO CONVERSATION`, this.margin + 20, this.y + 19, 7, true, PDF_COLORS.muted);
-      lines.forEach((line, i) => this.paint(line, this.margin + 20, this.y + 29 + i * 23, continued ? 15 : 19, true));
-      drawResearchIllustration(this.doc, number, this.width - this.margin - 95, this.y + 12);
-      this.y += height + 16;
-      return;
-    }
-    const lines = this.plainLines(title, this.contentWidth - 48, continued ? 13 : 17, true);
-    this.doc.setFillColor(...PDF_COLORS.forest);
-    this.doc.roundedRect(this.margin, this.y, 30, 27, 7, 7, "F");
-    this.text(number, this.margin + 7, this.y + 18, 10, true, PDF_COLORS.lime);
-    lines.forEach((line, i) => this.paint(line, this.margin + 42, this.y + i * 21 + 3, continued ? 13 : 17, true));
-    this.y += Math.max(29, lines.length * 21 + 6);
-    this.doc.setDrawColor(...PDF_COLORS.line);
-    this.doc.line(this.margin, this.y + 5, this.width - this.margin, this.y + 5);
-    this.y += 19;
+    const size = continued ? 16 : 21;
+    const label = `${number}  /  ${continued ? "CONTINUED" : "EXECUTIVE BRIEF"}`;
+    this.font(6.5, true);
+    const pillWidth = Math.min(this.contentWidth, this.doc.getTextWidth(label) + 18);
+    this.doc.setFillColor(...PDF_COLORS.lime);
+    this.doc.roundedRect(this.margin, this.y, pillWidth, 15, 7, 7, "F");
+    this.text(label, this.margin + 9, this.y + 10, 6.5, true);
+    const lines = this.plainLines(title, this.contentWidth, size, true);
+    lines.forEach((line, i) => {
+      this.font(size, true); this.doc.setFont("DMSans", "display");
+      this.doc.setTextColor(...PDF_COLORS.ink);
+      this.doc.text(line.map(run => run.text).join(""), this.margin, this.y + 40 + i * 26);
+    });
+    this.y += 53 + Math.max(0, lines.length - 1) * 26;
   }
   paragraph(text: string, options: { bold?: boolean; size?: number; indent?: number; quote?: boolean; marker?: string } = {}) {
-    const { bold = false, size = 10, indent = 0, quote = false, marker } = options;
+    const { bold = false, size = 9.5, indent = 0, quote = false, marker } = options;
     const left = this.margin + indent + (marker !== undefined ? 25 : quote ? 16 : 0);
     const width = this.width - this.margin - left;
     const lines = this.lines(inlineRuns(text, this.sources), width, size, bold);
     const leading = size * 1.48;
     this.ensure(Math.min(lines.length, 2) * leading + 4);
     if (marker !== undefined) {
-      this.doc.setFillColor(...(marker ? PDF_COLORS.mist : PDF_COLORS.forest));
+      this.doc.setFillColor(...PDF_COLORS.lime);
       this.doc.circle(this.margin + indent + 8, this.y + 7, marker ? 9 : 3, "F");
       if (marker) this.text(marker, this.margin + indent + (marker.length > 1 ? 2 : 5), this.y + 10, 8, true);
     }
@@ -238,14 +221,14 @@ export class ResearchPdfLayout {
     const total = this.doc.getNumberOfPages();
     for (let page = 1; page <= total; page++) {
       this.doc.setPage(page); this.doc.setDrawColor(...PDF_COLORS.line); this.doc.setLineWidth(.6);
-      if (this.templateStyle) {
-        this.doc.setFillColor(...PDF_COLORS.lime);
-        this.doc.rect(this.margin, 748, this.contentWidth, 26, "F");
-      }
-      this.doc.line(this.margin, 748, this.width - this.margin, 748);
-      this.text(`ZCC DEPOT  /  ${label}`, this.margin, 764, 7, true, PDF_COLORS.muted);
-      this.text(date, 295, 764, 7, false, PDF_COLORS.muted);
-      this.doc.setFontSize(7); this.doc.text(`Page ${page} of ${total}`, this.width - this.margin, 764, { align: "right" });
+      const cover = this.coverPages.has(page), color = cover ? PDF_COLORS.white : PDF_COLORS.ink;
+      this.doc.setDrawColor(...(cover ? [35, 85, 91] as Color : PDF_COLORS.line));
+      this.doc.line(this.margin, 750, this.width - this.margin, 750);
+      this.text("zendesk", this.margin, 766, 9, true, color);
+      const footer = `${label} · ${date}`;
+      this.font(6); this.doc.setTextColor(...(cover ? PDF_COLORS.mist : PDF_COLORS.muted));
+      this.doc.text(footer, 306, 765, { align: "center" });
+      this.doc.text(String(page).padStart(2, "0"), this.width - this.margin, 765, { align: "right" });
     }
   }
 }
