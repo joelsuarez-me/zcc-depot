@@ -16,6 +16,12 @@ const page = (id: string, title: string, href: string, description: string, keyw
 const sec = (id: string, title: string, href: string, description: string, keywords = ""): SearchEntry => ({ id: `section-${id}`, group: "Sections", title, href, description, keywords });
 
 const PAGES: SearchEntry[] = [
+  page("compliance", "Compliance Hub", "/resources/compliance", "Explore compliance considerations, shared responsibility, and educational PCI DSS, HIPAA and TCPA scenarios.", "security governance privacy GDPR CCPA CPRA SOC 2 consent recording encryption audit data residency"),
+  sec("compliance-frameworks", "Compliance framework explorer", "/resources/compliance#frameworks", "Search twelve compliance and governance topics, safeguards and implementation responsibilities.", "PCI DSS HIPAA TCPA GDPR SOC 2 privacy"),
+  sec("compliance-journey", "Compliance journey", "/resources/compliance#journey", "Explore five control checkpoints from caller entry through storage and reporting.", "customer IVR AI agent audit"),
+  sec("compliance-lab", "Compliance demo lab", "/resources/compliance#lab", "Evaluate illustrative payment, healthcare and outbound readiness checklists. No real enforcement or regulatory decision.", "PCI HIPAA TCPA simulation"),
+  sec("compliance-matrix", "Compliance responsibility matrix", "/resources/compliance#matrix", "Separate Zendesk, AWS and customer responsibilities and required verification.", "contracts scope BAA shared responsibility"),
+  sec("compliance-sources", "Official compliance resources", "/resources/compliance#sources", "Official Zendesk, AWS and regulatory sources for current validation.", "Trust Center FCC HHS PCI EU"),
   page("zcc-aws", "ZCC-AWS", "/resources/zcc-aws", "Interactive Zendesk and Amazon Connect integration diagrams: Contact Lens, streams, rules, ticket writeback, AI, knowledge, reporting and governance.", "AWS Lambda Kinesis EventBridge SAML Cognito CloudFormation simulations architecture"),
   page("site-map", "Site Map", "/site-map", "Search a visual directory of every page, demo room and detailed guide section.", "navigation sitemap map find browse directory all pages content"),
   page("contact-center-vs-voice", COMPARISON_TITLE, COMPARISON_PATH, "Compare solution fit, routing, AI, operations, costs and migration considerations. Includes an interactive discovery guide and a printable executive PDF brief.", "Zendesk Talk Voice versus vs CCaaS comparison qualification migration print brief PDF download summary"),

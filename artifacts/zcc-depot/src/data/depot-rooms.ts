@@ -85,6 +85,7 @@ export const ROUTE_LABELS: Record<string, { label: string; parent?: string }> = 
   "/sales/use-cases-by-vertical": { label: "Use Cases", parent: "/sales" },
   "/resources": { label: "Resources" },
   "/resources/zcc-aws": { label: "ZCC-AWS", parent: "/resources" },
+  "/resources/compliance": { label: "Compliance Hub", parent: "/resources" },
   "/resources/community-monitor": { label: "Community Monitor", parent: "/resources" },
   "/resources/tools/amazon-connect-endpoint-test": { label: "Amazon Connect Endpoint Test Utility", parent: "/resources" },
   "/resources/amazon-connect-coverage": { label: "Amazon Connect Telecom Country Coverage", parent: "/resources" },

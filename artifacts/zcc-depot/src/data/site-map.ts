@@ -31,6 +31,7 @@ export const SITE_MAP_SECTIONS: Record<string, string[]> = {
   "/pricing": ["bundle", "byoa", "team", "costs", "commercial-notes", "pricing-sources"],
   "/resources": ["library", "tools", "pitch-deck", "faq", "roadmap"],
   "/resources/zcc-aws": ["zcc-aws-index", ...ZCC_AWS_TOPICS.map(topic => topic.id)],
+  "/resources/compliance": ["overview", "frameworks", "journey", "lab", "matrix", "sources"],
   "/resources/tools/amazon-connect-endpoint-test": ["overview", "utility", "how-it-works", "manager-value", "results", "sources"],
   "/resources/resporg-number-porting": ["overview", "process", "resporg", "loa", "downloads"],
   "/resources/stir-shaken": ["overview", "attestation", "registration", "limits", "sources"],

@@ -28,6 +28,7 @@ const CompeteFive9 = lazy(() => import('@/pages/compete-five9'));
 const ObjectionHandling = lazy(() => import('@/pages/objection-handling'));
 const ResourceHowItWorks = lazy(() => import('@/pages/resource-how-it-works'));
 const ResourceZccAws = lazy(() => import('@/pages/resource-zcc-aws'));
+const ResourceCompliance = lazy(() => import('@/pages/resource-compliance'));
 const CommunityMonitor = lazy(() => import('@/pages/community-monitor'));
 const ResourceRouting = lazy(() => import('@/pages/resource-routing'));
 const ResourceCallback = lazy(() => import('@/pages/resource-callback'));
@@ -107,6 +108,8 @@ function Router() {
             <Route path="/sell-sheet" component={GatedSellSheet} />
             <Route path="/resources/how-it-works" component={ResourceHowItWorks} />
             <Route path="/resources/zcc-aws" component={ResourceZccAws} />
+            <Route path="/resources/compliance" component={ResourceCompliance} />
+            <Route path="/compliance"><Redirect to="/resources/compliance" /></Route>
             <Route path="/resources/community-monitor" component={GatedCommunityMonitor} />
             <Route path="/resources/compete" component={GatedCompete} />
             <Route path="/resources/compete/five9" component={GatedCompeteFive9} />
