@@ -8,6 +8,7 @@ import { publicUrl, isPublicAddress } from "../src/lib/demo-research/public-web.
 import { normalizeLogo, logoCandidates } from "../src/lib/demo-research/company.ts";
 import { groundReport } from "../src/lib/demo-research/report.ts";
 import { ResearchFailure, describeResearchFailure } from "../src/lib/demo-research/report-errors.ts";
+import { SaveResearchReportBody } from "@workspace/api-zod";
 import { REPORT_HEADINGS } from "../src/lib/demo-research/report-format.ts";
 
 const input = { companyName: "Acme", companyWebsite: "https://example.com/", region: "North America", audience: "Platform architects" };
@@ -72,6 +73,32 @@ test("stream sends status, draft, and a schema-validated complete report", async
     assert.equal(events.at(-1).report.companyName, input.companyName);
     assert.equal(events.at(-1).report.sources[0].url, "https://example.com/");
   });
+});
+test("reports accept omitted, empty and whitespace-only region without inventing one", async () => {
+  let calls = 0;
+  await withRouter(true, { ...services, report: async (data, _signal, delta) => {
+    calls++;
+    assert.equal(data.region, "");
+    delta("Complete cited research");
+    return { ...report, region: "" };
+  } }, async base => {
+    for (const region of [undefined, "", "  "]) {
+      const response = await fetch(base + "/demo-research/report", post({ ...input, region }));
+      const body = await response.text();
+      assert.equal(response.status, 200);
+      assert.match(body, /"type":"complete"/);
+      assert.match(body, /"region":""/);
+    }
+  });
+  assert.equal(calls, 3);
+});
+test("saved research accepts omitted region and normalizes it to empty context", () => {
+  const { region, ...fields } = input;
+  const parsed = SaveResearchReportBody.parse({
+    saveKey: randomUUID(), fields, report: { ...report, region: "" },
+  });
+  assert.equal(parsed.fields.region, "");
+  assert.equal(parsed.report.region, "");
 });
 
 test("a failed stream never emits a completed or exportable report", async () => {

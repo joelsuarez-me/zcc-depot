@@ -542,7 +542,7 @@ export const saveResearchReportBodyFieldsCompanyNameMax = 120;
 export const saveResearchReportBodyFieldsCompanyWebsiteMin = 3;
 export const saveResearchReportBodyFieldsCompanyWebsiteMax = 300;
 
-export const saveResearchReportBodyFieldsRegionMin = 2;
+export const saveResearchReportBodyFieldsRegionDefault = ``;
 export const saveResearchReportBodyFieldsRegionMax = 120;
 
 export const saveResearchReportBodyFieldsAudienceMin = 2;
@@ -557,7 +557,7 @@ export const SaveResearchReportBody = zod.object({
   "fields": zod.object({
   "companyName": zod.string().min(saveResearchReportBodyFieldsCompanyNameMin).max(saveResearchReportBodyFieldsCompanyNameMax),
   "companyWebsite": zod.string().min(saveResearchReportBodyFieldsCompanyWebsiteMin).max(saveResearchReportBodyFieldsCompanyWebsiteMax),
-  "region": zod.string().min(saveResearchReportBodyFieldsRegionMin).max(saveResearchReportBodyFieldsRegionMax),
+  "region": zod.string().max(saveResearchReportBodyFieldsRegionMax).default(saveResearchReportBodyFieldsRegionDefault).describe('Optional geographic focus. An empty value means no region was specified.'),
   "audience": zod.string().min(saveResearchReportBodyFieldsAudienceMin).max(saveResearchReportBodyFieldsAudienceMax)
 }),
   "report": zod.object({
@@ -584,7 +584,7 @@ export const saveResearchReportResponseFieldsCompanyNameMax = 120;
 export const saveResearchReportResponseFieldsCompanyWebsiteMin = 3;
 export const saveResearchReportResponseFieldsCompanyWebsiteMax = 300;
 
-export const saveResearchReportResponseFieldsRegionMin = 2;
+export const saveResearchReportResponseFieldsRegionDefault = ``;
 export const saveResearchReportResponseFieldsRegionMax = 120;
 
 export const saveResearchReportResponseFieldsAudienceMin = 2;
@@ -597,7 +597,7 @@ export const SaveResearchReportResponse = zod.object({
   "fields": zod.object({
   "companyName": zod.string().min(saveResearchReportResponseFieldsCompanyNameMin).max(saveResearchReportResponseFieldsCompanyNameMax),
   "companyWebsite": zod.string().min(saveResearchReportResponseFieldsCompanyWebsiteMin).max(saveResearchReportResponseFieldsCompanyWebsiteMax),
-  "region": zod.string().min(saveResearchReportResponseFieldsRegionMin).max(saveResearchReportResponseFieldsRegionMax),
+  "region": zod.string().max(saveResearchReportResponseFieldsRegionMax).default(saveResearchReportResponseFieldsRegionDefault).describe('Optional geographic focus. An empty value means no region was specified.'),
   "audience": zod.string().min(saveResearchReportResponseFieldsAudienceMin).max(saveResearchReportResponseFieldsAudienceMax)
 }),
   "report": zod.object({
@@ -641,7 +641,7 @@ export const getSavedResearchReportResponseFieldsCompanyNameMax = 120;
 export const getSavedResearchReportResponseFieldsCompanyWebsiteMin = 3;
 export const getSavedResearchReportResponseFieldsCompanyWebsiteMax = 300;
 
-export const getSavedResearchReportResponseFieldsRegionMin = 2;
+export const getSavedResearchReportResponseFieldsRegionDefault = ``;
 export const getSavedResearchReportResponseFieldsRegionMax = 120;
 
 export const getSavedResearchReportResponseFieldsAudienceMin = 2;
@@ -654,7 +654,7 @@ export const GetSavedResearchReportResponse = zod.object({
   "fields": zod.object({
   "companyName": zod.string().min(getSavedResearchReportResponseFieldsCompanyNameMin).max(getSavedResearchReportResponseFieldsCompanyNameMax),
   "companyWebsite": zod.string().min(getSavedResearchReportResponseFieldsCompanyWebsiteMin).max(getSavedResearchReportResponseFieldsCompanyWebsiteMax),
-  "region": zod.string().min(getSavedResearchReportResponseFieldsRegionMin).max(getSavedResearchReportResponseFieldsRegionMax),
+  "region": zod.string().max(getSavedResearchReportResponseFieldsRegionMax).default(getSavedResearchReportResponseFieldsRegionDefault).describe('Optional geographic focus. An empty value means no region was specified.'),
   "audience": zod.string().min(getSavedResearchReportResponseFieldsAudienceMin).max(getSavedResearchReportResponseFieldsAudienceMax)
 }),
   "report": zod.object({
@@ -992,7 +992,7 @@ export const generateResearchReportBodyCompanyNameMax = 120;
 export const generateResearchReportBodyCompanyWebsiteMin = 3;
 export const generateResearchReportBodyCompanyWebsiteMax = 300;
 
-export const generateResearchReportBodyRegionMin = 2;
+export const generateResearchReportBodyRegionDefault = ``;
 export const generateResearchReportBodyRegionMax = 120;
 
 export const generateResearchReportBodyAudienceMin = 2;
@@ -1003,7 +1003,7 @@ export const generateResearchReportBodyAudienceMax = 160;
 export const GenerateResearchReportBody = zod.object({
   "companyName": zod.string().min(generateResearchReportBodyCompanyNameMin).max(generateResearchReportBodyCompanyNameMax),
   "companyWebsite": zod.string().min(generateResearchReportBodyCompanyWebsiteMin).max(generateResearchReportBodyCompanyWebsiteMax),
-  "region": zod.string().min(generateResearchReportBodyRegionMin).max(generateResearchReportBodyRegionMax),
+  "region": zod.string().max(generateResearchReportBodyRegionMax).default(generateResearchReportBodyRegionDefault).describe('Optional geographic focus. An empty value means no region was specified.'),
   "audience": zod.string().min(generateResearchReportBodyAudienceMin).max(generateResearchReportBodyAudienceMax)
 })
 

@@ -77,8 +77,8 @@ export function createResearchRouter(services: Services = { company: resolveComp
 
   router.post("/demo-research/report", async (req, res): Promise<void> => {
     const parsed = GenerateResearchReportBody.safeParse(req.body);
-    if (!parsed.success || Object.values(parsed.data).some(value => value.trim().length < 2)) {
-      res.status(400).json({ error: "Complete company name, official website, region and audience." }); return;
+    if (!parsed.success || [parsed.data.companyName, parsed.data.companyWebsite, parsed.data.audience].some(value => value.trim().length < 2)) {
+      res.status(400).json({ error: "Complete company name, official website and audience. Region is optional." }); return;
     }
     try { publicUrl(parsed.data.companyWebsite); }
     catch { res.status(400).json({ error: "Enter a valid public company website." }); return; }

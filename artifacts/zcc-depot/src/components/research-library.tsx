@@ -151,7 +151,7 @@ export function ResearchLibrary({ library, signedIn, onLogin }: { library: Resea
                       <p className="truncate text-sm font-semibold text-[#11110D]">
                         {item.companyName}{current && <span className="mono ml-2 rounded-full bg-[#203524] px-2 py-0.5 text-[0.62rem] uppercase tracking-wider text-[#D1F470]">On screen</span>}
                       </p>
-                      <p className="text-xs text-[#11110D]/60">{item.audience}<span aria-hidden> · </span>{item.region}</p>
+                      <p className="text-xs text-[#11110D]/60">{item.audience}{item.region && <><span aria-hidden> · </span>{item.region}</>}</p>
                       <p className="mono text-[0.68rem] text-[#11110D]/45">Saved {fmt(item.savedAt)}<span aria-hidden> · </span>Researched {fmt(item.researchedAt)}</p>
                     </div>
                     <div className="flex shrink-0 flex-wrap gap-1.5">

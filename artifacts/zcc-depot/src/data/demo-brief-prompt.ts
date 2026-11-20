@@ -13,10 +13,10 @@ export const EMPTY_BRIEF_FIELDS: DemoBriefFields = {
 };
 
 export const BRIEF_FIELDS = [
-  { key: "companyName", label: "Company name", placeholder: "Morningstar", maxLength: 120 },
-  { key: "companyWebsite", label: "Company website", placeholder: "https://www.example.com", maxLength: 300 },
-  { key: "region", label: "Region or market to focus on", placeholder: "North America", maxLength: 120 },
-  { key: "audience", label: "Demo audience or job role", placeholder: "Contact center operations and IT leadership", maxLength: 160 },
+  { key: "companyName", label: "Company name", placeholder: "Morningstar", maxLength: 120, required: true },
+  { key: "companyWebsite", label: "Company website", placeholder: "https://www.example.com", maxLength: 300, required: true },
+  { key: "region", label: "Region or market to focus on", placeholder: "Optional — e.g. North America", maxLength: 120, required: false },
+  { key: "audience", label: "Demo audience or job role", placeholder: "Contact center operations and IT leadership", maxLength: 160, required: true },
 ] as const;
 
 export function validateBriefFields(input: DemoBriefFields) {
@@ -28,7 +28,7 @@ export function validateBriefFields(input: DemoBriefFields) {
   };
   const errors: Partial<Record<keyof DemoBriefFields, string>> = {};
   for (const field of BRIEF_FIELDS) {
-    if (fields[field.key].length < 2) errors[field.key] = `Enter ${field.label.toLowerCase()}.`;
+    if (field.required && fields[field.key].length < 2) errors[field.key] = `Enter ${field.label.toLowerCase()}.`;
     else if (fields[field.key].length > field.maxLength) errors[field.key] = `Use ${field.maxLength} characters or fewer.`;
   }
   if (!errors.companyWebsite) {
@@ -67,7 +67,7 @@ Keep the brief concise, specific, evidence-based, and useful during live demo pr
 
 export function buildDemoBriefPrompt(input: DemoBriefFields, requestedOn = new Date().toISOString().slice(0, 10)): string {
   const result = validateBriefFields(input);
-  if (!result.valid) throw new Error("Complete all four fields with valid values before building the prompt.");
+  if (!result.valid) throw new Error("Complete the required fields with valid values before building the prompt.");
   return `ZENDESK DEMO BRIEF — RESEARCH REQUEST
 Prompt prepared: ${requestedOn} (UTC). State the actual research date when you run this request.
 

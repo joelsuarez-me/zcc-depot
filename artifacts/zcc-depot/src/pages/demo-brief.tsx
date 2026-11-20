@@ -114,9 +114,10 @@ export default function DemoBriefPage() {
     lookupCtrl.current?.abort(); lookupSeq.current++; websiteEditSeq.current++;
     const key = `${norm(record.fields.companyName)}|${norm(record.fields.companyWebsite)}`;
     lastLookupKey.current = key;
-    setFields(record.fields); setErrors({}); setWebsiteSource("user"); setLogoFailed(false);
+    const savedFields = { ...record.fields, region: record.fields.region ?? "" };
+    setFields(savedFields); setErrors({}); setWebsiteSource("user"); setLogoFailed(false);
     setLookup({ kind: "done", key, company: record.company });
-    setReport({ kind: "complete", ctx: { fields: record.fields, company: record.company }, report: record.report });
+    setReport({ kind: "complete", ctx: { fields: savedFields, company: record.company }, report: record.report });
     requestAnimationFrame(() => {
       resultHeadRef.current?.focus({ preventScroll: true });
       resultHeadRef.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -273,7 +274,8 @@ export default function DemoBriefPage() {
     }
   };
 
-  const filled = BRIEF_FIELDS.filter((f) => fields[f.key].trim().length >= 2).length;
+  const requiredFields = BRIEF_FIELDS.filter(f => f.required);
+  const filled = requiredFields.filter(f => fields[f.key].trim().length >= 2).length;
 
   return (
     <div className="bg-[#F5F5F2]">
@@ -295,7 +297,7 @@ export default function DemoBriefPage() {
             <form onSubmit={generate} noValidate className="rounded-3xl border border-[#11110D]/10 bg-[#FBFBF8] p-6" data-testid="form-demo-brief" aria-labelledby="brief-form-title">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 id="brief-form-title" className="text-xl font-semibold tracking-tight text-[#11110D]">Account context</h2>
-                <span className="mono text-xs text-[#11110D]/50" data-testid="text-fields-complete">{filled}/4</span>
+                <span className="mono text-xs text-[#11110D]/50" data-testid="text-fields-complete">{filled}/{requiredFields.length}</span>
               </div>
 
               <LogoPanel lookup={lookup} current={lookupCurrent} company={company} failed={logoFailed} onFail={() => setLogoFailed(true)}
@@ -310,13 +312,13 @@ export default function DemoBriefPage() {
                   return (
                     <div key={f.key}>
                       <div className="flex items-baseline justify-between gap-2">
-                        <label htmlFor={id} className="text-sm font-semibold text-[#11110D]">{f.key === "region" ? "Region" : f.label}</label>
+                        <label htmlFor={id} className="text-sm font-semibold text-[#11110D]">{f.key === "region" ? "Region (optional)" : f.label}</label>
                         {isSite && websiteSource === "auto" && <span className="mono text-[0.65rem] uppercase tracking-wider text-[#203524]/70" data-testid="text-website-auto">auto-filled · edit to correct</span>}
                       </div>
                       <div className="relative mt-1.5">
                         <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#11110D]/35" aria-hidden />
                         <input id={id} type={isSite ? "url" : "text"} inputMode={isSite ? "url" : undefined}
-                          value={fields[f.key]} placeholder={f.placeholder} maxLength={f.maxLength} required autoComplete="off" disabled={generating}
+                          value={fields[f.key]} placeholder={f.placeholder} maxLength={f.maxLength} required={f.required} autoComplete="off" disabled={generating}
                           onChange={(e) => update(f.key, e.target.value)}
                           onBlur={() => { if (f.key === "companyName" || isSite) void runLookup(); }}
                           aria-invalid={!!err} aria-describedby={err ? `${id}-error` : undefined} data-testid={`input-${f.key}`}
@@ -478,7 +480,7 @@ function ReportArea({ report, headRef, pdf, onExport, onRetry, onLogin, signedIn
           )}
         </div>
         <dl className="mt-5 grid gap-px overflow-hidden rounded-2xl border border-[#11110D]/10 bg-[#11110D]/10 text-sm sm:grid-cols-3" data-testid="snapshot-context">
-          {[["Region", ctx.fields.region], ["Audience", ctx.fields.audience], ["Researched", complete ? fmtDate(report.report.researchedAt) : "Not complete"]].map(([k, v]) => (
+          {[["Region", ctx.fields.region || "Not specified"], ["Audience", ctx.fields.audience], ["Researched", complete ? fmtDate(report.report.researchedAt) : "Not complete"]].map(([k, v]) => (
             <div key={k} className="bg-[#F5F5F2] px-4 py-3">
               <dt className="mono text-[0.62rem] uppercase tracking-widest text-[#11110D]/45">{k}</dt>
               <dd className="mt-0.5 font-medium text-[#11110D]">{v}</dd>

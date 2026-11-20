@@ -1879,11 +1879,11 @@ components:
         note: { type: string }
     ResearchReportInput:
       type: object
-      required: [companyName, companyWebsite, region, audience]
+      required: [companyName, companyWebsite, audience]
       properties:
         companyName: { type: string, minLength: 2, maxLength: 120 }
         companyWebsite: { type: string, minLength: 3, maxLength: 300 }
-        region: { type: string, minLength: 2, maxLength: 120 }
+        region: { type: string, maxLength: 120, default: "", description: "Optional geographic focus. An empty value means no region was specified." }
         audience: { type: string, minLength: 2, maxLength: 160 }
     ResearchSource:
       type: object

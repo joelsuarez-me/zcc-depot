@@ -18,10 +18,10 @@ export interface ResearchReportInput {
      */
   companyWebsite: string;
   /**
-     * @minLength 2
+     * Optional geographic focus. An empty value means no region was specified.
      * @maxLength 120
      */
-  region: string;
+  region?: string;
   /**
      * @minLength 2
      * @maxLength 160

@@ -14,12 +14,17 @@ const sample = {
   audience: "Contact center operations and IT leadership",
 };
 
-test("all four inputs are required, whitespace-only values fail", () => {
+test("only company, website and audience are required; region is optional", () => {
   const result = validateBriefFields(EMPTY_BRIEF_FIELDS);
   assert.equal(result.valid, false);
-  assert.equal(Object.keys(result.errors).length, 4);
-  assert.equal(validateBriefFields({ ...sample, region: "  " }).valid, false);
-  assert.throws(() => buildDemoBriefPrompt(EMPTY_BRIEF_FIELDS), /Complete all four/);
+  assert.equal(Object.keys(result.errors).length, 3);
+  assert.equal(result.errors.region, undefined);
+  assert.equal(validateBriefFields({ ...sample, region: "  " }).valid, true);
+  assert.equal(validateBriefFields({ ...sample, region: "" }).valid, true);
+  assert.equal(validateBriefFields({ ...sample, region: "r".repeat(121) }).valid, false);
+  assert.equal(BRIEF_FIELDS.find(f => f.key === "region").required, false);
+  assert.doesNotThrow(() => buildDemoBriefPrompt({ ...sample, region: "" }));
+  assert.throws(() => buildDemoBriefPrompt(EMPTY_BRIEF_FIELDS), /Complete the required/);
 });
 
 test("website and whitespace normalization", () => {

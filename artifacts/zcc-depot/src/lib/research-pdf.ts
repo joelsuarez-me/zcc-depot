@@ -11,7 +11,7 @@ function opening(layout: ResearchPdfLayout, report: ResearchReport, logoDataUrl?
   drawExecutivePdfHeader(layout, report.companyName, "DEMO RESEARCH BRIEF",
     "Customer context. Focused conversation. Clear next steps.", logoDataUrl);
   // Equal-height context cells preserve alignment for long roles and regions.
-  const data = [["REGION", report.region], ["DEMO AUDIENCE", report.audience],
+  const data = [["REGION", report.region || "Not specified"], ["DEMO AUDIENCE", report.audience],
     ["RESEARCHED", report.researchedAt.slice(0, 10)], ["EVIDENCE", `${report.sources.length} cited sources`]];
   const widths = [W * .22, W * .36, W * .23, W * .19];
   const lines = data.map((item, i) => layout.plainLines(item[1], widths[i] - 22, 9, true));

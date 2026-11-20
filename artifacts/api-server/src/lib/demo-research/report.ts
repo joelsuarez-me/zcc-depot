@@ -67,7 +67,7 @@ export function groundReport(text: string, metadata: GroundingMetadata[], access
 export async function generateReport(
   input: ResearchReportInput, signal: AbortSignal, onDelta: (text: string) => void,
 ): Promise<ResearchReport> {
-  const context = { ...input, companyWebsite: publicUrl(input.companyWebsite).href };
+  const context = { ...input, region: input.region?.trim() ?? "", companyWebsite: publicUrl(input.companyWebsite).href };
   const researchedAt = new Date().toISOString();
   const prompt = buildResearchPrompt(context, researchedAt);
   // Retry only the stream setup, never partially emitted text, to avoid duplicate drafts.
