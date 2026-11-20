@@ -50,16 +50,17 @@ test("markdown structure preserves tables, nested headings, ordered lists and es
   assert.deepEqual(tableCells("| A | B |"), ["A", "B"]);
   assert.equal(pdfText("Café · Montréal — “Review”"), 'Café · Montréal - "Review"');
 });
-test("executive sample renders real tables, visual roadmap and clickable evidence without raw markup", () => {
+test("executive sample renders template-styled heroes, real tables and clickable evidence without raw markup", () => {
   const pdf = createResearchPdf(executiveReport), output = pdf.output();
-  assert.match(output, /CONVERSATION AT A GLANCE/);
+  assert.match(output, /EXECUTIVE SNAPSHOT/);
+  assert.match(output, /DEMO CONVERSATION/);
   assert.match(output, /Current environment/);
   assert.match(output, /Validation needed/);
   assert.match(output, /Evaluation lens/);
   assert.match(output, /Proposed fit is a discussion hypothesis/);
   assert.doesNotMatch(output, /\| :---|### Evaluation|\*\*Align/);
   assert.match(output, /\/Subtype \/Link/);
-  assert.ok(pdf.getNumberOfPages() <= 3, "A concise sample must not create a nearly empty source-only page");
+  assert.ok(pdf.getNumberOfPages() <= 4, "A concise sample includes its executive cover without excess pagination");
   assertTextWithinPage(pdf);
 });
 test("wide company logos and long account context remain contained with selectable accented text", () => {

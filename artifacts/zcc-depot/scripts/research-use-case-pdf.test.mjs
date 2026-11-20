@@ -5,6 +5,7 @@ import { createResearchPdf } from "../src/lib/research-pdf.ts";
 import { RESEARCH_AGENDA_HEADINGS, splitResearchAgenda } from "../src/lib/research-agenda.ts";
 import { inlineRuns, parsePdfBlocks, pdfText } from "../src/lib/research-pdf-markdown.ts";
 import { ResearchPdfLayout } from "../src/lib/research-pdf-layout.ts";
+import { researchUseCasePreviews } from "../src/lib/research-pdf-cover.ts";
 import { useCaseReport, overflowingUseCaseReport } from "./fixtures/use-case-research.mjs";
 import { compactPdfText, inspectResearchPdf } from "./research-pdf-checks.mjs";
 
@@ -33,7 +34,7 @@ for (const [name, report] of [["long", useCaseReport], ["overflowing", overflowi
       }
     }
     contains(report.companyWebsite);
-    const sourceText = compactPdfText(text.slice(text.lastIndexOf("S Sources\n")));
+    const sourceText = compactPdfText(text.slice(text.indexOf("\nSources\n")));
     assert.ok(sourceText.length > 0, "Export must include its structured source appendix");
     for (const source of report.sources) {
       contains(source.title);
@@ -43,18 +44,17 @@ for (const [name, report] of [["long", useCaseReport], ["overflowing", overflowi
     }
     let previousEnd = -1;
     for (let n = 1; n <= 3; n++) {
-      const start = exported.indexOf(`UC${n}-START`), end = exported.indexOf(`UC${n}-END.`);
+      const start = exported.lastIndexOf(`UC${n}-START`), end = exported.indexOf(`UC${n}-END.`);
       assert.ok(start > previousEnd && end > start, "Use cases must remain complete and in order");
       previousEnd = end;
-      const startPage = pages.findIndex(page => page.words.some(word => word.text.startsWith(`UC${n}-START`)));
+      const startPage = pages.findLastIndex(page => page.words.some(word => word.text.startsWith(`UC${n}-START`)));
       const endPage = pages.findIndex(page => page.words.some(word => word.text.startsWith(`UC${n}-END`)));
       assert.ok(endPage > startPage, `Use case ${n} must exercise a page break`);
-      for (const page of pages) for (const word of page.words.filter(word => /^UC\d-/.test(word.text))) {
+      for (const page of pages.slice(1)) for (const word of page.words.filter(word => /^UC\d-/.test(word.text))) {
         assert.ok(word.yMax - word.yMin >= 9, "Body text must remain readable rather than shrink to fit");
       }
     }
     assert.match(rawText, /TOP 3 Use Cases \(continued\)/);
-    if (name === "overflowing") assert.match(rawText, /\[\d+\] SOURCE \(continued\)/);
     for (let n = 1; n <= pages.length; n++) assert.ok(rawText.includes(`Page ${n} of ${pages.length}`));
   });
 }
@@ -77,4 +77,40 @@ test("wrapping preserves every character of long mixed-style tokens at body and 
       }
     }
   }
+});
+
+test("exceptionally long sources split across pages with full selectable URLs and continued labels", () => {
+  const url = `https://example.com/${"unbroken-evidence-".repeat(1200)}`;
+  const report = { ...useCaseReport, companyWebsite: "https://example.com",
+    markdown: "## Company and objective\nValidate the public evidence. [1]",
+    sources: [{ ...useCaseReport.sources[0], url }],
+  };
+  const pdf = createResearchPdf(report);
+  const { rawText, text } = inspectResearchPdf(pdf, report);
+  assert.match(rawText, /\[1\] SOURCE \(continued\)/);
+  assert.ok(compactPdfText(text).includes(compactPdfText(url)));
+  assert.ok(pdf.output().includes(`/URI (${url})`));
+});
+
+test("all three abbreviated use cases and linked customer evidence appear on page one", () => {
+  const fields = Array.from({ length: 3 }, (_, i) => `### ${i + 1}. Customer scenario ${i + 1}
+**Customer fit:** Evidence ${i + 1} suggests an opportunity; confirm this hypothesis in discovery. [1]
+**Demo Moments:** 01 Arrival; 09 Agent experience.
+**Zendesk setup:** Prepare the test agent and mapped context.
+**Amazon Connect setup:** Prepare a test queue and error branch.
+**Agentic CX designer:** Optional for this deterministic test.
+**Prerequisites and fallback:** Validate licensing; use prepared records.
+**Success check:** Confirm the agent receives context and error handling works.`).join("\n\n");
+  const report = { ...useCaseReport, companyWebsite: "https://example.com",
+    markdown: `## Company and objective\nResearch evidence. [1]\n## TOP 3 Use Cases\n${fields}` };
+  const previews = researchUseCasePreviews(report.markdown);
+  assert.equal(previews.length, 3);
+  assert.ok(previews.every(item => !item.fit.includes("Zendesk setup")), "Preview must stop at the next field");
+  const pdf = createResearchPdf(report);
+  const { pages } = inspectResearchPdf(pdf, report);
+  const cover = pages[0].words.map(word => word.text).join(" ");
+  for (let n = 1; n <= 3; n++) assert.ok(cover.includes(`Customer scenario ${n}`));
+  assert.match(cover, /Abbreviated view/);
+  assert.ok(pdf.getPageInfo(1).pageNumber === 1);
+  assert.ok(pdf.output().includes(`/URI (${report.sources[0].url})`));
 });

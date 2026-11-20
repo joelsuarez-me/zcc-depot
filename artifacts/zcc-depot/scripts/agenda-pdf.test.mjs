@@ -34,7 +34,8 @@ test("agenda filenames use the current local date and preserve customer capitali
 test("Print PDF stays visible for drafts but requires a saved agenda and blocks unsaved changes", () => {
   const page = readFileSync(new URL("../src/pages/agenda.tsx", import.meta.url), "utf8");
   const action = readFileSync(new URL("../src/components/agenda-pdf-action.tsx", import.meta.url), "utf8");
-  assert.equal((page.match(/<AgendaPdfAction agenda=\{selectedId && !creating \? activeAgenda : undefined\}/g) ?? []).length, 2);
+  // The current page intentionally shares one PDF toolbar, not duplicate controls.
+  assert.equal((page.match(/<AgendaPdfAction agenda=\{selectedId && !creating \? activeAgenda : undefined\}/g) ?? []).length, 1);
   assert.match(action, /disabled=\{!agenda \|\| dirty \|\| busy \|\| preparing\}/);
   assert.match(action, /Save agenda to enable PDF export/);
   assert.match(action, /Save your changes to enable Print PDF/);

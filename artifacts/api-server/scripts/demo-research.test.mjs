@@ -9,7 +9,20 @@ import { normalizeLogo, logoCandidates } from "../src/lib/demo-research/company.
 import { groundReport } from "../src/lib/demo-research/report.ts";
 import { ResearchFailure, describeResearchFailure } from "../src/lib/demo-research/report-errors.ts";
 import { SaveResearchReportBody } from "@workspace/api-zod";
-import { REPORT_HEADINGS } from "../src/lib/demo-research/report-format.ts";
+import { REPORT_HEADINGS, buildResearchPrompt } from "../src/lib/demo-research/report-format.ts";
+
+test("research generation requests concise section budgets without removing setup safeguards", () => {
+  const prompt = buildResearchPrompt({ companyName: "Acme" }, "2026-11-20");
+  assert.match(prompt, /750–950 words total/);
+  assert.match(prompt, /Company and objective 65–85/);
+  assert.match(prompt, /150–190 words EACH/);
+  assert.match(prompt, /first-page executive summary/);
+  for (const field of ["Customer fit", "Demo Moments", "Zendesk setup", "Amazon Connect setup", "Agentic CX designer", "Prerequisites and fallback", "Success check"]) {
+    assert.ok(prompt.includes(`**${field}:**`));
+  }
+  assert.match(prompt, /Never invent vendors/);
+  assert.match(prompt, /Use Google Search NOW/);
+});
 
 const input = { companyName: "Acme", companyWebsite: "https://example.com/", region: "North America", audience: "Platform architects" };
 const report = { ...input, researchedAt: "2026-11-12T12:00:00.000Z", markdown: REPORT_HEADINGS.map(heading => `## ${heading}\nVerified public evidence. [1](https://example.com/)`).join("\n\n") + "\n\n## Sources\n1. Official source", sources: [{ id: 1, title: "Official company", publisher: "example.com", url: "https://example.com/", accessedAt: "2026-11-12" }] };

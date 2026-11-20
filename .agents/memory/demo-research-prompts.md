@@ -62,3 +62,15 @@ Demo Research recommendations should prioritize three customer-relevant use case
 **Why:** The user wants scenarios that resonate with the researched customer and can be implemented simply, rather than generic feature suggestions or integration-heavy designs.
 
 **How to apply:** Explain the customer evidence, relevant journey moments, practical setup, prerequisites, and a safe prepared-data fallback. Keep unverified fit and simulated transactions explicitly labeled.
+
+Demo Research PDFs should follow the Zendesk reference supplied on 2026-11-20:
+white backgrounds, lime headers, soft-gray cards, topic illustrations and an
+abbreviated overview of all three recommended use cases on the first page.
+Keep generated sections concise enough to guide a live demo conversation.
+
+**Why:** The user rejected the long, text-heavy research PDF and explicitly
+requested the supplied Zendesk template, individual section heroes and shorter text.
+
+**How to apply:** Preserve evidence links, unknowns, configuration caveats and
+practical setup/fallback guidance while removing repetition. Do not copy marketing
+metrics from the visual template into customer research as established outcomes.

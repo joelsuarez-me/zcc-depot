@@ -84,3 +84,17 @@ mtime_ms = 1794767252238
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:a5317541-3b36-4634-98e4-c41c651ba0cc/9eb9f008-fdab-4212-9ca7-ada352099089/e61c3d65-113c-4d4f-aa39-562a101b8edf"
 storage_version_token = "1794767260101567"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "zDPLxKVbiFDCzmydiA84E"
+uri = "file://generated-artifacts/research-template/Actabl-ZCC-Demo-Research-Executive-Brief.pdf"
+type = "pdf"
+title = "Actabl — Revised Executive Demo Brief"
+description = "Condensed from your supplied report: three use-case summaries on page one, illustrated section heroes, lime/gray Zendesk styling and clickable evidence links. Six pages; no new paid research run."
+logical_id = "c8265116-db79-42db-ad34-abe3d76c244c"
+content_hash = "sha256:c72efbb947e09775a5c3e6249723694e16ad102b552c210fd5153388310502d7"
+size = 74092
+mtime_ms = 1795181110401
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:a5317541-3b36-4634-98e4-c41c651ba0cc/c8265116-db79-42db-ad34-abe3d76c244c/e240e06e-cdc0-4d80-971b-9fb33fbb1e93"
+storage_version_token = "1795181224907394"
+content_type = "application/pdf"

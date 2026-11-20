@@ -22,7 +22,8 @@ export function inspectResearchPdf(pdf, report) {
     .replace(/ZCC DEPOT\s+\/\s+DEMO RESEARCH\s+\d{4}-\d{2}-\d{2}\s+Page \d+ of \d+/g, "")
     .replaceAll(`PLATFORM ARCHITECT DEPOT ${report.companyName}`, "")
     .split(/\r?\n/).filter(line =>
-      !/\(continued\)$/.test(line) && !/^\[\d+\] SOURCE$/.test(line),
+      !/\(continued\)$/.test(line) && !/^\[\d+\] SOURCE$/.test(line) &&
+      !/^(?:\d{2}|S)\s*\/\s*DEMO CONVERSATION$/.test(line),
     ).map(line => line.replace(/^WEB /, "")).join("\n");
   const xml = pdftotext(pdf, ["-bbox"]);
   const pages = [...xml.matchAll(/<page width="([\d.]+)" height="([\d.]+)">([\s\S]*?)<\/page>/g)].map(match => ({
