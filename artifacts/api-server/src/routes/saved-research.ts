@@ -65,7 +65,7 @@ router.post("/demo-research/saved", async (req, res) => {
           fields[key as keyof typeof fields].trim() !== report[key as keyof typeof fields].trim())) throw new Error("Invalid report");
     researchToAgenda(report); // Reject partial, canceled or incorrectly structured drafts.
   } catch {
-    res.status(400).json({ error: "Only a completed five-section research report with sources can be saved. Its context must match." }); return;
+    res.status(400).json({ error: "Only a completed research report with sources can be saved. Its context must match." }); return;
   }
   try {
     const [existing] = await db.select().from(researchReportsTable).where(eq(researchReportsTable.saveKey, saveKey));

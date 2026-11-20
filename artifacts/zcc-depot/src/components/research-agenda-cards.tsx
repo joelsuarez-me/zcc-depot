@@ -9,6 +9,7 @@ const GLYPH: Record<string, string> = {
   "Today’s conversation": "channel",
   "Questions to validate": "faq",
   "Desired outcomes": "outcome",
+  "TOP 3 Use Cases": "channel",
 };
 
 const card = "rounded-[1.6rem] border border-[#d9ddd2] bg-[#fbfbf6] p-5 md:p-8";
@@ -25,11 +26,12 @@ export function ResearchAgendaCards({ markdown, companyName, streaming = false }
         const last = i === sections.length - 1;
         return (
           <section key={s.id} id={s.id} aria-labelledby={headId} data-testid="report-agenda-section" data-section-title={s.title}
-            className={`${card} ${isSources ? "bg-[#f3f4ec]" : ""}`}>
+            className={`${card} ${isSources ? "bg-[#f3f4ec]" : ""} ${s.title === "TOP 3 Use Cases" ? "border-[#abc36e] bg-[#f3f7e9]" : ""}`}>
             {isFirst && <div className="eyebrow flex items-center text-[#728075]">Demo brief<SectionGlyph label="outcome" /></div>}
             <h3 id={headId} className={`flex flex-wrap items-center gap-2 break-words text-2xl font-semibold tracking-tight text-[#203a2c] ${isFirst ? "mt-2" : ""}`}>
               {s.title}{GLYPH[s.title] && !isFirst && <SectionGlyph label={GLYPH[s.title]} />}
             </h3>
+            {s.title === "TOP 3 Use Cases" && <p className="mt-2 text-sm text-[#526449]">Customer-relevant demo proposals · aligned to Demo Moments · validate setup and availability before presenting</p>}
             {isFirst ? (
               <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
                 <div>
@@ -52,6 +54,12 @@ export function ResearchAgendaCards({ markdown, companyName, streaming = false }
           </section>
         );
       })}
+      {!streaming && sections.length > 0 && !sections.some(s => s.title === "TOP 3 Use Cases") && (
+        <section className={card} aria-label="TOP 3 Use Cases">
+          <h3 className="text-2xl font-semibold text-[#203a2c]">TOP 3 Use Cases</h3>
+          <p className="mt-2 text-sm text-[#526449]">This report predates researched use-case recommendations. Run new research to generate three customer-specific proposals; this saved report has not been changed.</p>
+        </section>
+      )}
     </div>
   );
 }

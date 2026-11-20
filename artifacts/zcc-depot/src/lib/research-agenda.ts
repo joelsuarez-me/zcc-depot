@@ -4,6 +4,7 @@ export const RESEARCH_AGENDA_HEADINGS = [
   "Today’s conversation",
   "Questions to validate",
   "Desired outcomes",
+  "TOP 3 Use Cases",
 ] as const;
 
 export type ResearchAgendaSection = { title: string; markdown: string; id: string };

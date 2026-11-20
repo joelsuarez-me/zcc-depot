@@ -17,7 +17,7 @@ import { ResearchLibrary } from "@/components/research-library";
 import { createResearchPdf, researchPdfFilename } from "@/lib/research-pdf";
 
 const TITLE = "Demo Research | ZCC Depot";
-const DESC = "Research a company from current public sources before a Zendesk Contact Center demo: cited report in the Demo Agenda format (five sections plus sources), company logo and PDF export.";
+const DESC = "Research a company from current public sources, with three customer-specific demo use cases aligned to Demo Moments, practical setup guidance, cited evidence and PDF export.";
 
 function useMeta() {
   useEffect(() => {
@@ -277,7 +277,7 @@ export default function DemoBriefPage() {
   return (
     <div className="bg-[#F5F5F2]">
       <PageHero eyebrow="Demos · Live research" title="Demo Research"
-        lede="Research a company from current public sources and get a cited prep report in the Demo Agenda format: five agenda sections plus sources for your Zendesk Contact Center demo." />
+        lede="Research a company and generate a cited demo brief with TOP 3 Use Cases: customer-relevant scenarios, Demo Moments alignment, and practical Zendesk and Amazon Connect setup guidance." />
 
       <div className="mx-auto max-w-7xl px-5 pt-6 md:px-8">
         <ResearchLibrary library={library} signedIn={isAuthenticated} onLogin={login} />

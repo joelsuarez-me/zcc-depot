@@ -44,9 +44,9 @@ function roadmap(layout: ResearchPdfLayout) {
   const { doc, margin: M, contentWidth: W } = layout;
   layout.ensure(64);
   layout.text("CONVERSATION AT A GLANCE", M, layout.y + 7, 7, true, C.muted);
-  const steps = ["Company", "Platforms", "Conversation", "Validation", "Outcomes"], stepWidth = W / steps.length;
+  const steps = ["Company", "Platforms", "Conversation", "Validation", "Outcomes", "Use cases"], stepWidth = W / steps.length;
   doc.setDrawColor(...C.line); doc.setLineWidth(1.5);
-  doc.line(M + 10, layout.y + 27, M + stepWidth * 4 + 10, layout.y + 27);
+  doc.line(M + 10, layout.y + 27, M + stepWidth * (steps.length - 1) + 10, layout.y + 27);
   steps.forEach((label, i) => {
     const x = M + stepWidth * i;
     doc.setFillColor(...(i === 0 ? C.lime : C.mist));
@@ -91,7 +91,7 @@ function sourceCards(layout: ResearchPdfLayout, report: ResearchReport) {
 export function createResearchPdf(report: ResearchReport, logoDataUrl?: string): jsPDF {
   const doc = new jsPDF({ unit: "pt", format: "letter", putOnlyUsedFonts: true });
   doc.setProperties({ title: `${report.companyName} | Zendesk Contact Center Demo Research`, author: "Platform Architect Depot",
-    subject: "Company context and five-section demo agenda with cited public sources", creator: "ZCC Depot" });
+    subject: "Customer demo agenda and top three researched use cases with cited public sources", creator: "ZCC Depot" });
   const layout = new ResearchPdfLayout(doc, report.companyName, report.sources);
   opening(layout, report, logoDataUrl);
   const sections = splitResearchAgenda(report.markdown).filter(section => !/^(?:\d+\.\s*)?sources$/i.test(section.title));

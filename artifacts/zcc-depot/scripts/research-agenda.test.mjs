@@ -7,7 +7,7 @@ test("report cards follow the agenda headings and retain citation markup", () =>
   const sections = splitResearchAgenda(markdown);
   assert.deepEqual(sections.map(section => section.title), [...RESEARCH_AGENDA_HEADINGS, "Sources"]);
   assert.ok(sections.every(section => section.markdown.includes("https://example.com/a")));
-  assert.equal(new Set(sections.map(section => section.id)).size, 6);
+  assert.equal(new Set(sections.map(section => section.id)).size, 7);
 });
 test("streaming fragments, empty headings, preambles and CRLF are not dropped", () => {
   assert.deepEqual(splitResearchAgenda(""), []);

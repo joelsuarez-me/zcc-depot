@@ -11,7 +11,7 @@ const agendaText = (text: string) => text
 export function researchToAgenda(report: ResearchReport) {
   const sourceAt = report.markdown.search(/^##[ \t]+Sources[ \t]*$/im);
   const outline = sourceAt < 0 ? report.markdown : report.markdown.slice(0, sourceAt);
-  validateReportOutline(outline);
+  validateReportOutline(outline, true);
   const headings = [...outline.matchAll(/^##[ \t]+(.+?)[ \t]*#*[ \t]*$/gm)];
   const sections = headings.map((heading, i) => outline.slice(
     heading.index! + heading[0].length, headings[i + 1]?.index ?? outline.length,
@@ -23,7 +23,7 @@ export function researchToAgenda(report: ResearchReport) {
     company: report.companyName,
     description: agendaText(sections[0]),
     currentState: agendaText(sections[1]),
-    conversation: agendaText(sections[2]),
+    conversation: agendaText(`${sections[2]}${sections[5] ? `\n\nTOP 3 Use Cases\n${sections[5]}` : ""}`),
     problems: agendaText(sections[3]),
     outcomes: `${agendaText(sections[4])}${sources ? `\n\nSources used to prepare this agenda\n${agendaText(sources)}` : ""}`,
   };

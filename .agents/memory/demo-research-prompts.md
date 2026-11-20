@@ -56,3 +56,9 @@ Keep Demo Blueprint independent from Navigate 2.0.
 **Why:** The user requested removing any links between Demo Blueprint and Navigate 2.0.
 
 **How to apply:** Do not reintroduce Navigate-specific defaults, import actions, or cross-links into Demo Blueprint. Preserve user-saved edits.
+
+Demo Research recommendations should prioritize three customer-relevant use cases that align with Demo Moments and are easy to demonstrate through Zendesk Contact Center UI and Amazon Connect contact flows / agentic CX designer.
+
+**Why:** The user wants scenarios that resonate with the researched customer and can be implemented simply, rather than generic feature suggestions or integration-heavy designs.
+
+**How to apply:** Explain the customer evidence, relevant journey moments, practical setup, prerequisites, and a safe prepared-data fallback. Keep unverified fit and simulated transactions explicitly labeled.
