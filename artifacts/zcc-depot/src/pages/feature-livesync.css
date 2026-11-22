@@ -1,0 +1,15 @@
+.livesync-page{font-family:var(--app-font-sans);color:var(--brand-text,#11110d)}
+.livesync-page :is(button,select){font-family:inherit;overflow-wrap:normal}
+.livesync-page :is(button,select):disabled{cursor:not-allowed}
+.livesync-page .ls-card{background:var(--brand-surface,#fff);border-color:var(--brand-line,#20352426);box-shadow:var(--brand-shadow,0 8px 24px -18px #11110d26);min-width:0;overflow-wrap:anywhere}
+.livesync-page .ls-card button{min-width:0}
+.livesync-page .ls-card :is(h3,p,span){overflow-wrap:break-word}
+.livesync-page .ls-controls{background:var(--brand-surface-muted,#f5f5f2);border-color:var(--brand-line,#20352426)}
+.livesync-page .ls-controls :is(button,select){min-height:44px}
+.livesync-page .ls-controls button:disabled{opacity:.35}
+.livesync-page .ls-controls button,.livesync-page .ls-card button{transition:transform .18s ease,box-shadow .18s ease}
+.livesync-page .ls-simulation{background:var(--brand-page,#f5f5f2)}
+.livesync-page .ls-simulation.is-expanded{position:fixed;inset:0;z-index:160;overflow:auto;padding:clamp(1rem,3vw,3rem);background:var(--brand-page,#f5f5f2)}
+.livesync-page .ls-simulation:fullscreen{overflow:auto}
+[data-brand-mode="external"] .livesync-page .ls-reservation,[data-brand-mode="external"] .livesync-page .ls-technical{background:var(--brand-dark-surface,#203524)}
+@media(prefers-reduced-motion:reduce){.livesync-page .animate-pulse{animation:none}.livesync-page button{transition:none}}

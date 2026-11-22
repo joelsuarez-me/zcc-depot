@@ -13,6 +13,7 @@ import { BrandThemeProvider } from '@/lib/brand-theme';
 const Home = lazy(() => import('@/pages/home'));
 const SiteMap = lazy(() => import('@/pages/site-map'));
 const RealTimeVoiceTranslation = lazy(() => import('@/pages/real-time-voice-translation'));
+const FeatureLiveSync = lazy(() => import('@/pages/feature-livesync'));
 const Demos = lazy(() => import('@/pages/demos'));
 const DemoJourney = lazy(() => import('@/pages/demo-journey'));
 const DemoMoments = lazy(() => import('@/pages/demo-moments'));
@@ -89,6 +90,7 @@ function Router() {
             <Route path="/" component={Home} />
             <Route path="/site-map" component={SiteMap} />
             <Route path="/features/real-time-voice-translation" component={RealTimeVoiceTranslation} />
+            <Route path="/features/livesync" component={FeatureLiveSync} />
             <Route path="/rooms/executive-overview" component={RoomExecutive} />
             <Route path="/rooms/architecture-integrations" component={RoomArchitecture} />
             <Route path="/rooms/ai-automation" component={RoomAi} />

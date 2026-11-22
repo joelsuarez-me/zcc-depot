@@ -41,6 +41,7 @@ export const NAV: NavItem[] = [
         href: `/?category=${category.id}#features`,
       })),
       { label: "Real-Time Voice Translation", href: "/features/real-time-voice-translation" },
+      { label: "LiveSync", href: "/features/livesync" },
     ],
   },
   {
