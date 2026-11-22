@@ -369,7 +369,7 @@ const seeds: Seed[] = [
     classes: [N, V], availability: "Early access, native Contact Center accounts only, supported languages and EAP limits apply. Transferred/multi-party, monitor/barge and video calls are excluded during translation. Recordings are not a separate bilingual transcript; quality and latency vary.",
     docs: ["translation"], path: ["customer", "connect", "zcc", "workspace", "record"],
     setup: ["Confirm EAP eligibility, supported languages, permissions and required caller disclosure.", "Configure language selection and the supported translation workflow.", "Test network quality, names/numbers, recording content and prohibited call-type combinations."],
-    demo: "journey", legacyIndex: 2,
+    demo: "journey", href: "/features/real-time-voice-translation#demo", legacyIndex: 2,
   },
   {
     id: "transcription-redaction", title: "Transcription with Redaction", categories: ["security", "ai"], icon: "FileLock2",

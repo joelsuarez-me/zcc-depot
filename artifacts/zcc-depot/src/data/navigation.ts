@@ -40,6 +40,7 @@ export const NAV: NavItem[] = [
         label: `${category.label} ${getCategoryCounts()[category.id]}`,
         href: `/?category=${category.id}#features`,
       })),
+      { label: "Real-Time Voice Translation", href: "/features/real-time-voice-translation" },
     ],
   },
   {
