@@ -4,9 +4,20 @@
    External: every override is scoped to html[data-brand-mode="external"].
    Palette (Zendesk published guidelines): Coconut #FFFFFF, Licorice #11110D,
    Matcha #D1F470, Fern #203524, Shamrock #2D4C33, Cactus #A1D78F,
-   Pineapple #FEEB7E, Sesame #F5F5F2. Fonts unchanged (no approved files).
+   Pineapple #FEEB7E, Sesame #F5F5F2.
+   External: user-approved Source Sans substitute; see docs/dual-branding.md.
    Status colours, vendor logos, and diagram flow semantics are retained.
    ===================================================================== */
+
+/* Bundled by Vite so the URL respects the artifact base path. Not preloaded:
+   Internal must retain its existing fonts without downloading this face. */
+@font-face {
+  font-family: "Source Sans Variable";
+  src: url("../assets/fonts/SourceSansVariable-Roman.woff") format("woff");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
 
 :root {
   --brand-coconut: #FFFFFF;
@@ -48,6 +59,13 @@
 }
 
 html[data-brand-mode="external"] {
+  /* An explicitly approved substitute, not the corporate Vanilla Sans face.
+     Keep the fallback independent of --app-font-sans to avoid a token cycle. */
+  --brand-body-font: "Source Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --brand-heading-font: var(--brand-body-font);
+  --app-font-sans: var(--brand-body-font);
+  --app-font-serif: var(--brand-heading-font);
+  --font-sans: var(--brand-body-font);
   --brand-page: #FFFFFF;
   --brand-surface: #FFFFFF;
   --brand-surface-muted: #F5F5F2;
@@ -148,6 +166,16 @@ html[data-brand-mode="external"] .brand-mode-toggle [role="radio"][aria-checked=
 }
 
 /* ============================ EXTERNAL ============================ */
+html[data-brand-mode="external"] body,
+html[data-brand-mode="external"] .znav {
+  font-family: var(--brand-body-font);
+}
+html[data-brand-mode="external"] :is(h1, h2, h3, h4, h5, h6, .serif),
+html[data-brand-mode="external"] :is(h1, h2, h3, h4, h5, h6) em {
+  font-family: var(--brand-heading-font);
+}
+/* Monospace code, identifiers and technical labels keep their semantic fonts.
+   No universal font override: vendor marks and third-party embeds stay intact. */
 html[data-brand-mode="external"] body,
 html[data-brand-mode="external"] .depot-main,
 html[data-brand-mode="external"] main { background-color: #FFFFFF; color: #11110D; }

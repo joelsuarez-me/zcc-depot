@@ -32,7 +32,20 @@ Public guidance calls for intentional simple forms, high contrast, purposeful ac
 
 External is a visual preference, not public-access approval or a security boundary. It must not change Customer/Presenter mode, authorization, private data, or published status.
 
-The project does not currently contain Marketing-approved corporate font files. Retain its existing system-font stack rather than inventing a proprietary typeface or treating Space Grotesk as approved. Full typography, clear-space measurements, custom illustrations, and motion approval require Marketing review. Do not claim pixel-perfect or 100% brand compliance.
+The supplied March 2025 Creative Marketing Kit specifies **Vanilla Sans** for all text outside Zendesk Slides. The supplied Vanilla Sans files contain only the italic face. The user explicitly approved **Source Sans Variable (upright)** as the External substitute after that distinction was explained. Source Sans must not be described as Vanilla Sans or as the corporate typeface. Internal retains its existing font stacks, including the navigation font. Do not claim pixel-perfect or 100% brand compliance.
+
+The user also approved the supplied materials and existing artwork. Existing logos, illustrations, and hero images are therefore retained without recoloring, reshaping, or new artwork. The supplied `zcc-ai-comparison` archive contains a standalone HTML demonstration, not replacement artwork, and was not installed as part of this typography task. The marketing kit points to the DAM for logos and product imagery; it is guidance, not an asset bundle or a final review of this application. Exact clear-space measurements, complete creative-guideline and motion review, and final Marketing sign-off remain separate.
+
+## Approved External typography
+
+- Source: user-supplied `SourceSansVariable-Roman.otf_1795365197459.woff`. Embedded metadata identifies **Source Sans Variable**, upright, with a `wght` axis from **200–900**.
+- Runtime asset: `src/assets/fonts/SourceSansVariable-Roman.woff`, bundled by Vite with a base-path-aware URL. No third-party font service or preload is used.
+- The supplied font's embedded copyright and SIL Open Font License 1.1 notice are retained; the full notice is included in `public/font-licenses/source-sans.txt`.
+- `@font-face` declares normal style, weights 200–900, and `font-display: swap`.
+- External sets `--brand-body-font` to the supplied face plus system fallbacks and `--brand-heading-font` to the same family. Existing sizes, line heights, and weight hierarchy remain: ordinary body copy uses 400; headings and controls keep their existing weights within the supplied range.
+- External-only legacy aliases connect existing components and SVG labels to those tokens. Heading/emphasis and navigation overrides replace the older serif/navigation families only in External.
+- Monospace code and technical identifiers, vendor marks, and third-party frames are unchanged. The italic-only Vanilla Sans files are not used to imitate an upright face.
+- Internal is still the default. No authorization, navigation, demo state, publication setting, or artwork was changed.
 
 Third-party AWS tools, Storylane demos, and browser PDF viewers keep their own branding. Parent styles must not be injected into those documents. Controlled same-origin embeds can opt into the documented theme protocol.
 
@@ -61,15 +74,29 @@ For a future controlled same-origin HTML demo:
 - [x] Core and secondary palette checked against the public guidelines.
 - [x] Internal remains the default; External does not grant access or publish content.
 - [x] Existing logo artwork/proportions retained; no invented corporate font.
-- [ ] Supply and approve the licensed corporate font files and weight hierarchy.
-- [ ] Approve logo sizes, clear space, co-branding, and standalone symbol usage.
-- [ ] Review each custom illustration and the existing AI-generated hero image.
+- [x] User supplied and approved Source Sans as the upright External substitute; existing weight hierarchy retained. This does not certify corporate Vanilla Sans typography.
+- [x] User approved retaining the existing logos and artwork without changes.
+- [ ] Marketing to confirm exact logo clear space, co-branding, and standalone symbol measurements.
+- [ ] Final Marketing review of the retained custom illustrations and AI-generated hero image.
 - [ ] Approve motion against the complete creative guidelines/animation kit.
 - [ ] Review representative page, diagram, chart, mobile, fullscreen, and presentation screenshots.
 - [ ] Approve any future change making External the initial customer-facing default.
 - [ ] Perform a separate public-content and permissions audit before treating the site as approved external collateral.
 
 ## Verification — 2026-11-22
+
+### Approved font substitution
+
+- All six existing branding tests passed.
+- Production frontend build passed and emitted the supplied WOFF as a hashed asset. Existing sourcemap/large-chunk warnings remain.
+- Home, Architecture, and Demo Moments were compared at 1440×1000 and 390×1000. The supplied face loaded successfully at 400, 600, and 700, body/headings resolved to Source Sans, and none of those six samples had horizontal page overflow or uncaught browser errors.
+- Internal Home and Architecture typography matched pre-change samples (family, weight, size, style, line height, letter spacing). All three routes also restored their Internal typography after switching back. No Internal styling rule or artwork was edited.
+- The mobile Architecture sample has an existing floating section-navigation overlap over the header controls. Keyboard selection was used for this typography comparison; this is not a pointer-navigation pass. The separate navigation task covers that issue.
+- External comparison screenshots and computed-style results are in ignored `generated-artifacts/branding-typography/`. Reproduce using `scripts/check-brand-typography.mjs baseline` before a change and `compare` afterwards, from the workspace root with the preview running. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed Chromium if Playwright has no bundled browser. Use a fresh output directory for a new baseline; the script does not overwrite existing samples.
+- TypeScript still reports the existing `src/data/feature-registry.ts:196` tuple mismatch tracked separately. This typography change does not edit TypeScript.
+- These checks do not constitute full Marketing compliance or final creative approval. No sign-in, narration, paid API calls, saved-journey writes, or publishing was performed.
+
+### Original dual-brand implementation
 
 - Six focused tests passed: default/restore, persistence, state preservation, keyboard controls, denied storage, cross-tab changes, and origin-checked embed messages.
 - Production frontend build passed. Existing sourcemap and large-chunk warnings remain.
