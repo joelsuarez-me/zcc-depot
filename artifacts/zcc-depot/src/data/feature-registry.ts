@@ -13,7 +13,7 @@ const V: FeatureClassification = "Availability Requires Verification";
 
 interface Seed {
   id: string; title: string; categories: FeatureCategoryId[]; icon: string;
-  description: string; problem: string; outcome: string; value: [string, string];
+  description: string; problem: string; outcome: string; value: EnterpriseFeature["benefits"];
   example: string; industries?: string[]; keywords: string[];
   classes: FeatureClassification[]; availability: string;
   docs: FeatureSourceId[]; path: ArchitectureNodeId[]; setup: [string, string, string];
