@@ -42,6 +42,7 @@ export const NAV: NavItem[] = [
       })),
       { label: "Real-Time Voice Translation", href: "/features/real-time-voice-translation" },
       { label: "LiveSync", href: "/features/livesync" },
+      { label: "Data & Analytics Integration", href: "/features/data-analytics-integration" },
     ],
   },
   {
