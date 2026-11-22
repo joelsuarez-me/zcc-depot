@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const journeyStorageKey = "zcc-demo-moments-v1";
+export const journeyLibraryKey = "zcc-demo-moments-library-v1";
 export const researchMomentsKey = "zcc-research-moments-preview-v1";
 const proposalSchema = z.object({
   companyName: z.string().trim().min(1),
@@ -17,6 +18,45 @@ export const journeySchema = z.object({
 });
 export type Journey = z.infer<typeof journeySchema>;
 export type Moment = z.infer<typeof momentSchema>;
+
+const savedJourneySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(120),
+  updatedAt: z.string().datetime(),
+  journey: journeySchema,
+});
+export type SavedJourney = z.infer<typeof savedJourneySchema>;
+export const journeyLibrarySchema = z.object({
+  version: z.literal(1),
+  activeId: z.string().nullable(),
+  entries: z.array(savedJourneySchema),
+}).superRefine((library, context) => {
+  const ids = new Set(library.entries.map(entry => entry.id));
+  if (ids.size !== library.entries.length || (library.activeId !== null && !ids.has(library.activeId))) {
+    context.addIssue({ code: "custom", message: "Invalid journey references" });
+  }
+});
+export type JourneyLibrary = z.infer<typeof journeyLibrarySchema>;
+
+/** Read legacy data without modifying it. Migration is committed only on an explicit save. */
+export function readJourneyLibrary(storage: Pick<Storage, "getItem">): JourneyLibrary {
+  const raw = storage.getItem(journeyLibraryKey);
+  if (raw !== null) return journeyLibrarySchema.parse(JSON.parse(raw));
+  const legacy = storage.getItem(journeyStorageKey);
+  if (legacy === null) return { version: 1, activeId: null, entries: [] };
+  const journey = journeySchema.parse(JSON.parse(legacy));
+  return {
+    version: 1, activeId: "legacy",
+    entries: [{ id: "legacy", name: journey.research ? `${journey.research.companyName} — saved journey`.slice(0, 120) : "Previously saved journey", updatedAt: new Date(0).toISOString(), journey }],
+  };
+}
+
+export function saveJourneyToLibrary(library: JourneyLibrary, entry: SavedJourney): JourneyLibrary {
+  return journeyLibrarySchema.parse({
+    ...library, activeId: entry.id,
+    entries: [entry, ...library.entries.filter(existing => existing.id !== entry.id)],
+  });
+}
 
 export function parseResearchUseCases(markdown: string, companyName: string, sources: string): ResearchMomentProposal[] {
   const headings = [...markdown.matchAll(/^###[ \t]+([123])\.[ \t]+(.+?)[ \t]*#*[ \t]*$/gm)];
@@ -49,6 +89,12 @@ const preparedTitles = [
 export function renderJourneyText(value: string, journey: Journey): string {
   // Single pass: never interpret template-like strings within customer-provided values.
   return value.replace(/\{\{(queue|intent|tasks|destination|agent)\}\}/g, (_match, key: "queue" | "intent" | "tasks" | "destination" | "agent") => journey[key]);
+}
+
+/** Match both legacy sample wording and prepared template tokens in previews and playback. */
+export function renderJourneyCaption(value: string, journey: Journey): string {
+  if (journey.research) return renderJourneyText(value, journey);
+  return value.replaceAll("Customer Care", journey.queue).replaceAll("purchase order bill", journey.intent.toLowerCase()).replaceAll("Create a purchase order bill", journey.intent).replaceAll("Verify the order, create the bill, and confirm next steps", journey.tasks).replaceAll("Billing Support", journey.destination).replaceAll("Alex Morgan", journey.agent);
 }
 
 /** Keep source wording intact: generated fields are prepared placeholders, not inferred configuration. */

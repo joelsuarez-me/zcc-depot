@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React, { act } from "react";
 import { create } from "react-test-renderer";
-import { parseResearchUseCases, prepareResearchJourney, readResearchProposal, journeySchema, journeyStorageKey, researchMomentsKey, needsJourneyReplacementConfirmation } from "../src/lib/research-moments.ts";
+import { parseResearchUseCases, prepareResearchJourney, readResearchProposal, journeySchema, journeyStorageKey, journeyLibraryKey, readJourneyLibrary, saveJourneyToLibrary, researchMomentsKey, needsJourneyReplacementConfirmation } from "../src/lib/research-moments.ts";
 import { ResearchMomentsPreview } from "../src/components/research-moments-preview.tsx";
 import { ResearchAgendaCards } from "../src/components/research-agenda-cards.tsx";
 import DemoMoments from "../src/pages/demo-moments.tsx";
@@ -112,7 +112,10 @@ test("saved journeys survive preview, cancellation, and apply until an explicit 
     assert.equal(sessionStorage.getItem(researchMomentsKey), null);
     await act(async () => find(root, "input-journey-intent").props.onChange({ target: { value: "Customer edited intent" } }));
     await act(async () => find(root, "button-save-journey").props.onClick());
-    const saved = JSON.parse(localStorage.getItem(journeyStorageKey));
+    const library = JSON.parse(localStorage.getItem(journeyLibraryKey));
+    assert.equal(library.entries.length, 2, "Applying research creates a separate journey, not an overwrite");
+    assert.equal(localStorage.getItem(journeyStorageKey), original, "Legacy copy remains untouched");
+    const saved = library.entries.find(entry => entry.id === library.activeId).journey;
     assert.equal(saved.intent, "Customer edited intent");
     assert.deepEqual(saved.research, proposal);
     assert.match(text(root), /Saved in this browser/);
@@ -175,5 +178,77 @@ test("applying over the sample needs one explicit apply, and failed saving never
     window.confirm = () => true;
     await act(async () => find(root, "button-restore-sample").props.onClick());
     assert.equal(find(root, "input-journey-intent").props.value, "Create a purchase order bill");
+  } finally { await act(async () => root?.unmount()); }
+});
+
+test("library validates entries and preserves legacy data without writing during migration", () => {
+  setup(JSON.stringify(prepared), null);
+  const migrated = readJourneyLibrary(localStorage);
+  assert.equal(migrated.entries.length, 1);
+  assert.deepEqual(migrated.entries[0].journey.research, proposal);
+  assert.equal(localStorage.getItem(journeyLibraryKey), null);
+  const entry = { id: "second", name: "Second customer", updatedAt: new Date().toISOString(), journey: sample };
+  const next = saveJourneyToLibrary(migrated, entry);
+  assert.equal(next.entries.length, 2);
+  assert.deepEqual(next.entries[1], migrated.entries[0]);
+  assert.equal(saveJourneyToLibrary(next, { ...entry, name: "Renamed" }).entries.length, 2);
+  localStorage.setItem(journeyLibraryKey, JSON.stringify({ ...next, entries: [entry, entry] }));
+  assert.throws(() => readJourneyLibrary(localStorage));
+});
+
+test("two named journeys stay separate through preview, dirty switching, renaming, copying and reload", async () => {
+  setup(null, null); let root;
+  const name = async value => act(async () => find(root, "input-journey-name").props.onChange({ target: { value } }));
+  const click = async id => act(async () => find(root, id).props.onClick());
+  const preview = async id => {
+    await act(async () => find(root, "select-saved-journey").props.onChange({ target: { value: id } }));
+    await click("button-preview-saved-journey");
+  };
+  try {
+    await act(async () => { root = create(React.createElement(DemoMoments)); });
+    await name("Customer Alpha");
+    await click("button-save-named-journey");
+    const alphaId = readJourneyLibrary(localStorage).activeId;
+    await click("button-new-journey");
+    await name("Customer Beta");
+    await click("button-save-named-journey");
+    const betaId = readJourneyLibrary(localStorage).activeId;
+    assert.notEqual(alphaId, betaId);
+    await preview(alphaId);
+    assert.equal(find(root, "input-journey-name").props.value, "Customer Beta", "Preview is non-destructive");
+    await click("button-cancel-saved-journey-preview");
+    await name("Beta unsaved edits");
+    await preview(alphaId);
+    await click("button-open-saved-journey");
+    assert.equal(find(root, "input-journey-name").props.value, "Beta unsaved edits", "Declining discard retains edits");
+    window.confirm = () => true;
+    await click("button-open-saved-journey");
+    assert.equal(find(root, "input-journey-name").props.value, "Customer Alpha");
+    assert.equal(readJourneyLibrary(localStorage).entries.find(entry => entry.id === betaId).name, "Customer Beta");
+    await name("Customer Alpha renamed");
+    await click("button-save-named-journey");
+    assert.equal(readJourneyLibrary(localStorage).entries.length, 2);
+    await click("button-save-journey-as-new");
+    assert.match(text(root), /already has that name/);
+    await name("Customer Alpha alternate");
+    await click("button-save-journey-as-new");
+    assert.equal(readJourneyLibrary(localStorage).entries.length, 3);
+    await act(async () => root.unmount()); root = null;
+    await act(async () => { root = create(React.createElement(DemoMoments)); });
+    assert.equal(find(root, "input-journey-name").props.value, "Customer Alpha alternate");
+    assert.match(text(root), /Customer Beta/);
+  } finally { await act(async () => root?.unmount()); }
+});
+
+test("corrupt library cannot be overwritten by saving the sample", async () => {
+  setup(null, null);
+  localStorage.setItem(journeyLibraryKey, "{invalid");
+  let root;
+  try {
+    await act(async () => { root = create(React.createElement(DemoMoments)); });
+    assert.match(text(root), /Saving is disabled to protect them/);
+    assert.equal(find(root, "button-save-named-journey").props.disabled, true);
+    await act(async () => find(root, "button-save-named-journey").props.onClick());
+    assert.equal(localStorage.getItem(journeyLibraryKey), "{invalid");
   } finally { await act(async () => root?.unmount()); }
 });
