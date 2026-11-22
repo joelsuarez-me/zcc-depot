@@ -7,6 +7,7 @@ import { useDepot } from "@/lib/depot-mode";
 import { HeroMotionControl } from "@/components/hero-motion-control";
 import "@/components/demo-readiness.css";
 import { requestEvidenceQueue } from "@/components/evidence-signal";
+import { BrandModeToggle } from "@/components/brand-mode-toggle";
 
 const PRESENTER_ONLY_NAV_HREFS = new Set(["/resources#roadmap", "/resources#pitch-deck"]);
 function visibleNavItems(items: readonly SubNavItem[], isPresenter: boolean): SubNavItem[] {
@@ -220,6 +221,7 @@ export function DepotTopbar({ onMenu, search, menuButtonRef }: { onMenu: () => v
       <button ref={menuButtonRef} type="button" onClick={onMenu} className="depot-icon-btn is-light lg:hidden" aria-label="Open navigation" data-testid="button-mobile-menu"><Menu className="h-5 w-5" /></button>
       <Breadcrumbs />
       <div className="ml-auto flex items-center gap-2">
+        <BrandModeToggle />
         {search}
         <HeroMotionControl />
         <ModeSwitch />

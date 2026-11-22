@@ -98,3 +98,17 @@ mtime_ms = 1795181110401
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:a5317541-3b36-4634-98e4-c41c651ba0cc/c8265116-db79-42db-ad34-abe3d76c244c/e240e06e-cdc0-4d80-971b-9fb33fbb1e93"
 storage_version_token = "1795181224907394"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "UER7nQKpvUfelB9TCK186"
+uri = "file://generated-artifacts/branding/branding-review.html"
+type = "html"
+title = "ZCC Depot branding review"
+description = "Downloadable screenshot comparisons, changed-file summary, verification results, and Marketing approval checklist."
+logical_id = "81d34be5-6244-47a9-a632-8bd2c5262c62"
+content_hash = "sha256:3eded2c1f20a327423b6ea15523c08bf9dea65bd5681482e2d45d2f2430448da"
+size = 881614
+mtime_ms = 1795356319290
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:a5317541-3b36-4634-98e4-c41c651ba0cc/81d34be5-6244-47a9-a632-8bd2c5262c62/569e6d28-f402-4bef-ae42-733454488396"
+storage_version_token = "1795356340807457"
+content_type = "text/html"

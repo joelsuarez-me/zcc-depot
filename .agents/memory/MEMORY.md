@@ -16,3 +16,4 @@
 - [AWS endpoint embedding](aws-endpoint-embedding.md) — omit autoRun rather than passing false; the hosted utility treats any nonempty value as enabled.
 - [Demo catalog source and safety](demo-catalog-source.md) — mirror demo readiness, not product entitlements; never expose workbook credentials or unreviewed new tabs.
 - [Development JSX instrumentation](dev-jsx-instrumentation.md) — explicit JSX generic arguments can break the dev metadata transform even when TypeScript and production builds pass.
+- [Dual-brand experience](dual-brand-experience.md) — preserve the Internal identity; External branding supports Marketing review, not access control or automatic public approval.

@@ -8,6 +8,7 @@ import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wo
 import { Shell } from '@/components/kit';
 import { DepotProvider } from '@/lib/depot-mode';
 import { PresenterGate } from '@/components/presenter';
+import { BrandThemeProvider } from '@/lib/brand-theme';
 
 const Home = lazy(() => import('@/pages/home'));
 const SiteMap = lazy(() => import('@/pages/site-map'));
@@ -145,6 +146,7 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <BrandThemeProvider>
       <DepotProvider>
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
@@ -153,6 +155,7 @@ function App() {
           <Toaster />
         </TooltipProvider>
       </DepotProvider>
+      </BrandThemeProvider>
     </QueryClientProvider>
   );
 }
