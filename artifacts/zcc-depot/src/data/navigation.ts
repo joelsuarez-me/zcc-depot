@@ -26,6 +26,7 @@ export const NAV: NavItem[] = [
   {
     href: "/architecture", label: "Architecture", children: [
       { label: "System & Data Flow", href: "/architecture#data-flow" },
+      { label: "Amazon Connect Infrastructure as Code", href: "/architecture/amazon-connect-iac" },
       { label: "Architecture Explorer", href: "/rooms/architecture-integrations", children: [
         { label: "Platform Components", href: "/architecture/components" },
         { label: "Detailed System Flow", href: "/architecture/system-overview" },

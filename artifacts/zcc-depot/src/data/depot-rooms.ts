@@ -75,6 +75,7 @@ export const ROUTE_LABELS: Record<string, { label: string; parent?: string }> = 
   "/demos/brief": { label: "Demo Research", parent: "/demos" },
   "/demos/nuggets": { label: "Demo Nuggets", parent: "/demos" },
   "/architecture": { label: "Architecture" },
+  "/architecture/amazon-connect-iac": { label: "Amazon Connect Infrastructure as Code", parent: "/architecture" },
   "/architecture/components": { label: "Components", parent: "/architecture" },
   "/architecture/workload-layers": { label: "Capabilities · Amazon Connect Workload Layers", parent: "/" },
   "/architecture/system-overview": { label: "Detailed System Overview & Data Flow", parent: "/architecture" },

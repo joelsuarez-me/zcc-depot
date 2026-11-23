@@ -14,6 +14,7 @@ export type SiteMapGroup = { id: string; title: string; description: string; pag
 // Supplemental section anchors for the detailed labs, beyond the shared search index.
 // Keep these tied to real section IDs; site-map tests check them against the page source.
 export const SITE_MAP_SECTIONS: Record<string, string[]> = {
+  "/architecture/amazon-connect-iac": ["architecture", "delivery", "examples", "adoption", "positioning", "sources"],
   "/features/data-analytics-integration": ["explore", "architecture", "destinations", "data-domains", "governance", "demo", "pipeline-simulation", "sources"],
   "/features/livesync": ["explore-feature", "launch-demo", "safety", "sources"],
   "/features/real-time-voice-translation": ["explore", "demo", "architecture", "requirements", "sources"],

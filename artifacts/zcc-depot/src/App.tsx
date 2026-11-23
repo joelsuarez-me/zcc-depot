@@ -20,6 +20,7 @@ const DemoJourney = lazy(() => import('@/pages/demo-journey'));
 const DemoMoments = lazy(() => import('@/pages/demo-moments'));
 const Navigate2 = lazy(() => import('@/pages/navigate-2'));
 const Architecture = lazy(() => import('@/pages/architecture'));
+const ArchitectureAmazonConnectIac = lazy(() => import('@/pages/architecture-amazon-connect-iac'));
 const ArchitectureComponents = lazy(() => import('@/pages/architecture-components'));
 const ArchitectureWorkloadLayers = lazy(() => import('@/pages/architecture-workload-layers'));
 const ArchitectureSystemOverview = lazy(() => import('@/pages/architecture-system-overview'));
@@ -106,6 +107,7 @@ function Router() {
             <Route path="/demos/brief" component={GatedBrief} />
             <Route path="/demos/nuggets"><Redirect to="/#features" /></Route>
             <Route path="/architecture" component={Architecture} />
+            <Route path="/architecture/amazon-connect-iac" component={ArchitectureAmazonConnectIac} />
             <Route path="/architecture/components" component={ArchitectureComponents} />
             <Route path="/architecture/workload-layers" component={ArchitectureWorkloadLayers} />
             <Route path="/architecture/system-overview" component={ArchitectureSystemOverview} />
