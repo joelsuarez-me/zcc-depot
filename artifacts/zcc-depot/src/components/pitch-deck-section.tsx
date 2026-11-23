@@ -2,10 +2,9 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useGetPitchDeck, getGetPitchDeckQueryKey, type PitchSlide } from "@workspace/api-client-react";
-import { ChevronLeft, ChevronRight, Download, Expand, Lock, RotateCw, X, ImageOff, Presentation } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, Lock, RotateCw, X, ImageOff, Presentation } from "lucide-react";
 import { Section, SectionHead } from "@/components/kit";
 import { useProtectedObjectUrl } from "@/lib/protected-asset";
-import { ProtectedDownload } from "@/components/protected-download";
 import { PresenterGate } from "@/components/presenter";
 
 function SlideImage({ slide, eager, className = "" }: { slide: PitchSlide; eager?: boolean; className?: string }) {
@@ -63,7 +62,7 @@ function SignedOut({ loading, login }: { loading: boolean; login: () => void }) 
   );
 }
 
-function Viewer({ slides, title, pdfUrl }: { slides: PitchSlide[]; title: string; pdfUrl: string }) {
+function Viewer({ slides, title }: { slides: PitchSlide[]; title: string }) {
   const [i, setI] = useState(0);
   const [full, setFull] = useState(false);
   const fullRef = useRef<HTMLDivElement>(null);
@@ -126,9 +125,6 @@ function Viewer({ slides, title, pdfUrl }: { slides: PitchSlide[]; title: string
           <button ref={expandBtn} type="button" onClick={() => setFull(true)} className="inline-flex items-center gap-1.5 rounded-full border border-[#11110D]/15 px-4 py-2.5 text-sm font-semibold hover:border-[#203524]" data-testid="button-expand-deck">
             <Expand className="h-4 w-4" aria-hidden />Expand
           </button>
-          <ProtectedDownload url={pdfUrl} filename={`${title}.pdf`} className="inline-flex items-center gap-1.5 rounded-full bg-[#D1F470] px-4 py-2.5 text-sm font-semibold text-[#11110D]" data-testid="link-download-deck-pdf">
-            <Download className="h-4 w-4" aria-hidden />Download PDF<span className="sr-only"> ({n} slides)</span>
-          </ProtectedDownload>
         </div>
       </div>
 
@@ -213,7 +209,7 @@ function PitchDeckContent() {
   else body = (
     <>
       <p className="mb-4 max-w-3xl text-sm text-[#11110D]/65" data-testid="text-pitch-deck-description"><span className="font-semibold text-[#11110D]">{q.data.title}</span> · {q.data.totalSlides} slides. {q.data.description}</p>
-      <Viewer slides={q.data.slides} title={q.data.title} pdfUrl={q.data.pdfUrl} />
+      <Viewer slides={q.data.slides} title={q.data.title} />
     </>
   );
 

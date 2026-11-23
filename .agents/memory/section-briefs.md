@@ -3,11 +3,11 @@ name: Portable section briefs
 description: Why the site offers individual topic briefs and how future content should respect that purpose.
 ---
 
-Educational sections should be independently usable as concise Print brief / Download PDF takeaways, using the same executive visual language as agenda and research exports.
+Do not display “Print brief” or “Download PDF” pill buttons on any page.
 
-**Why:** The user explicitly requested extending the comparison brief across appropriate sections so people new to the site can download each individual topic.
+**Why:** The user explicitly requested removing these buttons from all pages, superseding the earlier request to offer per-section briefs.
 
-**How to apply:** Keep this option available when adding substantial learning sections or individual industry use cases. Preserve the topic context, relevant qualifications and source references. Make clear when a simulation brief reflects only its current view rather than a complete replay. Keep specialized agenda/research exports and their save/access rules; never repurpose private form values, hidden panels or presenter notes into generic takeaways.
+**How to apply:** Do not reintroduce these export pills when adding sections or integrating uploaded pages. Preserve source-document links and unrelated controls unless separately requested.
 
 Brief PDFs should include illustrations aligned with the subject, larger website-style sans-serif typography, and polished executive formatting for lists and information. Do not restore a “Continue exploring” section.
 

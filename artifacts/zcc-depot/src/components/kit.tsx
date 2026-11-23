@@ -9,7 +9,6 @@ import { SearchTrigger } from "@/components/global-search";
 import { DepotSidebar, DepotTopbar } from "@/components/depot-shell";
 import { useDepot } from "@/lib/depot-mode";
 import { ROUTE_LABELS } from "@/data/depot-rooms";
-import { SectionBriefActions } from "@/components/section-brief-actions";
 import { SectionNavigation } from "@/components/section-navigation";
 import { SectionLink } from "@/components/section-link";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -62,7 +61,6 @@ export function SectionHead({ id, permalinkId, eyebrow, title, lede, dark = fals
         <h2 className={`text-[2rem] leading-[1.05] font-semibold tracking-tight md:text-5xl ${dark ? "text-[#F5F5F2]" : "text-[#11110D]"}`}>{title}</h2>
       </div>
       {lede && <p className={`md:col-span-5 text-base leading-relaxed ${dark ? "text-[#F5F5F2]/70" : "text-[#11110D]/65"}`}>{lede}</p>}
-      {showBriefActions && (id || permalinkId) && <div className="md:col-span-12"><SectionBriefActions sectionId={id || permalinkId} dark={dark} /></div>}
     </Reveal>
   );
 }

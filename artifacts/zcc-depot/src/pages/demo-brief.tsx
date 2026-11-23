@@ -471,13 +471,6 @@ function ReportArea({ report, headRef, pdf, onExport, onRetry, onLogin, signedIn
               <a href={ctx.fields.companyWebsite} target="_blank" rel="noopener noreferrer" className="mono block truncate text-xs text-[#11110D]/55 hover:text-[#203524]">{ctx.fields.companyWebsite}</a>
             </div>
           </div>
-          {complete && (
-            <button type="button" onClick={onExport} disabled={pdf.kind === "busy"} data-testid="button-export-pdf"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#D1F470] px-5 py-2.5 text-sm font-semibold text-[#11110D] transition hover:-translate-y-0.5 hover:bg-[#c3ea55] disabled:opacity-60">
-              {pdf.kind === "busy" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
-              {pdf.kind === "busy" ? "Building PDF…" : "Download PDF"}
-            </button>
-          )}
         </div>
         <dl className="mt-5 grid gap-px overflow-hidden rounded-2xl border border-[#11110D]/10 bg-[#11110D]/10 text-sm sm:grid-cols-3" data-testid="snapshot-context">
           {[["Region", ctx.fields.region || "Not specified"], ["Audience", ctx.fields.audience], ["Researched", complete ? fmtDate(report.report.researchedAt) : "Not complete"]].map(([k, v]) => (

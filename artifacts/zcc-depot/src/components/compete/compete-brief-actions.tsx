@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Download, LoaderCircle, Printer } from "lucide-react";
+import { LoaderCircle, Printer } from "lucide-react";
 import type { CompeteBattlecard } from "@workspace/api-client-react";
 import { createCompeteBriefPdf, competeBriefFilename } from "@/lib/compete-brief-pdf";
 
@@ -43,7 +43,6 @@ export function CompeteBriefActions({ data }: { data: CompeteBattlecard }) {
         <button type="button" disabled={busy} onClick={() => void exportPdf(false)} className="cmp-btn lime min-h-11" data-testid="button-compete-print">
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <Printer className="h-4 w-4" aria-hidden />}{busy ? "Preparing…" : "Print to PDF"}
         </button>
-        <button type="button" disabled={busy} onClick={() => void exportPdf(true)} className="cmp-btn ghost min-h-11" data-testid="button-compete-download"><Download className="h-4 w-4" aria-hidden />Download PDF</button>
       </div>
       {message && <p className="mt-2 text-sm text-[#F5F5F2]/85" role={failed ? "alert" : "status"}>{message}</p>}
     </div>

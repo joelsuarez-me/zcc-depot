@@ -6,7 +6,6 @@ import { ROOMS, roomById, type RoomId } from "@/data/depot-rooms";
 import { useDepot } from "@/lib/depot-mode";
 import { PresenterDock } from "@/components/presenter";
 import { Reveal } from "@/components/kit";
-import { SectionBriefActions } from "@/components/section-brief-actions";
 
 export type Status = "Documented" | "Config-dependent" | "Plan-dependent" | "Early access" | "Optional" | "Conceptual";
 export function StatusTag({ s }: { s: Status }) {
@@ -77,7 +76,6 @@ export function RoomSection({ id, eyebrow, title, lede, children, tone }: { id: 
         </div>
         {lede && <p className="text-[15px] leading-relaxed text-[#11110D]/65 md:col-span-5">{lede}</p>}
       </Reveal>
-      <div className="mb-4"><SectionBriefActions sectionId={id} /></div>
       {children}
     </section>
   );

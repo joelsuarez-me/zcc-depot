@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Download, LoaderCircle, Printer } from "lucide-react";
+import { LoaderCircle, Printer } from "lucide-react";
 import type { Agenda } from "@workspace/api-client-react";
 // Keep export code with the route, never defer a hashed module until the click.
 import { agendaPdfFilename, createAgendaPdf } from "@/lib/agenda-pdf";
@@ -64,10 +64,6 @@ export function AgendaPdfAction({ agenda, dirty, busy }: { agenda?: Agenda; dirt
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#829589] bg-[#fffefa] px-5 py-2.5 text-sm font-semibold text-[#294735] transition hover:bg-[#e8eddf] disabled:cursor-not-allowed disabled:opacity-50">
         {preparing ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <Printer className="h-4 w-4" aria-hidden />}
         {preparing ? "Preparing PDF…" : "Print PDF"}
-      </button>
-      <button type="button" onClick={() => void print(true)} disabled={!agenda || dirty || busy || preparing} data-testid="button-download-agenda-pdf"
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#cbd6ce] bg-white px-4 py-2.5 text-sm font-semibold text-[#294735] transition hover:bg-[#e8eddf] disabled:cursor-not-allowed disabled:opacity-50">
-        <Download className="h-4 w-4" aria-hidden /> Download PDF
       </button>
       </div>
       {!agenda ? <p className="mt-2 text-xs text-[#536157]">Save agenda to enable PDF export.</p>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { PageHero } from "@/components/kit";
 import { COMPARISON_TITLE, type FitSignalId } from "@/data/voice-comparison";
-import { ComparisonBriefActions } from "@/components/voice-compare/brief-actions";
 import { VcHead, VcSection } from "@/components/voice-compare/section-head";
 import { Matrix } from "@/components/voice-compare/matrix";
 import { FitSelector } from "@/components/voice-compare/fit";
@@ -46,7 +45,6 @@ export default function VoiceComparison() {
         <nav aria-label="On this page" className="flex flex-wrap gap-2">
           {jump.map(([id, l]) => <a key={id} href={`#${id}`} className="room-chip" data-testid={`link-jump-${id}`}>{l}</a>)}
         </nav>
-        <ComparisonBriefActions selected={selected} />
       </PageHero>
 
       <VcSection id="summary">

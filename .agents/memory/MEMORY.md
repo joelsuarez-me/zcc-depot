@@ -1,7 +1,7 @@
 - [YouTube transcript access](youtube-transcript-access.md) — empty caption responses can be retrieval failures even when an English caption track exists.
 - [Portal presentation and access](portal-presentation-and-access.md) — compact heroes, stable section links, and server-enforced Presenter access for internal enablement.
 - [Demo research and PDF rules](demo-research-prompts.md) — Gemini-only grounded research, editable agenda conversions, and saved-agenda PDF expectations.
-- [Portable section briefs](section-briefs.md) — newcomers should be able to download individual educational topics in the shared executive PDF style.
+- [PDF export controls](section-briefs.md) — do not reintroduce Print brief or Download PDF pill buttons; preserve source-document links.
 - [Seismic PDF rendering](pdf-rendering.md) — use MuPDF when Poppler drops gradient backgrounds and white text from uploaded slides.
 - [Demo product accuracy](demo-product-accuracy.md) — public demonstrations must distinguish Contact Lens from optional Zendesk QA and describe only configured capabilities.
 - [Keyboard test limitations](keyboard-test-limitations.md) — inspect Space keydown events before treating automated native-checkbox failures as application defects.
