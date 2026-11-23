@@ -1,0 +1,15 @@
+.cfacx-page { --cf-ink:#11110D; --cf-forest:#203524; --cf-mint:#D1F470; color:var(--cf-ink); }
+.cfacx-page .cf-card { border:1px solid rgba(32,53,36,.14); border-radius:1.35rem; background:#FBFBF8; box-shadow:0 14px 36px rgba(17,17,13,.06),0 2px 7px rgba(17,17,13,.04); }
+.cfacx-page .flow-node { position:relative; width:100%; text-align:left; border:1px solid rgba(32,53,36,.16); border-radius:1rem; background:#FBFBF8; padding:.85rem 1rem; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+.cfacx-page .flow-node:hover,.cfacx-page .flow-node[aria-pressed=true] { transform:translateY(-2px); border-color:#355B3A; box-shadow:0 10px 24px rgba(32,53,36,.12); }
+.cfacx-page .flow-node[aria-pressed=true] { outline:2px solid rgba(209,244,112,.9); outline-offset:2px; }
+.cfacx-page .flow-node:focus-visible { outline:3px solid #355B3A; outline-offset:3px; }
+.cfacx-page .flow-line { stroke-dasharray:10 12; animation:cfacx-dash 2.1s linear infinite; }
+.cfacx-page .flow-pulse { animation:cfacx-pulse 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+.cfacx-page .flow-bridge { background:radial-gradient(ellipse at 50% 22%,rgba(209,244,112,.28),transparent 42%),linear-gradient(135deg,#13231a,#203524 58%,#284331); }
+.cfacx-page .flow-bridge::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,.06) 48%,transparent 68%); transform:translateX(-100%); animation:cfacx-sheen 7s ease-in-out infinite; }
+@keyframes cfacx-dash { to { stroke-dashoffset:-44; } }
+@keyframes cfacx-pulse { 0%,100% { opacity:.56; transform:scale(.86); } 50% { opacity:1; transform:scale(1.15); } }
+@keyframes cfacx-sheen { 0%,55% { transform:translateX(-100%); } 100% { transform:translateX(100%); } }
+html[data-hero-motion="paused"] .cfacx-page .flow-line,html[data-hero-motion="paused"] .cfacx-page .flow-pulse,html[data-hero-motion="paused"] .cfacx-page .flow-bridge::after { animation-play-state:paused!important; }
+@media (prefers-reduced-motion:reduce) { .cfacx-page *, .cfacx-page *::before, .cfacx-page *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
