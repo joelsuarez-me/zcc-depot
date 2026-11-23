@@ -42,6 +42,7 @@ export const SITE_MAP_SECTIONS: Record<string, string[]> = {
   "/resources/stir-shaken": ["overview", "attestation", "registration", "limits", "sources"],
   "/resources/ai-agent-voices": ["overview", "zendesk-voices", "provider-catalog", "preview", "sources"],
   "/resources/real-time-dashboards": ["preview", "dashboard-views"],
+  "/resources/aws-permissions-summary": ["overview", "permission-explorer", "policy-reading", "sources"],
   "/resources/how-it-works": SLIDES.map(slide => slide.id),
   "/resources/routing": ["methods", "simulator", "configure", "accuracy"],
   "/resources/callback": ["command-center", "experiences", "simulator", "architecture", "value", "configure", "accuracy"],

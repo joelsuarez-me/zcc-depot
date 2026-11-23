@@ -90,6 +90,7 @@ export const ROUTE_LABELS: Record<string, { label: string; parent?: string }> = 
   "/features/livesync": { label: "LiveSync", parent: "/#features" },
   "/features/data-analytics-integration": { label: "Data & Analytics Integration", parent: "/#features" },
   "/resources/zcc-aws": { label: "ZCC-AWS", parent: "/resources" },
+  "/resources/aws-permissions-summary": { label: "AWS Permissions Summary", parent: "/resources" },
   "/resources/compliance": { label: "Compliance Hub", parent: "/resources" },
   "/resources/community-monitor": { label: "Community Monitor", parent: "/resources" },
   "/resources/tools/amazon-connect-endpoint-test": { label: "Amazon Connect Endpoint Test Utility", parent: "/resources" },
