@@ -5,6 +5,7 @@ import { useSimulationVoice } from "@/hooks/use-simulation-voice";
 import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 import { useDepot } from "@/lib/depot-mode";
 import { TRANSLATION_LANGUAGES, TRANSLATION_LIMITS, TRANSLATION_LINES, TRANSLATION_SOURCES } from "@/data/voice-translation";
+import { DEMO_LANGUAGES, DEMO_DIALOGUE, demoLanguageName, translationTurn, type DemoLanguage } from "@/data/voice-translation-demo";
 import "./real-time-voice-translation.css";
 
 const TABS = [["explore", "Explore Feature"], ["demo", "Launch Demo"], ["architecture", "Architecture"], ["requirements", "Requirements"], ["sources", "Sources"]] as const;
@@ -18,6 +19,9 @@ function initialTab(): Tab {
 export default function RealTimeVoiceTranslation() {
   const [tab, setTab] = useState<Tab>(initialTab);
   const [language, setLanguage] = useState("Spanish");
+  const [customerLanguage, setCustomerLanguage] = useState<DemoLanguage>("es");
+  const [agentLanguage, setAgentLanguage] = useState<DemoLanguage>("en");
+  const [audioPhase, setAudioPhase] = useState<"original" | "translated">("original");
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [enabled, setEnabled] = useState(true);
@@ -28,15 +32,23 @@ export default function RealTimeVoiceTranslation() {
   const { isPresenter } = useDepot();
   const active = TRANSLATION_LINES[step];
   const last = step === TRANSLATION_LINES.length - 1;
+  const turn = translationTurn(step, active.who, customerLanguage, agentLanguage);
+  const translatedAudio = enabled && audioPhase === "translated";
+  const spokenLanguage = translatedAudio ? turn.target : turn.source;
+  const spokenText = translatedAudio ? turn.translated : turn.original;
   const voice = useSimulationVoice({
-    text: `${active.who}. ${enabled || active.who === "Agent" ? active.en : active.es}`,
-    segmentKey: `${step}-${enabled}`, playing: playing && tab === "demo", speed,
-    onEnded: () => { if (last) setPlaying(false); else setStep(current => current + 1); },
+    text: spokenText,
+    segmentKey: `${step}-${enabled}-${customerLanguage}-${agentLanguage}-${audioPhase}`, playing: playing && tab === "demo", speed,
+    onEnded: () => {
+      if (enabled && audioPhase === "original") { setAudioPhase("translated"); return; }
+      if (last) setPlaying(false);
+      else { setAudioPhase("original"); setStep(current => current + 1); }
+    },
     onPause: () => setPlaying(false),
   });
   function selectTab(next: Tab) {
     setTab(next);
-    if (next !== "demo") setPlaying(false);
+    if (next !== "demo") { voice.pause(); setPlaying(false); }
     window.history.replaceState(null, "", `#${next}`);
   }
   useEffect(() => {
@@ -94,8 +106,19 @@ export default function RealTimeVoiceTranslation() {
     try { await demo.current?.requestFullscreen?.(); }
     catch { setNotice("Using expanded view. Press Escape or Exit fullscreen to close."); }
   }
-  function move(next: number) { voice.pause(); setPlaying(false); setStep(Math.max(0, Math.min(TRANSLATION_LINES.length - 1, next))); }
+  function move(next: number) { voice.pause(); setPlaying(false); setAudioPhase("original"); setStep(Math.max(0, Math.min(TRANSLATION_LINES.length - 1, next))); }
   function reset() { voice.reset(); move(0); setEnabled(true); }
+  function changeLanguage(side: "customer" | "agent", next: DemoLanguage) {
+    voice.pause(); setPlaying(false); setStep(0); setAudioPhase("original");
+    // Selecting the other participant's language swaps the pair, never a same-language translation.
+    if (side === "customer") {
+      if (next === agentLanguage) setAgentLanguage(customerLanguage);
+      setCustomerLanguage(next);
+    } else {
+      if (next === customerLanguage) setCustomerLanguage(agentLanguage);
+      setAgentLanguage(next);
+    }
+  }
   return <main className="vt-page">
     <PageHero eyebrow="Features · Voice translation" title={<>One conversation. <span className="serif italic text-[#D1F470]">Two languages.</span></>}
       lede="Explore two-way voice translation in Zendesk Contact Center. A guided, fictional call—not a live translation service.">
@@ -115,7 +138,7 @@ export default function RealTimeVoiceTranslation() {
           [Globe2, "Multilingual coverage", "Evaluate 15 documented EAP languages. Availability, quality and eligibility must be confirmed for your account."],
         ].map(([Icon, title, text]) => { const Glyph = Icon as typeof Globe2; return <article className="vt-card" key={String(title)}><Glyph aria-hidden /><h3>{String(title)}</h3><p>{String(text)}</p></article>; })}</div>
         <div className="vt-language vt-card"><label htmlFor="vt-language">Explore documented EAP languages</label><select id="vt-language" value={language} onChange={event => setLanguage(event.target.value)}>{TRANSLATION_LANGUAGES.map(item => <option key={item}>{item}</option>)}</select>
-          <p aria-live="polite">Selected: {language}. This is a reference selector; the scripted demo remains Spanish ↔ English. It does not change a live call.</p></div>
+          <p aria-live="polite">Selected: {language}. This reference list is separate from the five prepared demo languages in Launch Demo. It does not change a live call.</p></div>
         <h2>Why it matters</h2><div className="vt-cards">{[
           ["Staffing flexibility", "Potentially reduce reliance on language-specific staffing while retaining your service expertise."],
           ["Customer accessibility", "Give customers another supported way to speak in their preferred language."],
@@ -124,23 +147,30 @@ export default function RealTimeVoiceTranslation() {
       </section>
       <section id="demo" role="tabpanel" aria-labelledby="vt-tab-demo" hidden={tab !== "demo"}>
         <div ref={demo} tabIndex={-1} className={`vt-demo ${expanded ? "is-expanded" : ""}`} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined} aria-label="Voice translation simulation">
-          <div className="vt-demo-heading"><div><span className="eyebrow">Simulated call · Spanish ↔ English</span><h2>One call. Two perspectives.</h2></div><div className={`vt-wave ${playing ? "is-playing" : ""}`} aria-hidden>{[0,1,2,3,4].map(i => <i key={i} />)}</div></div>
+          <div className="vt-demo-heading"><div><span className="eyebrow">Simulated call · {demoLanguageName(customerLanguage)} ↔ {demoLanguageName(agentLanguage)}</span><h2>One call. Two perspectives.</h2></div><div className={`vt-wave ${playing ? "is-playing" : ""}`} aria-hidden>{[0,1,2,3,4].map(i => <i key={i} />)}</div></div>
+          <div className="vt-controls" aria-label="Demo language pair">
+            <label>Customer language <select aria-label="Customer language" value={customerLanguage} onChange={event => changeLanguage("customer", event.target.value as DemoLanguage)}>{DEMO_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
+            <ArrowLeftRight size={18} aria-hidden />
+            <label>Agent language <select aria-label="Agent language" value={agentLanguage} onChange={event => changeLanguage("agent", event.target.value as DemoLanguage)}>{DEMO_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
+          </div>
+          <p className="vt-fine">Hear the original speech, then its translation in the other participant’s language. The selected ElevenLabs multilingual voice speaks both languages. Changing languages restarts the call; all dialogue is prepared, not translated live.</p>
           <div className="vt-controls">
-            <button onClick={() => { if (last && (!voice.enabled || voice.complete)) setStep(0); setPlaying(!playing); }} aria-pressed={playing}>{playing ? <Pause size={16}/> : <Play size={16}/>} {playing ? "Pause" : "Play"}</button>
+            <button onClick={() => { if (playing) voice.pause(); if (last && (!voice.enabled || voice.complete)) { setStep(0); setAudioPhase("original"); } setPlaying(!playing); }} aria-pressed={playing}>{playing ? <Pause size={16}/> : <Play size={16}/>} {playing ? "Pause" : "Play"}</button>
             <button onClick={() => move(step - 1)} disabled={step === 0}><ChevronLeft size={16}/> Previous</button><button onClick={() => move(step + 1)} disabled={last}>Next <ChevronRight size={16}/></button>
-            <button onClick={reset}><RotateCcw size={16}/> Restart</button><button aria-pressed={enabled} onClick={() => setEnabled(value => !value)}><Languages size={16}/> Translation: {enabled ? "ON" : "OFF"}</button>
+            <button onClick={reset}><RotateCcw size={16}/> Restart</button><button aria-pressed={enabled} onClick={() => { voice.pause(); setPlaying(false); setAudioPhase("original"); setEnabled(value => !value); }}><Languages size={16}/> Translation: {enabled ? "ON" : "OFF"}</button>
             <label>Speed <select aria-label="Playback speed" value={speed} onChange={event => setSpeed(Number(event.target.value))}>{[0.5,1,1.5,2].map(rate => <option key={rate} value={rate}>{rate}×</option>)}</select></label>
             <button onClick={toggleFullscreen} aria-pressed={expanded}>{expanded ? <Minimize size={16}/> : <Expand size={16}/>} {expanded ? "Exit fullscreen" : "Fullscreen"}</button>
           </div>
           <SimulationVoiceControls voice={voice} />
           <p className="vt-status" role="status">Step {step + 1} of {TRANSLATION_LINES.length} · {playing ? "Playing" : last ? "Completed" : "Paused"} · Translation {enabled ? "enabled" : "disabled"}</p>
-          <div className="vt-conversations">{["customer", "agent"].map(side => <article className="vt-card" key={side}><h3>{side === "customer" ? <Phone size={18}/> : <Headphones size={18}/>} {side === "customer" ? "Customer experience · ES" : "Agent experience · EN"}</h3><div className="vt-dialogue">{TRANSLATION_LINES.slice(0, step + 1).map((line, i) => {
+          <div className="vt-conversations">{["customer", "agent"].map(side => <article className="vt-card" key={side}><h3>{side === "customer" ? <Phone size={18}/> : <Headphones size={18}/>} {side === "customer" ? `Customer experience · ${demoLanguageName(customerLanguage)}` : `Agent experience · ${demoLanguageName(agentLanguage)}`}</h3><div className="vt-dialogue">{TRANSLATION_LINES.slice(0, step + 1).map((line, i) => {
             const original = (side === "customer" && line.who === "Customer") || (side === "agent" && line.who === "Agent");
-            return <div key={i} className={`vt-bubble ${line.who === "Agent" ? "is-agent" : ""}`}><small>{original ? line.who : enabled ? `Translated ${line.who.toLowerCase()} speech` : `${line.who} · original speech`}</small><span lang={enabled ? side === "customer" ? "es" : "en" : line.who === "Customer" ? "es" : "en"}>{enabled ? side === "customer" ? line.es : line.en : line.who === "Customer" ? line.es : line.en}</span></div>;
+            const displayLanguage = enabled ? side === "customer" ? customerLanguage : agentLanguage : line.who === "Customer" ? customerLanguage : agentLanguage;
+            return <div key={i} className={`vt-bubble ${line.who === "Agent" ? "is-agent" : ""}`}><small>{original ? line.who : enabled ? `Translated ${line.who.toLowerCase()} speech` : `${line.who} · original speech`}</small><span lang={displayLanguage}>{DEMO_DIALOGUE[displayLanguage][i]}</span></div>;
           })}</div></article>)}</div>
-          <p className="vt-caption" aria-live="polite"><Volume2 size={18} aria-hidden /><span>{active.who}: {enabled || active.who === "Agent" ? active.en : active.es} <small>{enabled ? active.es : "Translation is off: both participants hear original speech only."}</small></span></p>
+          <p className="vt-caption" aria-live="polite"><Volume2 size={18} aria-hidden /><span>{active.who} · {translatedAudio ? "Translation" : "Original"} · {demoLanguageName(spokenLanguage)}: <span lang={spokenLanguage}>{spokenText}</span><small>{enabled ? <span lang={translatedAudio ? turn.source : turn.target}>{translatedAudio ? turn.original : turn.translated}</span> : "Translation is off: both participants hear original speech only."}</small></span></p>
           <div className="vt-steps" aria-label="Call steps">{TRANSLATION_LINES.map((line, i) => <button key={i} onClick={() => move(i)} aria-current={step === i ? "step" : undefined}><b>{String(i + 1).padStart(2, "0")}</b>{line.who}</button>)}</div>
-          {isPresenter && <aside className="vt-presenter"><strong>Presenter cue</strong><p>{active.note}</p></aside>}
+          {isPresenter && <aside className="vt-presenter"><strong>Presenter cue</strong><p>{step === 0 ? `The customer speaks ${demoLanguageName(customerLanguage)}; the agent receives ${demoLanguageName(agentLanguage)}. Listen to the original, then the translation.` : step === 1 ? `The direction reverses: the agent speaks ${demoLanguageName(agentLanguage)} and the customer hears ${demoLanguageName(customerLanguage)}.` : active.note}</p></aside>}
           {notice && <p role="status">{notice}</p>}
           <p className="vt-fine">Illustrative educational simulation. Narration reads the displayed script; it does not capture a microphone or translate a live conversation.</p>
         </div>

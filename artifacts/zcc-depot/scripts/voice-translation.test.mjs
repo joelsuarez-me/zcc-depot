@@ -4,6 +4,7 @@ import React from "react";
 import { act, create } from "react-test-renderer";
 import Page from "../src/pages/real-time-voice-translation";
 import { TRANSLATION_LANGUAGES, TRANSLATION_LINES, TRANSLATION_LIMITS } from "../src/data/voice-translation";
+import { DEMO_LANGUAGES, DEMO_DIALOGUE, translationTurn } from "../src/data/voice-translation-demo";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 function text(node) {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -35,7 +36,11 @@ test("ElevenLabs owns every step including the final spoken line and playback sp
     for (let index = 0; index < TRANSLATION_LINES.length; index++) {
       assert.equal(globalThis.__voiceOptions.playing, true);
       assert.equal(globalThis.__voiceOptions.speed, 1.5);
-      assert.match(globalThis.__voiceOptions.text, new RegExp(TRANSLATION_LINES[index].who));
+      const turn = translationTurn(index, TRANSLATION_LINES[index].who, "es", "en");
+      assert.equal(globalThis.__voiceOptions.text, turn.original);
+      await act(async () => globalThis.__voiceOptions.onEnded());
+      assert.equal(globalThis.__voiceOptions.playing, true, "final original must not stop before its translation");
+      assert.equal(globalThis.__voiceOptions.text, turn.translated);
       await act(async () => globalThis.__voiceOptions.onEnded());
     }
     assert.equal(globalThis.__voiceOptions.playing, false);
@@ -54,9 +59,51 @@ test("tabs, direct demo entry and language reference preserve a single applicati
   const select = tree.root.findByProps({ id: "vt-language" });
   await act(async () => select.props.onChange({ target: { value: "French" } }));
   assert.equal(tree.root.findByProps({ id: "vt-language" }).props.value, "French");
-  assert.match(text(tree.toJSON()), /scripted demo remains Spanish/);
+  assert.match(text(tree.toJSON()), /five prepared demo languages/);
   assert.equal(TRANSLATION_LANGUAGES.length, 15);
   await act(async () => tree.unmount());
+});
+test("all twenty language directions speak original then translation across every call turn", async () => {
+  globalThis.__voiceEnabled = true;
+  try {
+    for (const customer of DEMO_LANGUAGES) for (const agent of DEMO_LANGUAGES) {
+      if (customer.code === agent.code) continue;
+      const { tree } = await mount("#demo");
+      try {
+        await act(async () => tree.root.findByProps({ "aria-label": "Customer language" }).props.onChange({ target: { value: customer.code } }));
+        await act(async () => tree.root.findByProps({ "aria-label": "Agent language" }).props.onChange({ target: { value: agent.code } }));
+        await act(async () => button(tree, "Play").props.onClick());
+        for (let step = 0; step < TRANSLATION_LINES.length; step++) {
+          const source = TRANSLATION_LINES[step].who === "Customer" ? customer.code : agent.code;
+          const target = source === customer.code ? agent.code : customer.code;
+          assert.equal(globalThis.__voiceOptions.text, DEMO_DIALOGUE[source][step]);
+          assert.equal(globalThis.__voiceOptions.playing, true);
+          await act(async () => globalThis.__voiceOptions.onEnded());
+          assert.equal(globalThis.__voiceOptions.text, DEMO_DIALOGUE[target][step]);
+          assert.equal(globalThis.__voiceOptions.playing, true);
+          await act(async () => globalThis.__voiceOptions.onEnded());
+        }
+        assert.equal(globalThis.__voiceOptions.playing, false);
+      } finally { await act(async () => tree.unmount()); }
+    }
+  } finally { globalThis.__voiceEnabled = false; }
+});
+test("changing language pauses and resets the call; identical choices swap; translation off speaks originals only", async () => {
+  globalThis.__voiceEnabled = true;
+  const { tree } = await mount("#demo");
+  try {
+    await act(async () => button(tree, "Play").props.onClick());
+    await act(async () => globalThis.__voiceOptions.onEnded());
+    await act(async () => tree.root.findByProps({ "aria-label": "Customer language" }).props.onChange({ target: { value: "en" } }));
+    assert.equal(tree.root.findByProps({ "aria-label": "Agent language" }).props.value, "es");
+    assert.equal(globalThis.__voiceOptions.playing, false);
+    assert.equal(globalThis.__voiceOptions.text, DEMO_DIALOGUE.en[0]);
+    await act(async () => button(tree, "Translation: ON").props.onClick());
+    await act(async () => button(tree, "Play").props.onClick());
+    await act(async () => globalThis.__voiceOptions.onEnded());
+    assert.match(text(tree.root.findByProps({ className: "vt-status" })), /Step 2/);
+    assert.equal(globalThis.__voiceOptions.text, DEMO_DIALOGUE.es[1]);
+  } finally { await act(async () => tree.unmount()); globalThis.__voiceEnabled = false; }
 });
 test("step controls, translation off, restart and real speed values work", async () => {
   const { tree, timer } = await mount("#demo");
