@@ -73,6 +73,36 @@ export function FeatureDetail({ feature, onClose, onPrev, onNext, position, tab,
                       <div className="fx-panel !bg-[#ECF7C8]"><div className="fx-h">Outcome</div><p className="text-sm">{feature.outcome}</p></div>
                     </div>
                     <div className="fx-panel"><div className="fx-h">Availability</div><p className="text-sm">{feature.availability}</p><div className="mt-2"><VerifiedDate date={feature.lastVerified} /></div></div>
+                    {feature.id === "agent-collaboration" && (
+                      <section className="relative overflow-hidden rounded-2xl border border-[#7D9A2A]/45 bg-gradient-to-br from-[#F4F8E8] via-[#ECF7C8] to-[#E6F1C3] p-4 shadow-[0_12px_36px_rgba(77,103,30,0.12)] md:p-5" aria-labelledby="a2a-pricing-title" data-testid="callout-a2a-pricing">
+                        <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/55 blur-2xl" aria-hidden="true" />
+                        <div className="relative">
+                          <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#49621B]">Usage-based AWS pricing</p>
+                          <h3 id="a2a-pricing-title" className="mt-1 text-lg font-bold tracking-tight text-[#172318] md:text-xl">A2A cost depends on the collaborator and mode</h3>
+                          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[#263526]/80">AWS lists separate A2A charges for collaboration with third-party agents. Collaboration between your own Connect Customer AI agents is included in the applicable channel rate.</p>
+                          <div className="mt-4 grid gap-3 md:grid-cols-2">
+                            <div className="rounded-xl border border-[#203524]/10 bg-white/75 p-3.5">
+                              <p className="text-xs font-semibold uppercase tracking-wide text-[#536340]">Third-party text collaboration</p>
+                              <p className="mt-1 text-2xl font-bold tracking-tight text-[#172318]">$0.001 <span className="text-sm font-semibold">per A2A message</span></p>
+                              <p className="mt-1 text-xs leading-relaxed text-[#263526]/75">Count messages exchanged between the AI agents.</p>
+                            </div>
+                            <div className="rounded-xl border border-[#203524]/10 bg-white/75 p-3.5">
+                              <p className="text-xs font-semibold uppercase tracking-wide text-[#536340]">Third-party bidirectional voice</p>
+                              <p className="mt-1 text-2xl font-bold tracking-tight text-[#172318]">$0.01 <span className="text-sm font-semibold">per audio minute</span></p>
+                              <p className="mt-1 text-xs leading-relaxed text-[#263526]/75">Applies to audio streamed between the caller and third-party agent.</p>
+                            </div>
+                          </div>
+                          <div className="mt-3 rounded-xl border border-[#7D9A2A]/20 bg-white/55 px-3.5 py-3 text-sm leading-relaxed text-[#263526]">
+                            <span className="font-bold">AWS example:</span> A 7-minute voice contact with 6 A2A text messages totals <strong>$0.272</strong> for Connect Customer voice plus A2A text, <strong>before telephony, taxes, fees and surcharges</strong>. A 7-minute third-party bidirectional audio collaboration totals <strong>$0.336</strong> before those additional charges.
+                          </div>
+                          <p className="mt-3 text-xs leading-relaxed text-[#263526]/70">The examples use AWS’s listed $0.038/minute voice service rate. Standard telephony charges still apply, and pricing may vary by region and communication type. Confirm current rates for your deployment.</p>
+                          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+                            <Ext href="https://aws.amazon.com/products/connect/customer/pricing/appendix/" className="inline-flex items-center gap-1 text-[#263F1D] underline underline-offset-2">AWS pricing appendix<ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Ext>
+                            <Ext href="https://docs.aws.amazon.com/connect/latest/adminguide/a2a-collaboration.html" className="inline-flex items-center gap-1 text-[#263F1D] underline underline-offset-2">A2A setup and requirements<ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Ext>
+                          </div>
+                        </div>
+                      </section>
+                    )}
                     {feature.legacy && (
                       <div className="fx-panel"><div className="fx-h">Original depot brief</div><p className="font-semibold">{feature.legacy.title}</p><p className="mt-1 text-sm text-[#11110D]/72">{feature.legacy.description}</p>
                         <p className="mt-2 text-xs">{feature.legacy.sources.map((s, i) => <span key={s.href}>{i > 0 && " · "}<Ext href={s.href} className="underline">{s.label}</Ext></span>)}</p></div>

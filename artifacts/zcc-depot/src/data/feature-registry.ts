@@ -137,7 +137,7 @@ const seeds: Seed[] = [
     example: "A fictional service assistant requests a specialist result and returns it to the conversation under a controlled contract.",
     keywords: ["a2a", "agentic", "delegation", "specialist", "protocol", "orchestration"],
     classes: [A, D, V], availability: "AWS documents A2A on the Connect Customer tier, with Lex V2, API-only configuration and collaboration-depth restrictions. This is not confirmation of supported native Zendesk Contact Center integration; verify the deployment and commercial scope.",
-    docs: ["a2a", "services"], path: ["customer", "connect", "lex", "lambda", "external", "workspace"],
+    docs: ["a2a", "a2aPricing", "services"], path: ["customer", "connect", "lex", "lambda", "external", "workspace"],
     setup: ["Confirm the required AWS tier and Zendesk-supported integration path.", "Design least-privilege tool contracts, approved collaborators and explicit escalation.", "Validate handoff depth, tracing, failure handling, audio constraints and customer disclosure."],
     demo: "journey",
   },
