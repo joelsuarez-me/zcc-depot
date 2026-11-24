@@ -13,6 +13,18 @@ export const contactFlowNodes: FlowNode[] = [
   { id: "language", title: "Set language", kind: "JSON-only action", summary: "en-US", detail: "The JSON export also sets the contact language to en-US. This action is not visible in the supplied PDF diagram." },
 ];
 
+export const avisContactFlowNodes: FlowNode[] = [
+  { id: "entry", title: "Entry", kind: "Start", summary: "Inbound contact starts", detail: "The Avis native flow begins at Entry and proceeds to logging configuration." },
+  { id: "logging", title: "Set logging behavior", kind: "Contact configuration", summary: "Logging enabled", detail: "The Avis diagram shows contact flow logging enabled before voice configuration." },
+  { id: "voice", title: "Set voice", kind: "Voice configuration", summary: "KATIE", detail: "The Avis diagram shows the KATIE voice before recording and analytics configuration." },
+  { id: "recording", title: "Set recording, analytics & processing", kind: "Contact configuration", summary: "Configure before Agentic CX", detail: "The diagram places the recording, analytics, and processing block directly before Agentic CX. It does not show the detailed settings." },
+  { id: "agentic-cx", title: "Agentic CX", kind: "Application handoff", summary: "Open the Designer entry flow", detail: "This is the Agentic CX block shown in the Avis native flow. The glowing line illustrates entry into the supplied WelcomeFlow Designer example; the PDF does not verify the deployed app or alias." },
+  { id: "attributes", title: "Set contact attributes", kind: "Return to Connect", summary: "6 attributes · parent flow resumes", detail: "The PDF routes Agentic CX outcomes to a block that sets six contact attributes before queue selection. The glowing return line illustrates AvisAgentHandoff escalating through Agentic CX back to this parent-flow block." },
+  { id: "queue", title: "Set working queue", kind: "Routing", summary: "BasicQueue", detail: "The native flow selects BasicQueue after the contact attributes block." },
+  { id: "transfer", title: "Transfer to queue", kind: "Handoff", summary: "Queue transfer", detail: "The flow attempts the queue transfer. Its At capacity and Error paths lead to Disconnect." },
+  { id: "disconnect", title: "Disconnect", kind: "End", summary: "Termination event", detail: "The native flow ends the contact on its configured terminal path." },
+];
+
 export const designerFlows: { name: string; customer: string; nodes: FlowNode[]; note: string }[] = [
   { name: "WelcomeFlow", customer: "Avis example", note: "Entry flow recognizes the request and redirects to the accounting handoff or a fallback path.", nodes: [
     { id: "start", title: "Start", kind: "Entry", summary: "Conversation begins", detail: "The Designer canvas has a built-in Start node, connected to the first conversational node." },
