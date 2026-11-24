@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, ArrowRight, ChevronLeft, ChevronRight, Expand, Globe2, Headphones, Languages, Minimize, Pause, Phone, Play, RotateCcw, Settings2, ShieldCheck, Volume2 } from "lucide-react";
 import { PageHero } from "@/components/kit";
+import { useSimulationVoice } from "@/hooks/use-simulation-voice";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 import { useDepot } from "@/lib/depot-mode";
 import { TRANSLATION_LANGUAGES, TRANSLATION_LIMITS, TRANSLATION_LINES, TRANSLATION_SOURCES } from "@/data/voice-translation";
 import "./real-time-voice-translation.css";
@@ -26,6 +28,12 @@ export default function RealTimeVoiceTranslation() {
   const { isPresenter } = useDepot();
   const active = TRANSLATION_LINES[step];
   const last = step === TRANSLATION_LINES.length - 1;
+  const voice = useSimulationVoice({
+    text: `${active.who}. ${enabled || active.who === "Agent" ? active.en : active.es}`,
+    segmentKey: `${step}-${enabled}`, playing: playing && tab === "demo", speed,
+    onEnded: () => { if (last) setPlaying(false); else setStep(current => current + 1); },
+    onPause: () => setPlaying(false),
+  });
   function selectTab(next: Tab) {
     setTab(next);
     if (next !== "demo") setPlaying(false);
@@ -37,11 +45,11 @@ export default function RealTimeVoiceTranslation() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
   useEffect(() => {
-    if (!playing || last || tab !== "demo") return;
+    if (!playing || voice.enabled || last || tab !== "demo") return;
     const timer = window.setTimeout(() => setStep(current => current + 1), 2300 / speed);
     return () => window.clearTimeout(timer);
-  }, [playing, step, speed, tab, last]);
-  useEffect(() => { if (last) setPlaying(false); }, [last]);
+  }, [playing, step, speed, tab, last, voice.enabled]);
+  useEffect(() => { if (last && !voice.enabled) setPlaying(false); }, [last, voice.enabled]);
   useEffect(() => {
     demo.current?.querySelectorAll(".vt-dialogue").forEach(panel => { panel.scrollTop = panel.scrollHeight; });
   }, [step]);
@@ -86,15 +94,15 @@ export default function RealTimeVoiceTranslation() {
     try { await demo.current?.requestFullscreen?.(); }
     catch { setNotice("Using expanded view. Press Escape or Exit fullscreen to close."); }
   }
-  function move(next: number) { setPlaying(false); setStep(Math.max(0, Math.min(TRANSLATION_LINES.length - 1, next))); }
-  function reset() { move(0); setEnabled(true); }
+  function move(next: number) { voice.pause(); setPlaying(false); setStep(Math.max(0, Math.min(TRANSLATION_LINES.length - 1, next))); }
+  function reset() { voice.reset(); move(0); setEnabled(true); }
   return <main className="vt-page">
     <PageHero eyebrow="Features · Voice translation" title={<>One conversation. <span className="serif italic text-[#D1F470]">Two languages.</span></>}
       lede="Explore two-way voice translation in Zendesk Contact Center. A guided, fictional call—not a live translation service.">
       <div className="vt-actions"><button className="depot-btn depot-btn-lime" onClick={() => selectTab("explore")}>Explore feature <Languages size={16} /></button><button className="depot-btn depot-btn-outline" onClick={() => selectTab("demo")}>Launch demo <ArrowRight size={16} /></button></div>
     </PageHero>
     <div className="vt-content">
-      <div className="vt-disclosure"><ShieldCheck size={19} aria-hidden /><span><strong>Early access · Verify eligibility.</strong> Native Contact Center accounts, supported languages and EAP limitations apply. Illustrative simulation; no microphone, live calls, voice generation or paid APIs.</span></div>
+      <div className="vt-disclosure"><ShieldCheck size={19} aria-hidden /><span><strong>Early access · Verify eligibility.</strong> Native Contact Center accounts, supported languages and EAP limitations apply. Illustrative simulation; no microphone or live translation. Optional ElevenLabs narration reads the prepared script and may use account credits.</span></div>
       <nav className="vt-tabs" aria-label="Voice translation sections" role="tablist">
         {TABS.map(([id, label], index) => <button key={id} id={`vt-tab-${id}`} role="tab" aria-selected={tab === id} aria-controls={id} tabIndex={tab === id ? 0 : -1} onClick={() => selectTab(id)}
           onKeyDown={event => { if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) { event.preventDefault(); const next = event.key === "Home" ? 0 : event.key === "End" ? TABS.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length; selectTab(TABS[next][0]); document.getElementById(`vt-tab-${TABS[next][0]}`)?.focus(); } }}>{label}</button>)}
@@ -118,12 +126,13 @@ export default function RealTimeVoiceTranslation() {
         <div ref={demo} tabIndex={-1} className={`vt-demo ${expanded ? "is-expanded" : ""}`} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined} aria-label="Voice translation simulation">
           <div className="vt-demo-heading"><div><span className="eyebrow">Simulated call · Spanish ↔ English</span><h2>One call. Two perspectives.</h2></div><div className={`vt-wave ${playing ? "is-playing" : ""}`} aria-hidden>{[0,1,2,3,4].map(i => <i key={i} />)}</div></div>
           <div className="vt-controls">
-            <button onClick={() => { if (last) setStep(0); setPlaying(!playing); }} aria-pressed={playing}>{playing ? <Pause size={16}/> : <Play size={16}/>} {playing ? "Pause" : "Play"}</button>
+            <button onClick={() => { if (last && (!voice.enabled || voice.complete)) setStep(0); setPlaying(!playing); }} aria-pressed={playing}>{playing ? <Pause size={16}/> : <Play size={16}/>} {playing ? "Pause" : "Play"}</button>
             <button onClick={() => move(step - 1)} disabled={step === 0}><ChevronLeft size={16}/> Previous</button><button onClick={() => move(step + 1)} disabled={last}>Next <ChevronRight size={16}/></button>
             <button onClick={reset}><RotateCcw size={16}/> Restart</button><button aria-pressed={enabled} onClick={() => setEnabled(value => !value)}><Languages size={16}/> Translation: {enabled ? "ON" : "OFF"}</button>
             <label>Speed <select aria-label="Playback speed" value={speed} onChange={event => setSpeed(Number(event.target.value))}>{[0.5,1,1.5,2].map(rate => <option key={rate} value={rate}>{rate}×</option>)}</select></label>
             <button onClick={toggleFullscreen} aria-pressed={expanded}>{expanded ? <Minimize size={16}/> : <Expand size={16}/>} {expanded ? "Exit fullscreen" : "Fullscreen"}</button>
           </div>
+          <SimulationVoiceControls voice={voice} />
           <p className="vt-status" role="status">Step {step + 1} of {TRANSLATION_LINES.length} · {playing ? "Playing" : last ? "Completed" : "Paused"} · Translation {enabled ? "enabled" : "disabled"}</p>
           <div className="vt-conversations">{["customer", "agent"].map(side => <article className="vt-card" key={side}><h3>{side === "customer" ? <Phone size={18}/> : <Headphones size={18}/>} {side === "customer" ? "Customer experience · ES" : "Agent experience · EN"}</h3><div className="vt-dialogue">{TRANSLATION_LINES.slice(0, step + 1).map((line, i) => {
             const original = (side === "customer" && line.who === "Customer") || (side === "agent" && line.who === "Agent");
@@ -133,7 +142,7 @@ export default function RealTimeVoiceTranslation() {
           <div className="vt-steps" aria-label="Call steps">{TRANSLATION_LINES.map((line, i) => <button key={i} onClick={() => move(i)} aria-current={step === i ? "step" : undefined}><b>{String(i + 1).padStart(2, "0")}</b>{line.who}</button>)}</div>
           {isPresenter && <aside className="vt-presenter"><strong>Presenter cue</strong><p>{active.note}</p></aside>}
           {notice && <p role="status">{notice}</p>}
-          <p className="vt-fine">Illustrative educational simulation. No real audio is captured, generated or translated.</p>
+          <p className="vt-fine">Illustrative educational simulation. Narration reads the displayed script; it does not capture a microphone or translate a live conversation.</p>
         </div>
       </section>
       <section id="architecture" role="tabpanel" aria-labelledby="vt-tab-architecture" hidden={tab !== "architecture"}>

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, ChevronLeft, ChevronRight, CirclePause, CirclePlay, RotateCcw, Maximize2, Minimize2, MonitorSmartphone, MessageCircle, ShieldCheck, Workflow } from 'lucide-react';
 import { PageHero } from '@/components/kit';
 import { RoomSection } from '@/components/room-kit';
+import { useSimulationVoice } from '@/hooks/use-simulation-voice';
+import { SimulationVoiceControls } from '@/components/simulation-voice-controls';
 import './feature-livesync.css';
 
 const docs = [
@@ -33,14 +35,20 @@ export default function FeatureLiveSync() {
   const [step,setStep]=useState(0), [playing,setPlaying]=useState(false), [speed,setSpeed]=useState(1), [detail,setDetail]=useState(false), [selected,setSelected]=useState(0), [approved,setApproved]=useState(false), [room,setRoom]=useState('Standard'), [date,setDate]=useState('Friday');
   const [expanded,setExpanded]=useState(false);
   const simulation=useRef<HTMLDivElement>(null);
-  const reset=()=>{setStep(0);setPlaying(false);setApproved(false);setRoom('Standard');setDate('Friday');};
-  const move=(n:number)=>{setStep(Math.max(0,Math.min(4,n)));setPlaying(false);setApproved(false);};
+  const voice=useSimulationVoice({
+    text:`${stages[step].title}. ${stages[step].speech} ${stages[step].detail}`,
+    segmentKey:step, playing, speed,
+    onEnded:()=>{if(step>=4)setPlaying(false);else setStep(current=>current+1);},
+    onPause:()=>setPlaying(false),
+  });
+  const reset=()=>{voice.reset();setStep(0);setPlaying(false);setApproved(false);setRoom('Standard');setDate('Friday');};
+  const move=(n:number)=>{voice.pause();setStep(Math.max(0,Math.min(4,n)));setPlaying(false);setApproved(false);};
   useEffect(()=>{
-    if(!playing || step>=4)return;
-    const timer=window.setTimeout(()=>setStep(current=>Math.min(4,current+1)),1800/speed);
+    if(!playing || voice.enabled || step>=4)return;
+    const timer=window.setTimeout(()=>setStep(current=>current+1),1800/speed);
     return()=>window.clearTimeout(timer);
-  },[playing,step,speed]);
-  useEffect(()=>{if(step>=4)setPlaying(false);},[step]);
+  },[playing,step,speed,voice.enabled]);
+  useEffect(()=>{if(step>=4 && !voice.enabled)setPlaying(false);},[step,voice.enabled]);
   const shownDate=step>=2?'Saturday':date, shownRoom=step>=3?'Ocean View':room;
   useEffect(()=>{
     const oldTitle=document.title;
@@ -89,7 +97,7 @@ export default function FeatureLiveSync() {
     try {await simulation.current?.requestFullscreen?.();} catch {/* Expanded view remains available when native fullscreen is blocked. */}
   }
   function play() {
-    if(step>=4){setStep(0);setApproved(false);}
+    if(step>=5 || (step===4 && (!voice.enabled || voice.complete))){setStep(0);setApproved(false);}
     setPlaying(value=>!value);
   }
   return <main className="livesync-page" data-testid="feature-livesync">
@@ -114,11 +122,12 @@ export default function FeatureLiveSync() {
           <label className="text-sm">Speed <select aria-label="Playback speed" value={speed} onChange={e=>setSpeed(Number(e.target.value))} className="ml-1 rounded-lg border bg-white p-2">{[0.5,1,1.5,2].map(n=><option key={n} value={n}>{n}×</option>)}</select></label>
           <button className="rounded-lg border px-3 py-2 text-sm" aria-expanded={detail} onClick={()=>setDetail(v=>!v)}>{detail?'Hide':'Show'} technical details</button>
           <button className="ml-auto rounded-lg border px-3 py-2" onClick={toggleFullscreen} aria-label={expanded?'Exit fullscreen':'Fullscreen demo'}>{expanded?<Minimize2 className="h-4 w-4"/>:<Maximize2 className="h-4 w-4"/>}</button>
-          <span className="w-full text-xs text-[#203524]/65" role="status">Step {step+1} / {stages.length} · {playing?'Playing':step===4?'Awaiting customer confirmation':step===5?'Completed':'Paused'} · Simulated only · No external actions</span>
+          <SimulationVoiceControls voice={voice} />
+          <span className="w-full text-xs text-[#203524]/65" role="status">Step {step+1} / {stages.length} · {playing?'Playing':step===4?'Awaiting customer confirmation':step===5?'Completed':'Paused'} · Simulated only · No external booking actions</span>
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           <div className={cls}><div className="mb-5 flex items-center gap-2 font-semibold"><MessageCircle className="h-5 w-5"/> Customer conversation</div><div className="rounded-2xl bg-[#F5F5F2] p-4 text-sm">{stages[0].speech}</div>{step>0&&<div className="mt-4 ml-6 rounded-2xl bg-[#D1F470] p-4 text-sm" aria-live="polite">{stages[step].speech}</div>}<div className="mt-6 flex items-center gap-2 text-xs text-[#203524]/60"><span className="h-2 w-2 animate-pulse rounded-full bg-green-600"/> AI-guided conversation · mock messages</div></div>
-          <div className={cls}><div className="mb-5 flex items-center gap-2 font-semibold"><MonitorSmartphone className="h-5 w-5"/> Customer website</div><div className="ls-reservation rounded-xl bg-[#203524] p-4 text-white"><div className="text-xs uppercase tracking-widest text-[#D1F470]">Seabreeze Hotel</div><div className="mt-2 text-xl font-semibold">Your reservation</div><div className="mt-1 text-xs opacity-70">Reservation #DEMO-1042</div></div><label className="mt-5 block text-xs font-semibold">Checkout date<select className="mt-2 w-full rounded-lg border p-3 text-sm" value={shownDate} onChange={e=>{reset();setDate(e.target.value);}}><option>Friday</option><option>Saturday</option></select></label><div className="mt-4 text-xs font-semibold">Room type</div><div className="mt-2 grid grid-cols-2 gap-2">{['Standard','Ocean View'].map(r=><button key={r} onClick={()=>{reset();setRoom(r);}} aria-pressed={shownRoom===r} className={`rounded-xl border p-3 text-sm ${shownRoom===r?'border-[#203524] bg-[#D1F470] font-bold':'bg-white'}`}>{r}</button>)}</div>{step>=4&&<div className="mt-4 rounded-xl border border-green-700/20 bg-[#F5F5F2] p-3"><p className="text-sm font-semibold">Review: {shownDate} · {shownRoom}</p>{step===4?<button className="mt-3 rounded-lg bg-[#203524] px-4 py-2 text-sm text-white" onClick={()=>{setApproved(true);setStep(5);setPlaying(false);}}>Confirm changes</button>:<p className="mt-2 flex items-center gap-2 text-sm" role="status"><CheckCircle2 className="h-4 w-4 text-green-700"/>{approved?'Customer confirmed (simulation)':'Not confirmed'}</p>}</div>}</div>
+          <div className={cls}><div className="mb-5 flex items-center gap-2 font-semibold"><MonitorSmartphone className="h-5 w-5"/> Customer website</div><div className="ls-reservation rounded-xl bg-[#203524] p-4 text-white"><div className="text-xs uppercase tracking-widest text-[#D1F470]">Seabreeze Hotel</div><div className="mt-2 text-xl font-semibold">Your reservation</div><div className="mt-1 text-xs opacity-70">Reservation #DEMO-1042</div></div><label className="mt-5 block text-xs font-semibold">Checkout date<select className="mt-2 w-full rounded-lg border p-3 text-sm" value={shownDate} onChange={e=>{reset();setDate(e.target.value);}}><option>Friday</option><option>Saturday</option></select></label><div className="mt-4 text-xs font-semibold">Room type</div><div className="mt-2 grid grid-cols-2 gap-2">{['Standard','Ocean View'].map(r=><button key={r} onClick={()=>{reset();setRoom(r);}} aria-pressed={shownRoom===r} className={`rounded-xl border p-3 text-sm ${shownRoom===r?'border-[#203524] bg-[#D1F470] font-bold':'bg-white'}`}>{r}</button>)}</div>{step>=4&&<div className="mt-4 rounded-xl border border-green-700/20 bg-[#F5F5F2] p-3"><p className="text-sm font-semibold">Review: {shownDate} · {shownRoom}</p>{step===4?<button className="mt-3 rounded-lg bg-[#203524] px-4 py-2 text-sm text-white" onClick={()=>{voice.pause();setApproved(true);setStep(5);setPlaying(voice.enabled);}}>Confirm changes</button>:<p className="mt-2 flex items-center gap-2 text-sm" role="status"><CheckCircle2 className="h-4 w-4 text-green-700"/>{approved?'Customer confirmed (simulation)':'Not confirmed'}</p>}</div>}</div>
           <div className={cls}><div className="mb-5 flex items-center gap-2 font-semibold"><Workflow className="h-5 w-5"/> LiveSync activity</div><div className="space-y-2">{stages.map((s,i)=><button key={s.title} onClick={()=>move(i)} disabled={i===5} aria-current={i===step?'step':undefined} className={`flex w-full items-center gap-3 rounded-xl p-3 text-left text-sm ${i===step?'bg-[#D1F470] font-semibold':i<step?'bg-[#F5F5F2]':'opacity-55'}`}><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#203524]/30">{i+1}</span>{s.activity}</button>)}</div>{detail&&<div className="ls-technical mt-4 rounded-xl bg-[#203524] p-4 text-xs leading-relaxed text-white"><strong>{stages[step].title}</strong><p className="mt-2 opacity-80">{stages[step].detail}</p></div>}</div>
         </div>
         </div>

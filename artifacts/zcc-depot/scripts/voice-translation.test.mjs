@@ -25,6 +25,26 @@ async function mount(hash = "") {
   return { tree, timer: () => timer };
 }
 const button = (tree, label) => tree.root.findAllByType("button").find(node => text(node).trim() === label);
+test("ElevenLabs owns every step including the final spoken line and playback speed", async () => {
+  globalThis.__voiceEnabled = true;
+  const { tree, timer } = await mount("#demo");
+  try {
+    await act(async () => button(tree, "Play").props.onClick());
+    assert.equal(timer(), undefined, "timers cannot outrun narration");
+    await act(async () => tree.root.findByProps({ "aria-label": "Playback speed" }).props.onChange({target:{value:"1.5"}}));
+    for (let index = 0; index < TRANSLATION_LINES.length; index++) {
+      assert.equal(globalThis.__voiceOptions.playing, true);
+      assert.equal(globalThis.__voiceOptions.speed, 1.5);
+      assert.match(globalThis.__voiceOptions.text, new RegExp(TRANSLATION_LINES[index].who));
+      await act(async () => globalThis.__voiceOptions.onEnded());
+    }
+    assert.equal(globalThis.__voiceOptions.playing, false);
+    assert.match(text(tree.root.findByProps({ className: "vt-status" })), /Completed/);
+  } finally {
+    await act(async () => tree.unmount());
+    globalThis.__voiceEnabled = false;
+  }
+});
 test("tabs, direct demo entry and language reference preserve a single application page", async () => {
   const { tree } = await mount("#demo");
   assert.equal(tree.root.findByProps({ id: "demo" }).props.hidden, false);

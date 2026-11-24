@@ -23,7 +23,31 @@ async function mount() {
 }
 const control = (tree, name) => tree.root.findByProps({ "aria-label": name });
 const button = (tree, label) => tree.root.findAllByType("button").find(node => text(node).trim() === label);
-const status = tree => text(tree.root.findAllByProps({ role: "status" })[0]);
+const status = tree => text(tree.root.findAllByProps({ role: "status" }).find(node => text(node).startsWith("Step ")));
+test("spoken review finishes before stopping and never auto-confirms a booking", async () => {
+  globalThis.__voiceEnabled = true;
+  const { tree, timer } = await mount();
+  try {
+    await act(async () => control(tree, "Play demo").props.onClick());
+    assert.equal(timer(), undefined);
+    for (let i = 0; i < 5; i++) {
+      assert.equal(globalThis.__voiceOptions.playing, true);
+      await act(async () => globalThis.__voiceOptions.onEnded());
+    }
+    assert.equal(globalThis.__voiceOptions.playing, false);
+    assert.match(status(tree), /Step 5 \/ 6 .*Awaiting customer confirmation/);
+    assert.ok(button(tree, "Confirm changes"));
+    assert.doesNotMatch(text(tree.toJSON()), /Customer confirmed \(simulation\)/);
+    await act(async () => button(tree, "Confirm changes").props.onClick());
+    assert.equal(globalThis.__voiceOptions.playing, true);
+    assert.match(globalThis.__voiceOptions.text, /Your updated reservation is confirmed/);
+    await act(async () => globalThis.__voiceOptions.onEnded());
+    assert.equal(globalThis.__voiceOptions.playing, false);
+  } finally {
+    await act(async () => tree.unmount());
+    globalThis.__voiceEnabled = false;
+  }
+});
 test("architecture selection and technical details preserve uploaded interactions", async () => {
   const { tree } = await mount();
   const component = tree.root.findAllByType("button").find(node => text(node).includes("Context API"));

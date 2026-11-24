@@ -7,6 +7,8 @@ import { ResearchMarkdown } from "@/components/research-markdown";
 import { ResearchMomentsPreview } from "@/components/research-moments-preview";
 import { journeyLibraryKey, readJourneyLibrary, saveJourneyToLibrary, researchMomentsKey, readResearchProposal, renderJourneyCaption, needsJourneyReplacementConfirmation, type JourneyLibrary, type Journey, type Moment, type ResearchMomentProposal } from "@/lib/research-moments";
 import { JourneyChooser } from "@/components/journey-chooser";
+import { useSimulationVoice } from "@/hooks/use-simulation-voice";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 import "./demo-moments.css";
 import "./demo-moments-layout.css";
 
@@ -67,7 +69,13 @@ export default function DemoMoments() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  useEffect(() => { if (!playing) return; const timer = window.setInterval(() => setStep(current => { if (current >= journey.moments.length - 1) { setPlaying(false); return current; } return current + 1; }), 3600 / speed); return () => window.clearInterval(timer); }, [playing, speed, journey.moments.length]);
+  const voice = useSimulationVoice({
+    text: `${renderJourneyCaption(journey.moments[step].title, journey)}. ${renderJourneyCaption(journey.moments[step].detail, journey)}`,
+    segmentKey: step, playing, speed,
+    onEnded: () => { if (step >= journey.moments.length - 1) setPlaying(false); else setStep(current => current + 1); },
+    onPause: () => setPlaying(false),
+  });
+  useEffect(() => { if (!playing || voice.enabled) return; const timer = window.setInterval(() => setStep(current => { if (current >= journey.moments.length - 1) { setPlaying(false); return current; } return current + 1; }), 3600 / speed); return () => window.clearInterval(timer); }, [playing, speed, journey.moments.length, voice.enabled]);
   useEffect(() => { if (!zoomOpen) return; const prior = document.body.style.overflow; document.body.style.overflow = "hidden"; const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setZoomOpen(false); }; window.addEventListener("keydown", closeOnEscape); return () => { document.body.style.overflow = prior; window.removeEventListener("keydown", closeOnEscape); }; }, [zoomOpen]);
   const active = journey.moments[step];
   const save = (asNew = false) => {
@@ -127,6 +135,7 @@ export default function DemoMoments() {
       <div className="dm-stage-top"><span><Sparkles size={15}/> THE CONNECTED CALL JOURNEY</span><button onClick={() => setEditing(v => !v)} aria-expanded={editing} aria-controls="editor"><SlidersHorizontal size={15}/>{editing ? "Close editor" : "Customize journey"}</button></div>
       <div className="dm-stage-intro"><h2>One conversation. <em>Every moment connected.</em></h2><div className="dm-stage-index"><b>{String(step + 1).padStart(2,"0")}</b><span>/ {String(journey.moments.length).padStart(2,"0")}</span></div></div>
       <div className="dm-controls" aria-label="Journey playback controls"><div className="dm-transport"><button aria-label="Previous moment" disabled={step === 0} onClick={() => {setPlaying(false);setStep(s => Math.max(0,s-1));}}><ArrowLeft/><span>Previous</span></button><button className="dm-play" aria-label={playing ? "Pause journey" : "Play journey"} onClick={() => { if (step === journey.moments.length - 1) setStep(0); setPlaying(v => !v); }}>{playing ? <Pause fill="currentColor"/> : <Play fill="currentColor"/>}<span>{playing ? "Pause" : "Play journey"}</span></button><button aria-label="Next moment" disabled={step === journey.moments.length - 1} onClick={() => {setPlaying(false);setStep(s => Math.min(journey.moments.length-1,s+1));}}><span>Next</span><ArrowRight/></button><button aria-label="Restart journey" title="Restart" onClick={() => {setPlaying(false);setStep(0);}}><RotateCcw/></button></div><label className="dm-speed">Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value="0.7">0.7×</option><option value="1">1×</option><option value="1.4">1.4×</option></select></label></div>
+      {!zoomOpen && <SimulationVoiceControls voice={voice} />}
       <div className="dm-visual">
         <div className="dm-landing-artwork"><AgentCallHero /></div>
         <div className="dm-visual-shade" />
@@ -169,6 +178,7 @@ export default function DemoMoments() {
         <div><small>{active?.tag}</small><strong>{replaceTokens(active?.title ?? "")}</strong></div>
       </div>
       <div className="dm-zoom-footer"><span>Select any moment · Zoom in for detail</span><div>
+        <SimulationVoiceControls voice={voice} />
         <button disabled={step===0} onClick={()=>{setStep(s=>Math.max(0,s-1));setPlaying(false);}} aria-label="Previous moment"><ArrowLeft/>Previous</button>
         <button className="dm-zoom-play" onClick={()=>{if(step===journey.moments.length-1)setStep(0);setPlaying(v=>!v);}}>{playing?<Pause/>:<Play/>}{playing?"Pause":"Play journey"}</button>
         <button disabled={step===journey.moments.length-1} onClick={()=>{setStep(s=>Math.min(journey.moments.length-1,s+1));setPlaying(false);}} aria-label="Next moment">Next<ArrowRight/></button>

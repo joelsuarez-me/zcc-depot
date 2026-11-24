@@ -12,9 +12,10 @@ try {
     bundle: true, platform: "node", format: "cjs", jsx: "automatic",
     external: ["react", "react/*", "react-test-renderer"], loader: { ".css": "empty" },
     plugins: [{ name: "livesync-context", setup(builder) {
+      builder.onResolve({ filter: /^@\/hooks\/use-simulation-voice$/ }, () => ({ path: "voice", namespace: "fixture" }));
       builder.onResolve({ filter: /^@\/components\/(kit|room-kit)$/ }, () => ({ path: "sections", namespace: "fixture" }));
-      builder.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({
-        contents: `import React from "react"; export const PageHero=({title,lede,children})=>React.createElement("header",null,title,lede,children);export const RoomSection=({id,title,lede,children})=>React.createElement("section",{id},title,lede,children);`,
+      builder.onLoad({ filter: /.*/, namespace: "fixture" }, args => ({
+        contents: args.path === "voice" ? `export function useSimulationVoice(options){globalThis.__voiceOptions=options;return {enabled:globalThis.__voiceEnabled??false,wanted:false,authenticated:false,voices:[],pause(){},reset(){},login(){},setEnabled(){}};}` : `import React from "react"; export const PageHero=({title,lede,children})=>React.createElement("header",null,title,lede,children);export const RoomSection=({id,title,lede,children})=>React.createElement("section",{id},title,lede,children);`,
         loader: "js",
       }));
     } }], logLevel: "warning",

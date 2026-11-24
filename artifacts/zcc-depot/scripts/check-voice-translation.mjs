@@ -12,10 +12,11 @@ try {
     bundle: true, platform: "node", format: "cjs", jsx: "automatic",
     external: ["react", "react/*", "react-test-renderer"], loader: { ".css": "empty" },
     plugins: [{ name: "translation-context", setup(builder) {
+      builder.onResolve({ filter: /^@\/hooks\/use-simulation-voice$/ }, () => ({ path: "voice", namespace: "fixture" }));
       builder.onResolve({ filter: /^@\/components\/kit$/ }, () => ({ path: "hero", namespace: "fixture" }));
       builder.onResolve({ filter: /^@\/lib\/depot-mode$/ }, () => ({ path: "mode", namespace: "fixture" }));
       builder.onLoad({ filter: /.*/, namespace: "fixture" }, args => ({
-        contents: args.path === "hero" ? `import React from "react"; export const PageHero=({title,lede,children})=>React.createElement("header",null,title,lede,children);` : `export const useDepot=()=>({isPresenter:globalThis.__translationPresenter??false});`,
+        contents: args.path === "voice" ? `export function useSimulationVoice(options){globalThis.__voiceOptions=options;return {enabled:globalThis.__voiceEnabled??false,wanted:false,authenticated:false,voices:[],pause(){},reset(){},login(){},setEnabled(){}};}` : args.path === "hero" ? `import React from "react"; export const PageHero=({title,lede,children})=>React.createElement("header",null,title,lede,children);` : `export const useDepot=()=>({isPresenter:globalThis.__translationPresenter??false});`,
         loader: "js",
       }));
     } }], logLevel: "warning",

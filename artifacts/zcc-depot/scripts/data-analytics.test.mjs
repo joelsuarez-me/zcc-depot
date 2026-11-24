@@ -5,6 +5,23 @@ import { act, create } from "react-test-renderer";
 import Page from "../src/pages/feature-data-analytics-integration";
 import { PIPELINE_EVENTS } from "../src/data/data-analytics-integration";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+test("pipeline narration includes its final event before playback stops", async () => {
+  globalThis.__voiceEnabled = true;
+  const { tree, timer } = await mount("#demo");
+  try {
+    await act(async () => button(tree, "Run pipeline").props.onClick());
+    assert.equal(timer(), undefined);
+    for (const event of PIPELINE_EVENTS) {
+      assert.equal(globalThis.__voiceOptions.playing, true);
+      assert.equal(globalThis.__voiceOptions.text, event);
+      await act(async () => globalThis.__voiceOptions.onEnded());
+    }
+    assert.equal(globalThis.__voiceOptions.playing, false);
+  } finally {
+    await act(async () => tree.unmount());
+    globalThis.__voiceEnabled = false;
+  }
+});
 function text(node) {
   if (typeof node === "string" || typeof node === "number") return String(node);
   return (node?.children ?? []).map(text).join(" ").replace(/\s+/g, " ");
@@ -85,7 +102,7 @@ test("configuration changes reset events and historical metrics use batch/API", 
   assert.equal(field(tree, "pattern").props.value, "Scheduled batch / API");
   assert.equal(field(tree, "pattern").findAllByType("option")[0].props.disabled, true);
   await act(async () => button(tree, "Next event").props.onClick());
-  assert.match(text(tree.root.findByProps({ role: "status" })), /Historical queue metrics → Scheduled batch \/ API → Snowflake/);
+  assert.match(text(tree.root.findByProps({ className: "dai-run-status" })), /Historical queue metrics → Scheduled batch \/ API → Snowflake/);
   await act(async () => tree.unmount());
 });
 test("completion stops playback; reset, tab change and unmount clean timers", async () => {

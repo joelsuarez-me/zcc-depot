@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ArrowRight, BarChart3, BookOpen, Boxes, CheckCircle2, Database, Pause, Play, Radio, RotateCcw, ShieldCheck, SkipForward, Workflow } from "lucide-react";
 import { PageHero } from "@/components/kit";
 import { RoomSection } from "@/components/room-kit";
+import { useSimulationVoice } from "@/hooks/use-simulation-voice";
+import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
 import { ANALYTICS_PATH, ANALYTICS_SOURCES, ANALYTICS_STAGES, BI_DESTINATIONS, CURATED_DESTINATIONS, DATA_DOMAINS, DELIVERY_PATTERNS, GOVERNANCE_CHECKS, PIPELINE_EVENTS, SOURCE_DATASETS, type BiDestination } from "@/data/data-analytics-integration";
 import "./feature-data-analytics-integration.css";
 
@@ -19,12 +21,18 @@ export default function FeatureDataAnalyticsIntegration() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(1);
   const completed = count === PIPELINE_EVENTS.length;
+  const voice = useSimulationVoice({
+    text: PIPELINE_EVENTS[Math.max(0, count - 1)], segmentKey: count,
+    playing: running && tab === "demo", speed,
+    onEnded: () => { if (completed) setRunning(false); else setCount(current => current + 1); },
+    onPause: () => setRunning(false),
+  });
   const SelectedIcon = ICONS[selected];
   function selectTab(next: Tab) {
     setTab(next); setRunning(false);
     window.history.replaceState(null, "", `#${next}`);
   }
-  function reset() { setRunning(false); setCount(0); }
+  function reset() { voice.reset(); setRunning(false); setCount(0); }
   function updateConfig(key: keyof typeof initialConfig, value: string) {
     reset();
     setConfig(previous => {
@@ -40,11 +48,11 @@ export default function FeatureDataAnalyticsIntegration() {
   }
   function nextEvent() { setRunning(false); setCount(current => Math.min(PIPELINE_EVENTS.length, current + 1)); }
   useEffect(() => {
-    if (!running || completed || tab !== "demo") return;
-    const timer = window.setTimeout(() => setCount(current => Math.min(PIPELINE_EVENTS.length, current + 1)), 950 / speed);
+    if (!running || voice.enabled || completed || tab !== "demo") return;
+    const timer = window.setTimeout(() => setCount(current => current + 1), 950 / speed);
     return () => window.clearTimeout(timer);
-  }, [running, count, speed, completed, tab]);
-  useEffect(() => { if (completed) setRunning(false); }, [completed]);
+  }, [running, count, speed, completed, tab, voice.enabled]);
+  useEffect(() => { if (completed && !voice.enabled) setRunning(false); }, [completed, voice.enabled]);
   useEffect(() => {
     const onHash = () => { setTab(initialTab()); setRunning(false); };
     window.addEventListener("hashchange", onHash);
@@ -101,6 +109,7 @@ export default function FeatureDataAnalyticsIntegration() {
       </section>
       <section id="demo" role="tabpanel" aria-labelledby="dai-tab-demo" hidden={tab !== "demo"}>
         <RoomSection id="pipeline-simulation" eyebrow="Guided simulation" title="Build a contact center data pipeline" lede="Choose a sample configuration and follow its illustrative events. These are simulated outcomes, not checks against your environment.">
+          <SimulationVoiceControls voice={voice} />
           <div className="dai-two"><div className="dai-card">
             <div className="dai-fields">{([
               ["source", "Source dataset", SOURCE_DATASETS],

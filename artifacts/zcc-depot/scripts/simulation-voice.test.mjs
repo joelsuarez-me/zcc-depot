@@ -47,7 +47,7 @@ async function setup(t, options = {}) {
     constructor() { super(); sounds.push(this); }
     async play() { this.paused = false; this.plays++; this.dispatchEvent(new Event("playing")); }
     pause() { this.paused = true; }
-    load() {}
+    load() { this.playbackRate = this.defaultPlaybackRate ?? 1; }
     removeAttribute() { this.src = ""; }
   };
   const originalCreate = URL.createObjectURL, originalRevoke = URL.revokeObjectURL;
@@ -88,6 +88,20 @@ test("Play requests the selected ElevenLabs voice; pause/resume retains position
   await act(async () => sound.dispatchEvent(new Event("ended")));
   assert.equal(active.finished, 1);
   assert.equal(active.voice.complete, true);
+});
+
+test("speed selected before Play survives media load and the following clip", async t => {
+  const h = await setup(t);
+  await act(async () => active.setSpeed(1.5));
+  await h.play();
+  assert.equal(h.sounds.at(-1).playbackRate, 1.5);
+  await h.update({ text: "The next spoken step.", segmentKey: 1 });
+  assert.equal(h.sounds.at(-1).playbackRate, 1.5);
+  assert.equal(h.sounds.at(-1).paused, false);
+  await act(async () => active.voice.pause());
+  const paused = h.sounds.at(-1);
+  paused.dispatchEvent(new Event("ended"));
+  assert.equal(active.finished, 0, "a late ended event cannot advance a stopped clip");
 });
 
 test("Play waits for the voice catalog instead of losing the user's start action", async t => {

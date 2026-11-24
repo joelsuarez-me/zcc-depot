@@ -15,7 +15,7 @@ export function advanceNarratedStep<T extends { index: number; running: boolean 
 }
 export type DemoAudio = {
   src: string; currentTime: number; duration: number; volume: number;
-  playbackRate?: number;
+  playbackRate?: number; defaultPlaybackRate?: number;
   play(): Promise<void>; pause(): void; load(): void;
   removeAttribute?(name: string): void;
   addEventListener(type: string, listener: () => void): void;
@@ -49,6 +49,7 @@ export class NarratedPlayback {
   private url: string | null = null;
   private loadedIndex = -1;
   private disposed = false;
+  private speed = 1;
   private handlers: Record<string, () => void>;
 
   constructor(options: Options) {
@@ -115,6 +116,8 @@ export class NarratedPlayback {
         this.update({ fraction: 0 });
         this.options.audio.src = this.url;
         this.options.audio.load();
+        // Loading a new source resets playbackRate to the media default.
+        this.setSpeed(this.speed);
       }
       await this.options.audio.play();
       if (token === this.epoch && this.desired) this.update({ playing: true, pending: false });
@@ -138,7 +141,11 @@ export class NarratedPlayback {
   restart() { this.seek(0, true); }
   reset() { this.seek(0, false); this.update({ interacted: false }); }
   setVolume(volume: number) { this.options.audio.volume = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 1)); }
-  setSpeed(speed: number) { this.options.audio.playbackRate = Math.max(.5, Math.min(2, Number.isFinite(speed) ? speed : 1)); }
+  setSpeed(speed: number) {
+    this.speed = Math.max(.5, Math.min(2, Number.isFinite(speed) ? speed : 1));
+    this.options.audio.defaultPlaybackRate = this.speed;
+    this.options.audio.playbackRate = this.speed;
+  }
   dispose() {
     this.disposed = true; this.desired = false; this.epoch++;
     this.abort?.abort(); this.release();

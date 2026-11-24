@@ -65,6 +65,7 @@ export function useSimulationVoice({ text, playing, speed, onEnded, onPause, seg
     setVoice(id: string) { latest.current.onPause(); setVoiceId(id); },
     pending: snapshot.pending || (enabled && playing && !selected && !catalog.error && !noVoices),
     complete: snapshot.complete,
+    pause() { ref.current?.pause(); },
     reset() { ref.current?.reset(); },
     error: snapshot.error ?? (wanted && catalog.error ? voiceError(catalog.error) : null),
     retry() { void catalog.refetch(); },

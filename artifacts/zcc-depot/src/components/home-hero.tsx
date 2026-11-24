@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { useEffect } from "react";
 import { ChevronDown } from "lucide-react";
 import { AgentCallHero } from "./agent-call-hero";
 import { HeroMenuLinks } from "./hero-menu-links";
@@ -6,6 +7,23 @@ import "./home-hero.css";
 
 export function HomeHero() {
   const reduce = useReducedMotion();
+  useEffect(() => {
+    const shell = document.querySelector<HTMLElement>(".depot-shell");
+    const header = shell?.querySelector<HTMLElement>(".depot-topbar");
+    if (!shell || !header) return;
+    const key = "--home-topbar-height";
+    const previous = shell.style.getPropertyValue(key);
+    const measure = () => shell.style.setProperty(key, `${header.getBoundingClientRect().height}px`);
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(header);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+      if (previous) shell.style.setProperty(key, previous); else shell.style.removeProperty(key);
+    };
+  }, []);
   return (
     <section id="overview" data-section-nav aria-label="Overview" className="hh on-dark">
       <div className="hh-grid">

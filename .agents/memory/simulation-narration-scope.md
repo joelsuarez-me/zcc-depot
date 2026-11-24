@@ -14,3 +14,9 @@ Demo Journey is an explicit exception: keep ElevenLabs as a future enhancement a
 **Why:** The user explicitly scoped the uploaded Demo Journey integration this way, despite the broader narration requirement.
 
 **How to apply:** Do not connect Demo Journey to the existing ElevenLabs playback system unless the user separately requests that enhancement. Other simulation players retain the broader requirement above.
+
+Validate playback speed after loading a fresh audio source, not only during an already-playing clip. Browser media loading can reset `playbackRate` to `defaultPlaybackRate`.
+
+**Why:** Real playback testing found the speed selector retained its value while newly loaded narration played at normal speed; tests with media mocks that never reset playback rate missed it.
+
+**How to apply:** Preserve both playback rates across source changes and make test media simulate the load reset. Step navigation should stop audio immediately so a late completion cannot advance the newly selected step.
