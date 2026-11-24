@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { startCatalogMonitor } from "./lib/feature-catalog/service";
+import { startWhatsNewMonitor } from "./lib/whats-new-feed";
 
 const rawPort = process.env["PORT"];
 
@@ -24,4 +25,5 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
   startCatalogMonitor();
+  startWhatsNewMonitor();
 });

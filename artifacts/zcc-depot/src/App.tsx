@@ -35,6 +35,7 @@ const ResourceHowItWorks = lazy(() => import('@/pages/resource-how-it-works'));
 const ResourceZccAws = lazy(() => import('@/pages/resource-zcc-aws'));
 const ResourceAwsPermissionsSummary = lazy(() => import('@/pages/resource-aws-permissions-summary'));
 const ResourceContactFlowAgenticCx = lazy(() => import('@/pages/resource-contact-flow-agentic-cx'));
+const ResourceWhatsNew = lazy(() => import('@/pages/resource-whats-new'));
 const ResourceCompliance = lazy(() => import('@/pages/resource-compliance'));
 const CommunityMonitor = lazy(() => import('@/pages/community-monitor'));
 const ResourceRouting = lazy(() => import('@/pages/resource-routing'));
@@ -122,6 +123,7 @@ function Router() {
             <Route path="/resources/zcc-aws" component={ResourceZccAws} />
             <Route path="/resources/aws-permissions-summary" component={ResourceAwsPermissionsSummary} />
             <Route path="/resources/contact-flow-agentic-cx-designer" component={ResourceContactFlowAgenticCx} />
+            <Route path="/resources/whats-new" component={ResourceWhatsNew} />
             <Route path="/resources/compliance" component={ResourceCompliance} />
             <Route path="/compliance"><Redirect to="/resources/compliance" /></Route>
             <Route path="/resources/community-monitor" component={GatedCommunityMonitor} />

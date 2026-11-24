@@ -35,6 +35,7 @@ import type {
   ErrorEnvelope,
   FeatureCatalog,
   GetFeatureCatalogHistoryParams,
+  GetWhatsNewParams,
   HealthStatus,
   LogoutBrowserSessionParams,
   ObjectAuthorizationInput,
@@ -59,6 +60,7 @@ import type {
   UseCaseShortlistRemoval,
   UseCaseShortlistUpdate,
   VoiceComparisonGuide,
+  WhatsNewFeed,
   ZccAwsComment,
   ZccAwsCommentDeleteInput,
   ZccAwsCommentInput,
@@ -591,6 +593,90 @@ export function useGetCommunityMonitorStatus<TData = Awaited<ReturnType<typeof g
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCommunityMonitorStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetWhatsNewUrl = (params?: GetWhatsNewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/whats-new?${stringifiedParams}` : `/api/whats-new`
+}
+
+/**
+ * @summary Read recent Amazon Connect documentation updates and feed status
+ */
+export const getWhatsNew = async (params?: GetWhatsNewParams, options?: Parameters<typeof customFetch>[1]): Promise<WhatsNewFeed> => {
+
+  return customFetch<WhatsNewFeed>(getGetWhatsNewUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWhatsNewQueryKey = (params?: GetWhatsNewParams,) => {
+    return [
+    `/api/whats-new`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetWhatsNewQueryOptions = <TData = Awaited<ReturnType<typeof getWhatsNew>>, TError = ErrorType<unknown>>(params?: GetWhatsNewParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhatsNew>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWhatsNewQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWhatsNew>>> = ({ signal }) => getWhatsNew(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWhatsNew>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWhatsNewQueryResult = NonNullable<Awaited<ReturnType<typeof getWhatsNew>>>
+export type GetWhatsNewQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Read recent Amazon Connect documentation updates and feed status
+ */
+
+export function useGetWhatsNew<TData = Awaited<ReturnType<typeof getWhatsNew>>, TError = ErrorType<unknown>>(
+ params?: GetWhatsNewParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhatsNew>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWhatsNewQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

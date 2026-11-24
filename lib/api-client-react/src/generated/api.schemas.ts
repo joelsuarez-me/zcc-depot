@@ -5,6 +5,50 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface WhatsNewUpdate {
+  id: string;
+  title: string;
+  summary: string;
+  link: string;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export type WhatsNewSourceState = typeof WhatsNewSourceState[keyof typeof WhatsNewSourceState];
+
+
+export const WhatsNewSourceState = {
+  connected: 'connected',
+  error: 'error',
+  checking: 'checking',
+  'not-connected': 'not-connected',
+} as const;
+
+export interface WhatsNewSource {
+  state: WhatsNewSourceState;
+  /** @nullable */
+  lastSyncedAt: string | null;
+  detail: string;
+}
+
+export type WhatsNewFeedSources = {
+  aws: WhatsNewSource;
+  linkedin: WhatsNewSource;
+};
+
+export type WhatsNewFeedSourceLinks = {
+  aws: string;
+  linkedin: string;
+};
+
+export interface WhatsNewFeed {
+  /** @nullable */
+  checkedAt: string | null;
+  sources: WhatsNewFeedSources;
+  updates: WhatsNewUpdate[];
+  sourceLinks: WhatsNewFeedSourceLinks;
+}
+
 export interface ZccAwsPageCopy {
   /** @maxLength 300 */
   heroEyebrow: string;
@@ -1216,6 +1260,13 @@ export const PresenterModeParameter = {
 } as const;
 
 export type AuthorizationSessionHeaderParameter = string;
+
+export type GetWhatsNewParams = {
+/**
+ * Request a refresh subject to the server's refresh cooldown.
+ */
+refresh?: boolean;
+};
 
 export type GetFeatureCatalogHistoryParams = {
 /**

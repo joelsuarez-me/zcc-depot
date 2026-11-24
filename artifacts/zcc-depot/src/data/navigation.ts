@@ -78,6 +78,7 @@ export const NAV: NavItem[] = [
       { label: "Community Monitor", href: "/resources/community-monitor" },
       { label: "Reference Library", href: "/resources#library" },
       { label: "Operational Guides", href: "/resources#library" },
+      { label: "What's New?", href: "/resources/whats-new" },
       { label: "ZCC-AWS", href: "/resources/zcc-aws" },
       { label: "AWS Permissions Summary", href: "/resources/aws-permissions-summary" },
       { label: "Contact Flow to Agentic CX Designer", href: "/resources/contact-flow-agentic-cx-designer" },

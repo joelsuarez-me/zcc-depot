@@ -126,6 +126,22 @@ paths:
               schema: { $ref: "#/components/schemas/CommunityMonitorStatus" }
         "401": { description: Sign-in required. }
         "403": { description: Presenter mode required; cross-site requests denied. }
+  /whats-new:
+    get:
+      operationId: getWhatsNew
+      summary: Read recent Amazon Connect documentation updates and feed status
+      parameters:
+        - name: refresh
+          in: query
+          schema: { type: boolean }
+          description: Request a refresh subject to the server's refresh cooldown.
+      responses:
+        "200":
+          description: Current source status and latest available updates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhatsNewFeed"
   /feature-catalog/history:
     parameters:
       - $ref: "#/components/parameters/PresenterMode"
@@ -1079,6 +1095,45 @@ components:
       schema:
         type: string
   schemas:
+    WhatsNewUpdate:
+      type: object
+      required: [id, title, summary, link, publishedAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        link: { type: string }
+        publishedAt: { type: ["string", "null"] }
+    WhatsNewSource:
+      type: object
+      required: [state, lastSyncedAt, detail]
+      properties:
+        state: { type: string, enum: [connected, error, checking, not-connected] }
+        lastSyncedAt: { type: ["string", "null"] }
+        detail: { type: string }
+    WhatsNewFeed:
+      type: object
+      required: [checkedAt, sources, updates, sourceLinks]
+      properties:
+        checkedAt: { type: ["string", "null"] }
+        sources:
+          type: object
+          required: [aws, linkedin]
+          properties:
+            aws:
+              $ref: "#/components/schemas/WhatsNewSource"
+            linkedin:
+              $ref: "#/components/schemas/WhatsNewSource"
+        updates:
+          type: array
+          items:
+            $ref: "#/components/schemas/WhatsNewUpdate"
+        sourceLinks:
+          type: object
+          required: [aws, linkedin]
+          properties:
+            aws: { type: string }
+            linkedin: { type: string }
     ZccAwsPageCopy:
       type: object
       required: [heroEyebrow, heroTitle, heroLede, primaryLabel, secondaryLabel, indexEyebrow, indexTitle, indexLede, footerNote]

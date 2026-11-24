@@ -43,6 +43,7 @@ export const SITE_MAP_SECTIONS: Record<string, string[]> = {
   "/resources/ai-agent-voices": ["overview", "zendesk-voices", "provider-catalog", "preview", "sources"],
   "/resources/real-time-dashboards": ["preview", "dashboard-views"],
   "/resources/aws-permissions-summary": ["overview", "permission-explorer", "policy-reading", "sources"],
+  "/resources/whats-new": ["latest-updates", "sources"],
   "/resources/contact-flow-agentic-cx-designer": ["overview", "relationship", "outcomes", "build-sequence", "sources"],
   "/resources/how-it-works": SLIDES.map(slide => slide.id),
   "/resources/routing": ["methods", "simulator", "configure", "accuracy"],
@@ -67,6 +68,7 @@ const PAGE_HINTS: Record<string, { description: string; keywords: string }> = {
   "/architecture/system-overview": { description: "Trace data between Zendesk, Amazon Connect and configured customer systems.", keywords: "detailed system overview data flow cloud Cognito Lambda profiles logs recordings" },
 };
 const SECTION_NAMES: Record<string, string> = {
+  "latest-updates": "Latest Amazon Connect updates",
   roadmap: "Roadmap · confidential",
   "pitch-deck": "Pitch Deck", agenda: "Demo Blueprint", "guided-demo": "Demo Click-Through",
   byoa: "Bring your own Amazon", team: "Contact Center Team", bundle: "Contact Center bundle",

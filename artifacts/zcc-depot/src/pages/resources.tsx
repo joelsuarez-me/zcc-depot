@@ -32,13 +32,21 @@ export default function Resources() {
   return (
     <>
       <PageHero eyebrow="Resources · Official documentation" title={<>The source, <span className="serif italic text-[#D1F470]">one search away.</span></>}
-        lede="Every link here points to official Zendesk documentation or product pages. Bookmark the ones you use most; they are saved in this browser only.">
+        lede="Find official Zendesk documentation alongside featured guides and updates. Bookmarks are saved in this browser only.">
         <a href={LINKS.gettingStarted} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#D1F470] px-5 py-3 text-sm font-semibold text-[#11110D]" data-testid="link-getting-started">Open setup guide<span className="sr-only"> (opens in a new tab)</span></a>
         <a href={LINKS.usingSection} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#F5F5F2]/25 px-5 py-3 text-sm font-semibold hover:border-[#D1F470] hover:text-[#D1F470]" data-testid="link-using-guides">Browse Contact Center guides<span className="sr-only"> (opens in a new tab)</span></a>
       </PageHero>
 
       <Section id="library">
         <SectionHead permalinkId="library" num="01" eyebrow="Resource library" title="Find the guidance you need" />
+        <Link href="/resources/whats-new" className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#203524]/20 bg-[#EEF2E8] p-5 transition hover:border-[#203524] md:p-6" data-testid="link-resources-whats-new">
+          <span>
+            <span className="eyebrow text-[#203524]">Amazon Connect updates</span>
+            <span className="mt-1 block text-2xl font-semibold tracking-tight text-[#11110D]">What's New?</span>
+            <span className="mt-1 block text-sm text-[#203524]">See the latest changes from AWS’s official feed and find the LinkedIn community group.</span>
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#203524] px-4 py-2 text-sm font-semibold text-[#D1F470]">See what’s new<ArrowUpRight className="h-4 w-4" aria-hidden /></span>
+        </Link>
         <Link href="/resources/zcc-aws" className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#203524]/20 bg-[#EAF2DB] p-5 transition hover:border-[#203524] md:p-6" data-testid="link-resources-zcc-aws">
           <span>
             <span className="eyebrow text-[#203524]">Interactive integration explorer</span>

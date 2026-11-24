@@ -16,6 +16,7 @@ import shortlistsRouter from "./use-case-shortlists";
 import competeRouter from "./compete";
 import objectionHandlingRouter from "./objection-handling";
 import featureCatalogRouter from "./feature-catalog";
+import whatsNewRouter from "./whats-new";
 import { presenterAccess } from "../middlewares/presenterAccess";
 
 const router: IRouter = Router();
@@ -40,5 +41,6 @@ router.use(shortlistsRouter);
 router.use(competeRouter);
 router.use(objectionHandlingRouter);
 router.use(featureCatalogRouter);
+router.use(whatsNewRouter);
 
 export default router;

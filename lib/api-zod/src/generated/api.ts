@@ -670,6 +670,41 @@ export const GetCommunityMonitorStatusResponse = zod.object({
 
 
 /**
+ * @summary Read recent Amazon Connect documentation updates and feed status
+ */
+export const GetWhatsNewQueryParams = zod.object({
+  "refresh": zod.coerce.boolean().optional().describe('Request a refresh subject to the server\'s refresh cooldown.')
+})
+
+export const GetWhatsNewResponse = zod.object({
+  "checkedAt": zod.string().nullable(),
+  "sources": zod.object({
+  "aws": zod.object({
+  "state": zod.enum(['connected', 'error', 'checking', 'not-connected']),
+  "lastSyncedAt": zod.string().nullable(),
+  "detail": zod.string()
+}),
+  "linkedin": zod.object({
+  "state": zod.enum(['connected', 'error', 'checking', 'not-connected']),
+  "lastSyncedAt": zod.string().nullable(),
+  "detail": zod.string()
+})
+}),
+  "updates": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "link": zod.string(),
+  "publishedAt": zod.string().nullable()
+})),
+  "sourceLinks": zod.object({
+  "aws": zod.string(),
+  "linkedin": zod.string()
+})
+})
+
+
+/**
  * @summary Successful imports with value-free tab, row and link change locations
  */
 export const getFeatureCatalogHistoryQueryBeforeMax = 2147483647;
