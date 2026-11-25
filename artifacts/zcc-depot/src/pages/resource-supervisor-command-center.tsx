@@ -13,6 +13,7 @@ import { HistoricalAnalytics, ReportingArchitectureExplorer, ZendeskSupervisorEx
 import { LiveWallboard, SupervisorPlaybooks } from "@/components/supervisor/Playbooks";
 import "@/components/supervisor/supervisor.css";
 import { PresentStage } from "@/components/presentation-stage";
+import { SupervisorFeatureMockups } from "@/components/supervisor/feature-mockups";
 
 const TITLE = "Amazon Connect Supervisor Command Center Experience Lab | ZCC Depot";
 const DESC = "A deterministic, fictional supervisor command center: live KPIs, six queues, 24 agents, six crisis scenarios, interventions, service-level and occupancy labs, alerts, wallboard and historical analytics, with verified Amazon Connect documentation.";
@@ -38,6 +39,7 @@ function Body() {
   const rangeLabel = { "15": "15 min", "30": "30 min", "60": "1 hr", today: "today", custom: `min ${custom.from}-${custom.to}` }[range];
   return (
     <div className="sc mx-auto max-w-7xl px-4 pb-28 md:px-8">
+      <SupervisorFeatureMockups />
       <div className="sc-sticky"><SimulationControls compact /></div>
       <RoomSection id="command-center" eyebrow="Live command center" title="Amazon Connect Supervisor Command Center" lede="One deterministic engine drives every tile, queue, agent, chart and alert on this page. Nothing here connects to AWS.">
         <ExecutiveKPIBar range={range} setRange={setRange} custom={custom} setCustom={setCustom} />

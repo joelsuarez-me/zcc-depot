@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Activity, ArrowDown, ArrowUpRight, AudioLines, BellRing, BookOpenCheck, CalendarClock, Check, ChevronRight, ClipboardCheck, Clock3, Headphones, Network, PanelTop, Radio, Route, ShieldCheck, Sparkles, Users, Workflow } from "lucide-react";
 import { Ext, PageHero, Section, SectionHead } from "@/components/kit";
+import { SupervisorFeatureMockups } from "@/components/supervisor/feature-mockups";
 
 const TITLE = "ZCC Supervisor | Zendesk Contact Center";
 const DESCRIPTION = "An executive guide to the Zendesk Contact Center and Amazon Connect supervisor toolkit: operating controls, queue and agent visibility, live coaching, Contact Lens intelligence, alerts and governance.";
@@ -83,6 +84,10 @@ export default function ResourceZccSupervisor() {
         <div className="lg:col-span-5"><div className="eyebrow text-[#D1F470]">Supervisor command, clearly framed</div><h2 className="mt-4 max-w-xl text-4xl font-semibold leading-[1.02] tracking-tight md:text-6xl">Four disciplines.<br /><span className="serif italic text-[#D1F470]">One better day.</span></h2><p className="mt-5 max-w-lg text-base leading-relaxed text-white/65">The supervisor role connects service design with the reality of the floor. The strongest operating model gives leaders the right signal, at the right moment, with an appropriate next action.</p><div className="mt-7 grid grid-cols-2 gap-3">{[{ icon: CalendarClock, title: "Prepare", sub: "Configure the conditions" }, { icon: PanelTop, title: "Observe", sub: "Read the live operation" }, { icon: AudioLines, title: "Intervene", sub: "Coach with context" }, { icon: ClipboardCheck, title: "Improve", sub: "Turn evidence into learning" }].map(({ icon: Icon, title, sub }) => <div key={title} className="rounded-2xl border border-white/10 bg-white/[.045] p-4"><Icon className="h-4 w-4 text-[#D1F470]" /><p className="mt-4 text-sm font-semibold">{title}</p><p className="mt-1 text-xs text-white/50">{sub}</p></div>)}</div></div>
         <div className="lg:col-span-7"><SupervisorIllustration /></div>
       </div>
+    </Section>
+
+    <Section id="feature-previews" tone="white">
+      <SupervisorFeatureMockups />
     </Section>
 
     <Section id="operating-model" tone="white">
