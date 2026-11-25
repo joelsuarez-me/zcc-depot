@@ -80,6 +80,7 @@ export const NAV: NavItem[] = [
       { label: "Operational Guides", href: "/resources#library" },
       { label: "What's New?", href: "/resources/whats-new" },
       { label: "ZCC-AWS", href: "/resources/zcc-aws" },
+      { label: "ZCC Supervisor", href: "/resources/zcc-supervisor" },
       { label: "AWS Permissions Summary", href: "/resources/aws-permissions-summary" },
       { label: "Contact Flow to Agentic CX Designer", href: "/resources/contact-flow-agentic-cx-designer" },
       { label: "Agentic CX Designer Nodes", href: "/resources/agentic-cx-designer-nodes" },

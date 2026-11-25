@@ -55,6 +55,14 @@ export default function Resources() {
           </span>
           <span className="inline-flex items-center gap-2 rounded-full bg-[#203524] px-4 py-2 text-sm font-semibold text-[#D1F470]">Explore integrations<ArrowUpRight className="h-4 w-4" aria-hidden /></span>
         </Link>
+        <Link href="/resources/zcc-supervisor" className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#203524]/20 bg-[#203524] p-5 text-[#F5F5F2] transition hover:border-[#D1F470] md:p-6" data-testid="link-resources-zcc-supervisor">
+          <span>
+            <span className="eyebrow text-[#D1F470]">Executive operating model · Supervisor toolkit</span>
+            <span className="mt-1 block text-2xl font-semibold tracking-tight">ZCC Supervisor</span>
+            <span className="mt-1 block text-sm text-white/70">Explore daily operations, live coaching, Contact Lens intelligence and workforce capabilities across Zendesk Contact Center and Amazon Connect.</span>
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#D1F470] px-4 py-2 text-sm font-semibold text-[#203524]">Explore the toolkit<ArrowUpRight className="h-4 w-4" aria-hidden /></span>
+        </Link>
         <Link href="/resources/how-it-works" className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#203524]/20 bg-[#EAF2DB] p-5 transition hover:border-[#203524] md:p-6" data-testid="link-resources-how-it-works">
           <span>
             <span className="eyebrow text-[#203524]">Interactive resource guide</span>

@@ -35,6 +35,7 @@ export const SITE_MAP_SECTIONS: Record<string, string[]> = {
   "/pricing": ["bundle", "byoa", "team", "costs", "commercial-notes", "pricing-sources"],
   "/resources": ["library", "tools", "pitch-deck", "faq", "roadmap"],
   "/resources/zcc-aws": ["zcc-aws-index", ...ZCC_AWS_TOPICS.map(topic => topic.id)],
+  "/resources/zcc-supervisor": ["overview", "operating-model", "day-to-day", "live-coaching", "intelligence", "governance", "sources"],
   "/resources/compliance": ["overview", "frameworks", "journey", "lab", "matrix", "sources"],
   "/resources/evolution-of-zendesk": ["eras", "timeline", "sources"],
   "/resources/tools/amazon-connect-endpoint-test": ["overview", "utility", "how-it-works", "manager-value", "results", "sources"],
@@ -65,6 +66,7 @@ const PAGE_HINTS: Record<string, { description: string; keywords: string }> = {
   "/resources/callback": { description: "Explore callback experiences, scheduling, queue behavior and a simulated command center.", keywords: "callbacks virtual hold queued immediate scheduled retry web form API consent" },
   "/resources/outbound-dialers": { description: "Compare dialing modes and explore campaign, segmentation and compliance simulations.", keywords: "predictive progressive preview agentless dialer outbound campaign suppression time zones answering machine detection" },
   "/resources/supervisor-command-center": { description: "Explore queue health, agent states, interventions, alerts and supervisor simulations.", keywords: "supervisor manager command center monitoring service level occupancy escalation coaching playbooks" },
+  "/resources/zcc-supervisor": { description: "Executive guide to Zendesk Contact Center and Amazon Connect supervisor tools, daily operations, live coaching and Contact Lens intelligence.", keywords: "supervisor operations queue agent monitoring coaching sentiment alerts workforce" },
   "/resources/how-it-works": { description: "A slide-by-slide technical guide to Amazon Connect and Zendesk Contact Center.", keywords: "detailed how it works technical guide Lex Contact Lens IVR queues architecture integration" },
   "/architecture/system-overview": { description: "Trace data between Zendesk, Amazon Connect and configured customer systems.", keywords: "detailed system overview data flow cloud Cognito Lambda profiles logs recordings" },
 };

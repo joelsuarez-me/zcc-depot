@@ -90,6 +90,7 @@ export const ROUTE_LABELS: Record<string, { label: string; parent?: string }> = 
   "/features/livesync": { label: "LiveSync", parent: "/#features" },
   "/features/data-analytics-integration": { label: "Data & Analytics Integration", parent: "/#features" },
   "/resources/zcc-aws": { label: "ZCC-AWS", parent: "/resources" },
+  "/resources/zcc-supervisor": { label: "ZCC Supervisor", parent: "/resources" },
   "/resources/aws-permissions-summary": { label: "AWS Permissions Summary", parent: "/resources" },
   "/resources/whats-new": { label: "What's New?", parent: "/resources" },
   "/resources/contact-flow-agentic-cx-designer": { label: "Contact Flow to Agentic CX Designer", parent: "/resources" },

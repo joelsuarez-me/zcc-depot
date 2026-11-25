@@ -43,6 +43,7 @@ const ResourceRouting = lazy(() => import('@/pages/resource-routing'));
 const ResourceCallback = lazy(() => import('@/pages/resource-callback'));
 const ResourceOutboundDialers = lazy(() => import('@/pages/resource-outbound-dialers'));
 const ResourceSupervisor = lazy(() => import('@/pages/resource-supervisor-command-center'));
+const ResourceZccSupervisor = lazy(() => import('@/pages/resource-zcc-supervisor'));
 const ResourceCoverage = lazy(() => import('@/pages/resource-amazon-connect-coverage'));
 const ResourcePorting = lazy(() => import('@/pages/resource-resporg-number-porting'));
 const ResourceStirShaken = lazy(() => import('@/pages/resource-stir-shaken'));
@@ -136,6 +137,7 @@ function Router() {
             <Route path="/resources/callback" component={ResourceCallback} />
             <Route path="/resources/outbound-dialers" component={ResourceOutboundDialers} />
             <Route path="/resources/supervisor-command-center" component={ResourceSupervisor} />
+            <Route path="/resources/zcc-supervisor" component={ResourceZccSupervisor} />
             <Route path="/resources/amazon-connect-coverage" component={ResourceCoverage} />
             <Route path="/resources/resporg-number-porting" component={ResourcePorting} />
             <Route path="/resources/stir-shaken" component={ResourceStirShaken} />
