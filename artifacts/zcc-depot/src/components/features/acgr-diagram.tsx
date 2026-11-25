@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pause, Play, RotateCcw, UsersRound, PhoneCall, ExternalLink } from "lucide-react";
+import { Pause, Play, RotateCcw, UsersRound, PhoneCall, ExternalLink, Download } from "lucide-react";
 
 const ACGR_GUIDE = "https://docs.aws.amazon.com/connect/latest/adminguide/setup-connect-global-resiliency.html";
 const REPLICA_GUIDE = "https://docs.aws.amazon.com/connect/latest/adminguide/create-replica-connect-instance.html";
@@ -61,6 +61,9 @@ export function AcgrDiagram() {
             <p className="eyebrow text-[0.65rem] text-[#D1F470]">AWS GLOBAL RESILIENCY · INTERACTIVE ARCHITECTURE</p>
             <h3 id="acgr-title" className="mt-1 text-xl font-semibold tracking-tight md:text-2xl">Keep customer service available across Regions</h3>
             <p className="mt-1 max-w-3xl text-sm text-[#F5F5F2]/65">A linked Amazon Connect replica, synchronized configuration, and a Traffic Distribution Group (TDG) let teams distribute voice and agent traffic across supported Regions.</p>
+            <a href={`${import.meta.env.BASE_URL}docs/ACGR_Customer_Brief.pdf`} download="ACGR_Customer_Brief.pdf" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#D1F470] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" data-testid="link-acgr-customer-brief">
+              <Download className="h-4 w-4 shrink-0" aria-hidden />Download ACGR customer brief (PDF)
+            </a>
           </div>
           <span className="rounded-full border border-[#D1F470]/35 bg-[#D1F470]/10 px-3 py-1 text-xs font-semibold text-[#D1F470]">Conceptual demonstration</span>
         </div>
