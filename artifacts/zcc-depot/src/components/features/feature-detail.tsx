@@ -2,7 +2,7 @@ import { useState, type MouseEvent } from "react";
 import { Link } from "wouter";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Tabs from "@radix-ui/react-tabs";
-import { AlertTriangle, ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Minimize2, X } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, ChevronLeft, ChevronRight, Download, LayoutGrid, Maximize2, Minimize2, X } from "lucide-react";
 import { ErrorBoundary, type ErrorFallbackProps } from "@/components/error-boundary";
 import { Ext } from "@/components/kit";
 import { FEATURE_CATEGORIES, FEATURE_CLASSIFICATIONS, type EnterpriseFeature } from "@/data/feature-types";
@@ -97,6 +97,7 @@ export function FeatureDetail({ feature, onClose, onPrev, onNext, position, tab,
                           </div>
                           <p className="mt-3 text-xs leading-relaxed text-[#263526]/70">The examples use AWS’s listed $0.038/minute voice service rate. Standard telephony charges still apply, and pricing may vary by region and communication type. Confirm current rates for your deployment.</p>
                           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+                            <a href={`${import.meta.env.BASE_URL}docs/A2A_Customer_Brief.pdf`} download="A2A_Customer_Brief.pdf" className="inline-flex items-center gap-2 text-[#263F1D] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" data-testid="link-a2a-customer-brief"><Download className="h-4 w-4 shrink-0" aria-hidden />Download A2A customer brief (PDF)</a>
                             <Ext href="https://aws.amazon.com/products/connect/customer/pricing/appendix/" className="inline-flex items-center gap-1 text-[#263F1D] underline underline-offset-2">AWS pricing appendix<ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Ext>
                             <Ext href="https://docs.aws.amazon.com/connect/latest/adminguide/a2a-collaboration.html" className="inline-flex items-center gap-1 text-[#263F1D] underline underline-offset-2">A2A setup and requirements<ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Ext>
                           </div>
