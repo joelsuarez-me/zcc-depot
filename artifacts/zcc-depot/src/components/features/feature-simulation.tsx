@@ -6,8 +6,14 @@ import { simFor } from "./sims";
 import { usePlayback } from "./use-playback";
 import { PresentStage } from "@/components/presentation-stage";
 import { SimulationVoiceControls } from "@/components/simulation-voice-controls";
+import { AcgrDiagram } from "./acgr-diagram";
 
 export function FeatureSimulation({ feature }: { feature: EnterpriseFeature }) {
+  if (feature.id === "business-continuity") return <AcgrDiagram />;
+  return <StandardFeatureSimulation feature={feature} />;
+}
+
+function StandardFeatureSimulation({ feature }: { feature: EnterpriseFeature }) {
   const def = useMemo(() => simFor(feature), [feature]);
   const [scIdx, setScIdx] = useState(0);
   const sc = def.scenarios[Math.min(scIdx, def.scenarios.length - 1)];
